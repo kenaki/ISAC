@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apply every change we make to the Interlat checkout, in order. Run from the SISI root:
+# Apply every change we make to the Interlat checkout, in order. Run from the ISAC root:
 #   bash patches/apply_spark_patches.sh            # sdpa + save fix + prefetch + patch A (fp32 master weights)
 #   bash patches/apply_spark_patches.sh --paper    # also patch B (paper-faithful curriculum and loss weights)
 # Idempotent. Undo everything with: git -C interlat checkout . && git -C interlat clean -fd

@@ -1,6 +1,6 @@
-# SISI
+# ISAC: Intelligent Switch for Agentic Communication
 
-<!-- TODO: expand the acronym and add the group members. -->
+<!-- TODO: add the group members. -->
 
 A text-vs-latent **switch gate** for agent networks, built on [Interlat](https://github.com/XiaoDu-flying/Interlat) (Du et al., ACL 2026). Interlat lets one agent send another its last-layer hidden states instead of text. We ask whether a network that picks the channel per message, text or latent, beats always-text and always-latent. ECS 282G group project, UC Davis, fall 2026.
 
@@ -18,7 +18,7 @@ A text-vs-latent **switch gate** for agent networks, built on [Interlat](https:/
 ## Quick start
 
 ```bash
-git clone --recurse-submodules https://github.com/kenaki/SISI.git && cd SISI
+git clone --recurse-submodules https://github.com/kenaki/ISAC.git && cd ISAC
 bash patches/apply_spark_patches.sh          # add --paper for patch B
 ```
 
