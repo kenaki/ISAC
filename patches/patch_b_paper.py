@@ -63,6 +63,7 @@ EDITS = [
     ),
     (
         "        self.ratio_list = []\n        normal_outputs, attention_mask_n, labels_n = self._forward_with_hidden_states_curriculum(\n",
+        "        # patch B: reuse the ratios drawn in the negative pass (no reset here)\n"
         "        normal_outputs, attention_mask_n, labels_n = self._forward_with_hidden_states_curriculum(\n",
     ),
     # 4. no separation loss for pure-text samples
