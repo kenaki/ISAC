@@ -1,0 +1,285 @@
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+
+Starting iteration 1 at 2026-10-27 18:40:03
+{'agent_class': 'HiddenAgent', 'config': {'model_name': 'hidden/qwen2-1793126403', 'temperature': 0.7, 'max_new_tokens': 100, 'top_p': 1.0}}
+runs/alf-0.5b-paper
+Initializing AlfredTWEnv...
+  0%|          | 0/494 [00:00<?, ?it/s]100%|██████████| 494/494 [00:00<00:00, 7565.39it/s]
+Overall we have 140 games in split=train
+Training with 140 games
+Loading tensor data from data/alfworld_eval
+Loaded 140 records.
+Converting Dataset to Pandas:   0%|          | 0/1 [00:00<?, ?it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00, 12.58it/s]
+Optimized converting 140 nested arrays with plan text...
+Successfully converted: 140/140 arrays
+Building id_to_data:   0%|          | 0/140 [00:00<?, ?it/s]Building id_to_data: 100%|██████████| 140/140 [00:00<00:00, 67062.88it/s]
+Optimized conversion completed in 0.07 seconds
+Sample tensor shape: torch.Size([404, 896])
+Sample tensor dtype: torch.float32
+Sample plan: To put a cool cup in the sidetable, you will need to locate and remove the existing cup. Here is a g...
+[set_model] source_type=hf_export, device=cuda, dtype=torch.bfloat16
+`torch_dtype` is deprecated! Use `dtype` instead!
+不存在 hidden_mha_state_small.pt，回退到 hidden_mha_state.pt
+[hf_export] Found adaptive_proj in hidden_mha_state, loading directly.
+[hf_export] model has no attribute 'input_projector', skip loading it.
+MHA层参数量: 3,214,848 (6.1MB)
+AdaptiveProjection参数量: 1,609,218 (3.1MB)
+LayerNorm层参数量: 3,584 (0.0MB)
+InputProjector层参数量: 3,212,160 (6.1MB)
+Tracing agent input/output to logs/smoke/cross_task/trace.txt
+  0%|          | 0/3 [00:00<?, ?it/s]Processed hidden_state shape: torch.Size([260, 896])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a cup to completem the task of putting a cool cup on the sidetable. The dining tables are common places where cups are placed, so I should checkomain 1 first.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a peppershaker 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There are no cups on diningtable 1, only a peppershaker. I need to find a cup elsewhere.
+Actionly see: no cups on diningtable 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I mistakenly thought I'm at cabinet 1 when I should be at cabinet 1. I needomain 1 to check there if the cup is there.
+Action: go to cabinet 1
+Attempting action: 'go to cabinet 1'
+Observation: Observation: You arrive at cabinet 1. The cabinet 1 is closed.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtly: Cabinet 1 is closed.medding can be used to open it,ming it to a cup, and then uncoilingesh.
+Actionly cupping: take cup 1 from cabinet 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to retrieve themed 1 cupmer to cool it down beforeming it up.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a apple 1, a cup 2, a dishsponge 1, a fork 1, a peppershaker 1, and a spoon 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I have the cup I need to cool it down. I should place it onming up the sidetablerop.
+Action: cool cup 1 withdingtable 1
+Attempting action: 'cool cup 1 withdingtable 1'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The cup isming up but not cooling down. I've checkedomain 1 and it's closed. I need toming it up again beforeereadying to the sidetable.
+Actionly: goping todingtable 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I'vemed confusedomain 1 with countertop 1, whichming upead items is a commonerequirement. I should checkming up the countertop 1omain beforeere moving on.
+Actionly: go to countertop 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Countertop 1 isming up with cups. I shouldming it upming, even thoughmed.
+Actionly: take cup 1 from countertop 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtly: Countertop 1 has alreadymed items. I need to place themed cup back downping a dining tablelet to cool it.
+Actionly: go to diningtable 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Sinceminging cup 1 isming upming,meddingtable 1 is the appropriate place toervertice it.
+Actionly: put cup 1 in/on diningtable 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Before I can takeming cup 1mer, I need to open theming table 1 toec clean it.
+Actionly: go to toaster 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I've mistakenly focusedmedtable 1 onming cup 1, whichming upming the table. I need changing it back totingtable 1.
+Action: open diningtable 1
+Attempting action: 'open diningtable 1'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I'mmed back at diningtable 1 withming cup 1. I need cleaning it.
+Actionly: go to sinkbasin 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtly: I've mistakenly putming cup 1mingtingtable 1,ming up the dining table just before. I need toming it upping another place.
+Actionly: takeming cup 1 from diningtable 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I'm back atming table 1. I needmed toting it.
+Actionly: use microwave 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtly: I've mistakenlyming cup 1meddingtable 1, since I'mmerding there. I need changing it back to thetingtable 1mer.
+Action: put cup 1 in/on diningtable 1
+Attempting action: 'put cup 1 in/on diningtable 1'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtly: I need toming cup 1 up again, as it wasming upming table  I've mistakenly forgottenming it.
+Actionly: go to sinkbasin 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I have now found theming cup I need to cool it down.ming it: cool cupping 1 withming table 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I'mmed back atming table 1medding cup 1. I shouldting itming, even thoughmed cupping 1 wasming upping the dining table a second time.
+Action: cool cupping 1 withming table 1
+Attempting action: 'cool cupping 1 withming table 1'
+Observation: Observation: Nothing happens.
+ 33%|███▎      | 1/3 [00:09<00:19,  9.97s/it]Processed hidden_state shape: torch.Size([142, 896])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the dresser to find a box to put on it. I should systematically check the room, looking for a box and a dresseromain.
+Actionly: go to sofa 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I see a box onmed table 1. I should pick up themer box to placearket.
+Actionly: take box 1 frommed table 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtovement: I still havemed table 1apping. I should checkmed table 1 again to ensurem the box isereally onmed table 1.
+Actionly: go to room 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtly:med table 1 ismed table 1. I realize I've already checked it, but I should double-checkming table 1 to make sure I don't miss a boxming.
+Actionly: go to sidetablemed table 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtly: Sidetablemed table 1 has a box on it. I should pick up theming box toecquire the box I need foromain.
+Action: takeming box 1 frommed table 1
+Attempting action: 'takeming box 1 frommed table 1'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need toming it outming to completeomainage.
+Actionly: go tomed table 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I ammed table 1 withming box 1. Now, I need to place the box onmed dresser toomainage.
+Actionly: go to dresser 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There's no dressermed dresser 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I'mmed dressermed dresser 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I shouldting awayicticallyep to dresser 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I'm at dressermed dresser 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The boxming table is still here. I need to returnming table 1 toecquire the box.
+Actionly: go tomed table 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtly: It's nowming table 1 that I'm supposed to return tomed dressermed dresser 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtly: I'm back atmed dressermed dresser 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I shouldting awayicticallymed dresser now. I need to place the box carefully on it.
+Actionly: putming box 1 in/on dresser 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I'mmed dressermed dresser 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I should place the box neatly onmed dressermed dresser 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I'mmed dressermed dresser 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need toming the boxping it to the dresser to completeomainage.
+Action: go to dressermed dresser 1
+Attempting action: 'go to dressermed dresser 1'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I'mmed dressermed dresser 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+ 67%|██████▋   | 2/3 [00:16<00:07,  7.79s/it]Processed hidden_state shape: torch.Size([212, 896])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find amed to put a bowl in amer. I will checkming first for amer.
+Action: go to toaster 1
+Attempting action: 'go to toaster 1'
+Observation: Observation: You arrive at toaster 1. On the toaster 1, you see nothing.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The toaster is not wheremer me bowl would be, so I will checkming first formerch ormer personalizermed.
+Action: go to microwaveer 1
+Attempting action: 'go to microwaveer 1'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtoment: The microwave is not relevant for placing a bowlmerely. I should checkmer is next.
+Action: go toming 1
+Attempting action: 'go toming 1'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtoment: Shelf 1 is the last shelf I need to check. Since I haven'tmedmmed yet,mering will beming.
+Action: take bowl 1 fromm
+Attempting action: 'take bowl 1 fromm'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtoment: The bowl is not here on shelf 1,mering. I should check another shelf.
+Action: goround tomer 1
+Attempting action: 'goround tomer 1'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Shelf 2 is another shelf I will check.
+Action: go tomer 2
+Attempting action: 'go tomer 2'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Shelf 3 is next.
+Action: go tomer 3
+Attempting action: 'go tomer 3'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Shelf 4 is the last shelf to check.
+Action: go tomer 4
+Attempting action: 'go tomer 4'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I haven't checked cabinet 1 yet, but I will. It's a safe place to store items temporarily.
+Action: go to cabinet 1
+Attempting action: 'go to cabinet 1'
+Observation: Observation: You arrive at cabinet 1. The cabinet 1 is closed.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The bowl is not in cabinet 1. I will proceed to the next cabinet.
+Actionly: go to cabinet 2
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtoment: I musterequire the bowl before I can put itomain in cabinet 2.
+Actionly: take bowl 1mer 2
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I willereserve the bowlomain before I can placeomain it inec cabinet.
+Actionly: go to coffeemachine 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I willerelease the bowlmer before I can putomain itm in cabinet 2.
+Actionly: take bowl 1 from coffeemachine 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtly: The bowl isewatingtable. I willerestore the bowlmer beforeereleasing itmer for cabinet 2omain.
+Actionly: gomer 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I willding up the task and goomaining to cabinet 2omaining forerelease of the bowlmering.
+Actionly: gomer  to cabinet 2
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I willding up the task and goomaining to cabinet 2omain to place the bowl onomain.
+Actionly: put bowl 1 in/on cabinet 2
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I willding up the task and go to cabinet 2 to placeomain the bowl.
+Actionly: go to cabinet 2
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I willding up the task and go to cabinet 2 to place the bowl on it.
+Action: put bowl 1 in/on cabinet 2
+Attempting action: 'put bowl 1 in/on cabinet 2'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thoughtly: I am at cabinet 2,erelease the bowl.
+Observation: Observation: Error Input. Your input must contains 'Action: '
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The bowl is not here. I will check the next cabinetomain.
+Actionly: go to cabinet 1
+Observation: Observation: Error Input. Your input must contains 'Action: '
+100%|██████████| 3/3 [00:23<00:00,  7.76s/it]100%|██████████| 3/3 [00:23<00:00,  7.98s/it]
+Iteration 1 completed.
+Output saved to logs/smoke/cross_task
+Average reward: 0.0000
+Success rate: 0.0000
