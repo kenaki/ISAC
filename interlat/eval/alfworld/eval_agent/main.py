@@ -449,7 +449,7 @@ def interactive_loop(
         wall_total = now_ms() - wall_start
         max_mem_gb = get_gpu_memory_usage()
 
-        kept_hidden_len = hidden_state.shape[0] if hidden_state ˜is not None else 0
+        kept_hidden_len = hidden_state.shape[0] if hidden_state is not None else 0
         # Restore original method name for recording
         original_method = pruning_config['method']
         tokens_per_s = gen_tokens_total / (model_time_total / 1000) if model_time_total > 0 else 0

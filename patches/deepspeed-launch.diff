@@ -1,0 +1,67 @@
+--- a/interlat/core_training/train.py
++++ b/interlat/core_training/train.py
+@@ -149,6 +149,20 @@
+     ):
+         trainer.save_model()
+ 
++# ISAC (Spark): DeepSpeed's ZeRO optimizer asks NVML for the free GPU memory, and the GB10's unified memory
++# answers NVMLError_NotSupported. Use torch's own query instead; the value only decides whether ZeRO flattens
++# a parameter group on the GPU or stages it through the CPU first.
++try:
++    from deepspeed.accelerator.cuda_accelerator import CUDA_Accelerator as _DSCudaAccelerator
++
++    def _available_memory_via_torch(self, device_index=None):
++        return torch.cuda.mem_get_info(device_index)[0]
++
++    _DSCudaAccelerator.available_memory = _available_memory_via_torch
++except ImportError:
++    pass
++
++
+ def train():
+     global local_rank
+ 
+@@ -222,7 +236,7 @@
+         config=config,
+         cache_dir=training_args.cache_dir,
+         trust_remote_code=model_args.trust_remote_code,
+-        attn_implementation="flash_attention_2",
++        attn_implementation="sdpa",  # ISAC: no FlashAttention-2 build for this GPU (sm_121); same math
+         torch_dtype=torch.bfloat16
+     )
+ 
+@@ -387,7 +401,7 @@
+         ],
+     )
+ 
+-    trainer.train()
++    trainer.train(resume_from_checkpoint=training_args.resume_from_checkpoint)  # ISAC: let a long run resume
+ 
+     # Final fix for lm_head (if needed)
+     model.base_model.lm_head.weight = torch.nn.Parameter(model.base_model.lm_head.weight.clone())
+--- a/interlat/core_training/hidden_model/custom_model.py
++++ b/interlat/core_training/hidden_model/custom_model.py
+@@ -48,6 +48,11 @@
+ 
+ 
+ class ModelWithInsertedHiddenState(nn.Module):
++    # ISAC: tell the HF Trainer (>= 4.46) not to pass num_items_in_batch. The Trainer then divides the
++    # whole loss by the accumulation steps itself, so the CE and the two regularizers keep their nominal
++    # weights, as in a launch without gradient accumulation (the authors' multi-GPU setting).
++    accepts_loss_kwargs = False
++
+     def __init__(self, base_model, prepended_length, hidden_size, prepended_learnable=False, num_heads=8,
+                  plan_similarity_weight=0.5, random_contrast_weight=1.5, prepended_input_dim=None):
+         super().__init__()
+@@ -308,7 +313,10 @@
+                 continue
+ 
+             candidates = pool
+-            if not (dist.is_available() and dist.is_initialized()) and len(local_pairs) > 1:
++            # ISAC: DeepSpeed initializes torch.distributed even on one GPU (world size 1); the pool is then
++            # just this micro-batch, sample included. Exclude self whenever no other process contributes.
++            single_process = (not (dist.is_available() and dist.is_initialized())) or dist.get_world_size() == 1
++            if single_process and len(local_pairs) > 1:
+                 candidates = [h for idx, h in local_pairs if idx != sample_idx]
+ 
+             choice = torch.randint(0, len(candidates), (1,)).item()

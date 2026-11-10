@@ -6,11 +6,26 @@ This repository builds on Interlat:
   Zhuoyun Du, Runze Wang, Huiyu Bai, Zouying Cao, Xiaoyong Zhu, Yu Cheng, Bo Zheng, Wei Chen, Haochao Ying
   https://github.com/XiaoDu-flying/Interlat  (Apache License 2.0)
 
-Interlat is included unmodified as the git submodule `interlat/` (pinned to commit 66a89cb).
-The files under `patches/` modify the following Interlat files when applied, as described in each patch:
-  core_training/train.py, compression_training/compress.py, data_collection/math_collection.py,
-  core_training/arguments.py, core_training/hidden_model/custom_model.py.
-Everything under `scripts/`, `patches/` and `results/` is original work of this project
+`interlat/` is a copy of Interlat taken at commit 66a89cb, and this project has modified it.
+
+Interlat files we changed:
+  .gitignore
+  compression_training/compress.py
+  core_training/arguments.py, core_training/train.py
+  core_training/hidden_model/custom_model.py
+  data_collection/alfworld_collection.py, data_collection/math_collection.py
+  eval/alfworld/eval_agent/main.py
+  eval/alfworld/eval_agent/agents/__init__.py, eval/alfworld/eval_agent/agents/hidden_agent.py
+  eval/alfworld/eval_agent/configs/task/alfworld.json
+  eval/alfworld/eval_agent/envs/alfworld_env.py
+
+Files we added under `interlat/`:
+  eval/alfworld/eval_agent/configs/model/hidden_greedy.json, gradient_log.txt, req-spark.txt, logs/
+
+The scripts under `patches/` describe the training and data collection changes. The changes under
+`eval/alfworld/eval_agent/` were made directly and are not in `patches/`.
+
+Everything under `scripts/`, `patches/`, `results/` and `interlat/logs/` is original work of this project
 and is released under the Apache License 2.0 (see LICENSE).
 
 Data and models used, each under its own license:

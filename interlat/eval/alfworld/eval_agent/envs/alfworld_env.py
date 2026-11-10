@@ -43,6 +43,9 @@ class AlfWorldEnv(BaseEnv):
 
     def conduct_action(self, action: str):
         print(f"Attempting action: '{action}'")
+        # ALFWorld 0.4.2's grammar names the put action "move {o} to {r}"; the training data and the
+        # paper use "put {o} in/on {r}". Translate the action in and the observation back out.
+        action = re.sub(r"^put (.+?) in/on (.+)$", r"move \1 to \2", action.strip())
         observation, reward, done, info = self.env.step([action])
         
         # # 添加调试信息
@@ -51,6 +54,7 @@ class AlfWorldEnv(BaseEnv):
         # print(f"Raw observation: {observation}")
         
         observation, reward, done = process_ob(observation[0]), info['won'][0], done[0]
+        observation = re.sub(r"^You move the (.+?) to the (.+?)\.", r"You put the \1 in/on the \2.", observation)
         return observation, reward, done
     
     def step(self, llm_output: str) -> Tuple[str, State]:

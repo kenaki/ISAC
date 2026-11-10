@@ -8,21 +8,20 @@ A text-vs-latent **switch gate** for agent networks, built on [Interlat](https:/
 
 | Path | What |
 |---|---|
-| `interlat/` | the Interlat repo, unmodified, as a submodule pinned to `66a89cb` |
-| `patches/` | every change we make to it: three one-line fixes for the Spark, **patch A** (fp32 master weights, always on), **patch B** (paper-faithful curriculum and loss weights, optional); `apply_spark_patches.sh` applies them in order |
+| `interlat/` | our copy of the Interlat repo, taken at `66a89cb`: the released code plus the DeepSpeed launch edits in `patches/deepspeed-launch.diff` and the ALFWorld eval fixes; `interlat/logs/` holds the training logs and gate results |
+| `patches/` | the scripts that made the training and data changes, kept as a record (a fresh clone does not need them): three one-line fixes for the Spark, **patch A** (fp32 master weights), **patch B** (paper-faithful curriculum and loss weights), **patch C** (final-run objective, used for the earlier runs and no longer applied), **deepspeed-launch.diff** and `ds_config.json` (the authors' DeepSpeed launch on the Spark, applied for the final run) |
 | `scripts/` | `interlat_math.py` (training-set builder with MATH solutions as targets; latent-aware MATH eval with latent / text / crosstask / nocomm modes and a per-problem oracle gate), `interlat_debug.py` (teacher-forced diagnostics: CE per mode, junk-token mass, JS between modes), `interlat_trace.py` (one problem through every stage), `weight_change_check.py` (did the weights move?) |
-| `results/` | eval summaries and diagnostics per run (small files only; data, checkpoints and logs are not in the repo) |
+| `results/` | eval summaries and diagnostics per run (small files only; data and checkpoints are not in the repo); `alfworld-0.5b-ds/` is the ALFWorld replication write-up with per-game outcomes |
 
 ## Quick start
 
 ```bash
-git clone --recurse-submodules https://github.com/kenaki/ISAC.git && cd ISAC
-bash patches/apply_spark_patches.sh          # add --paper for patch B
+git clone https://github.com/kenaki/ISAC.git && cd ISAC
 ```
 
 The scripts take `--repo interlat` and otherwise run from the Interlat root.
 
-A MATH pass, from the Interlat root with patches applied:
+A MATH pass, from the Interlat root:
 
 ```bash
 python data_collection/collect_data.py math --model_path Qwen/Qwen2.5-0.5B-Instruct --torch_dtype bfloat16 --mode train --subjects algebra counting_and_probability geometry intermediate_algebra number_theory prealgebra precalculus --max_new_tokens 1024 --output_dir data/math_train
@@ -33,7 +32,7 @@ python ../scripts/interlat_math.py eval --ckpt runs/math-0.5b --hidden_data data
 
 ## Credits
 
-This project would not exist without Interlat. The code under `interlat/` is theirs, unmodified, under the Apache License 2.0; our patches are listed in `NOTICE` and `patches/`. Please cite them if you use any of this:
+This project would not exist without Interlat. The code under `interlat/` is theirs, under the Apache License 2.0, with our changes listed in `NOTICE`. Please cite them if you use any of this:
 
 ```bibtex
 @article{du2025latent,

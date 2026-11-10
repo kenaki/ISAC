@@ -62,7 +62,6 @@ try:
         EvalReportCallback,
         GradientLoggingCallback,
         LossRecorderCallback,
-        LossTermsCallback,  # patch C
     )
     from .hidden_model.custom_model import ModelWithInsertedHiddenState
     from .data_processor import make_supervised_data_module
@@ -77,7 +76,6 @@ except ImportError:
         EvalReportCallback,
         GradientLoggingCallback,
         LossRecorderCallback,
-        LossTermsCallback,  # patch C
     )
     from hidden_model.custom_model import ModelWithInsertedHiddenState
     from data_processor import make_supervised_data_module
@@ -150,6 +148,20 @@ def trainer_save_model_safe(trainer: transformers.Trainer):
             trainer.model, StateDictType.FULL_STATE_DICT, save_policy
     ):
         trainer.save_model()
+
+# ISAC (Spark): DeepSpeed's ZeRO optimizer asks NVML for the free GPU memory, and the GB10's unified memory
+# answers NVMLError_NotSupported. Use torch's own query instead; the value only decides whether ZeRO flattens
+# a parameter group on the GPU or stages it through the CPU first.
+try:
+    from deepspeed.accelerator.cuda_accelerator import CUDA_Accelerator as _DSCudaAccelerator
+
+    def _available_memory_via_torch(self, device_index=None):
+        return torch.cuda.mem_get_info(device_index)[0]
+
+    _DSCudaAccelerator.available_memory = _available_memory_via_torch
+except ImportError:
+    pass
+
 
 def train():
     global local_rank
@@ -224,8 +236,8 @@ def train():
         config=config,
         cache_dir=training_args.cache_dir,
         trust_remote_code=model_args.trust_remote_code,
-        attn_implementation="sdpa",
-        torch_dtype=torch.float32  # fp32 master weights (patch A)
+        attn_implementation="sdpa",  # ISAC: no FlashAttention-2 build for this GPU (sm_121); same math
+        torch_dtype=torch.bfloat16
     )
 
     # 🔧 Safe dtype conversion
@@ -248,7 +260,7 @@ def train():
                 buffer.data = buffer.data.to(torch.bfloat16)
         print(f"🔧 [Safe Convert] Converted {converted_params} parameters to bfloat16")
 
-    # patch A: keep fp32 weights; Trainer bf16 autocast handles mixed precision
+    safe_to_bfloat16(base_model)
 
     # Create model with prepended hidden states if needed
     use_position_tracking = model_args.prepended_length > 0 and model_args.prepend_position == "first_human"
@@ -354,7 +366,9 @@ def train():
     if not hasattr(training_args, 'report_to') or training_args.report_to == ['none']:
         training_args.report_to = []
 
-    # patch A: no bf16 conversion of the model or adapter
+    print("🔧 Safely converting model to bfloat16...")
+    safe_to_bfloat16(model)
+    print("✅ Model dtype conversion completed, parameter types preserved")
 
     # Ensure eval_strategy is consistent with evaluation_strategy
     training_args.evaluation_strategy = "steps"
@@ -374,7 +388,6 @@ def train():
         **data_module,
         callbacks=[
             loss_recorder,
-            LossTermsCallback(log_path=os.path.join(training_args.output_dir, "loss_terms.csv")),  # patch C
             EvalReportCallback(
                 tokenizer=tokenizer,
                 eval_dataset=data_module["eval_dataset"],
@@ -388,7 +401,7 @@ def train():
         ],
     )
 
-    trainer.train(resume_from_checkpoint=training_args.resume_from_checkpoint)
+    trainer.train(resume_from_checkpoint=training_args.resume_from_checkpoint)  # ISAC: let a long run resume
 
     # Final fix for lm_head (if needed)
     model.base_model.lm_head.weight = torch.nn.Parameter(model.base_model.lm_head.weight.clone())

@@ -3,7 +3,6 @@ import torch.nn as nn
 import torch.nn.functional as F
 import torch.distributed as dist
 import math
-import contextlib  # patch C
 import random
 import os
 import json
@@ -12,8 +11,6 @@ from torch.nn.utils.rnn import pad_sequence
 
 IGNORE_TOKEN_ID = -100
 IGNORE = -100
-MARGIN_M = 0.05  # patch C: CE margin on the mismatched pass, nats
-MARGIN_WEIGHT = 1.0  # patch C
 EPS = 1e-8
 
 class AdaptiveProjection(nn.Module):
@@ -51,6 +48,11 @@ class AdaptiveProjection(nn.Module):
 
 
 class ModelWithInsertedHiddenState(nn.Module):
+    # ISAC: tell the HF Trainer (>= 4.46) not to pass num_items_in_batch. The Trainer then divides the
+    # whole loss by the accumulation steps itself, so the CE and the two regularizers keep their nominal
+    # weights, as in a launch without gradient accumulation (the authors' multi-GPU setting).
+    accepts_loss_kwargs = False
+
     def __init__(self, base_model, prepended_length, hidden_size, prepended_learnable=False, num_heads=8,
                  plan_similarity_weight=0.5, random_contrast_weight=1.5, prepended_input_dim=None):
         super().__init__()
@@ -189,21 +191,27 @@ class ModelWithInsertedHiddenState(nn.Module):
         return adjusted_hidden
 
     def adaptive_mix_with_balanced_distribution(self, hidden_state, plan_embeds, mix_ratio):
-        """Paper §3.2 curriculum (patch B). mix_ratio = fraction of the message kept as latents.
+        hidden_std = hidden_state.std() + 1e-8
+        plan_std = plan_embeds.std() + 1e-8
+        ratio = hidden_std / plan_std
 
-        H(r) = [e_1 .. e_k, h_{k+1} .. h_L] with k = round((1 - mix_ratio) * L): plan token
-        embeddings first, the sender's latents last (next to <eop>). Plan tokens are aligned to the
-        latent length L, since latent row i is the hidden state at plan token i.
-        """
-        hidden_len = hidden_state.size(0)
-        plan_embeds = plan_embeds[:hidden_len]
-        if mix_ratio >= 1.0:
-            return hidden_state
-        k = int(round(hidden_len * (1.0 - mix_ratio)))
-        k = min(k, plan_embeds.size(0))
-        if mix_ratio <= 0.0:
-            return plan_embeds
-        return torch.cat([plan_embeds[:k], hidden_state[k:]], dim=0)
+        if mix_ratio == 0.0:
+            result = plan_embeds
+        elif mix_ratio == 1.0:
+            result = hidden_state
+        else:
+            plan_len = plan_embeds.size(0)
+            hidden_len = hidden_state.size(0)
+
+            hidden_part_len = int(round(hidden_len * mix_ratio))
+            plan_part_len = int(round(plan_len * mix_ratio))
+
+            hidden_part = hidden_state[:hidden_part_len]
+            plan_part = plan_embeds[plan_part_len:]
+
+            result = torch.cat([hidden_part, plan_part], dim=0)
+
+        return result
 
     def process_hidden_states_list(self, hidden_states_list):
         processed_list = []
@@ -217,10 +225,10 @@ class ModelWithInsertedHiddenState(nn.Module):
 
     def adjust_weights_dynamically(self, random_contrast_loss, plan_similarity_loss):
         plan_normalized = max(0.0, min(1.0, plan_similarity_loss / 4))
-        self.plan_similarity_weight = 1.0  # patch C: fixed (paper 0.1-0.2); the only live gradient at the JS saddle
+        self.plan_similarity_weight = 0.01 + plan_normalized * 0.04
 
         contrast_normalized = max(0.0, min(1.0, random_contrast_loss / 0.69))
-        self.random_contrast_weight = 0.1 + contrast_normalized * 0.9  # paper: [0.1, 1.0] (patch B)
+        self.random_contrast_weight = 0.01 + contrast_normalized * 0.49
 
     def insert_plan_tokens(self, input_ids, attention_mask, labels, human_end_positions, plans):
         batch_size = input_ids.shape[0]
@@ -305,7 +313,10 @@ class ModelWithInsertedHiddenState(nn.Module):
                 continue
 
             candidates = pool
-            if not (dist.is_available() and dist.is_initialized()) and len(local_pairs) > 1:
+            # ISAC: DeepSpeed initializes torch.distributed even on one GPU (world size 1); the pool is then
+            # just this micro-batch, sample included. Exclude self whenever no other process contributes.
+            single_process = (not (dist.is_available() and dist.is_initialized())) or dist.get_world_size() == 1
+            if single_process and len(local_pairs) > 1:
                 candidates = [h for idx, h in local_pairs if idx != sample_idx]
 
             choice = torch.randint(0, len(candidates), (1,)).item()
@@ -411,7 +422,7 @@ class ModelWithInsertedHiddenState(nn.Module):
             if disable_mix or hidden_state_to_use is None:
                 mixed_hidden_state = hidden_state_to_use
             else:
-                random_list = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]  # paper (patch B)
+                random_list = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
 
                 if len(self.ratio_list) <= batch_idx:
                     mix_ratio = random.choice(random_list)
@@ -575,8 +586,7 @@ class ModelWithInsertedHiddenState(nn.Module):
                 noise = torch.randn_like(repeated) * 0.01
                 random_hidden_states[i] = repeated + noise
 
-        self.ratio_list = []  # patch B: both passes draw the same mix ratios
-        with contextlib.nullcontext():  # patch C: the negative pass keeps its graph (grad in training, none in eval)
+        with torch.no_grad():
             random_outputs, attention_mask_r, labels_r = self._forward_with_hidden_states_curriculum(
                 input_ids, plans, attention_mask, inputs_embeds, labels,
                 human_end_positions, random_hidden_states,
@@ -586,7 +596,7 @@ class ModelWithInsertedHiddenState(nn.Module):
                 **kwargs
             )
 
-        # patch B: reuse the ratios drawn in the negative pass (no reset here)
+        self.ratio_list = []
         normal_outputs, attention_mask_n, labels_n = self._forward_with_hidden_states_curriculum(
             input_ids, plans, attention_mask, inputs_embeds, labels,
             human_end_positions, prepended_hidden_states,
@@ -612,37 +622,9 @@ class ModelWithInsertedHiddenState(nn.Module):
 
             self.adjust_weights_dynamically(random_contrast_loss, plan_similarity_loss)
 
-            # patch C: with gradient accumulation the Trainer (transformers >= 4.46) passes num_items_in_batch and
-            # the base model returns CE as token_sum / N_window instead of its own mean, i.e. this micro-batch's
-            # mean CE times scale = n_items / N_window (about 1/8 here). The regularizers are plain means, so in
-            # the released code and in every run before this one they were effectively weighted 1/scale times
-            # their nominal lambda. Scale them the same way so lambda means what it says, and undo the scale on
-            # the two CEs so the margin and the log are in nats.
-            num_items = kwargs.get("num_items_in_batch", None)
-            if num_items is not None:
-                n_items = labels_n.ne(IGNORE).sum().to(normal_outputs.loss.dtype)
-                scale = n_items / torch.as_tensor(num_items, device=n_items.device, dtype=n_items.dtype)
-            else:
-                scale = torch.ones((), device=normal_outputs.loss.device, dtype=normal_outputs.loss.dtype)
-            ce_match = normal_outputs.loss / scale
-            ce_mis = random_outputs.loss / scale
-
-            # patch C: CE margin on the mismatched pass, max(0, m - (CE_mis - CE_match)). The negative pass keeps
-            # its graph, so at CE_mis == CE_match the gradient is dCE_match - dCE_mis: the shared path cancels and
-            # what is left flows through the latent rows only. Both passes supervise the same positions (same mix
-            # ratios, same message length); if they ever differ, skip the term for that batch and count it.
-            if labels_r is not None and labels_r.shape == labels_n.shape and torch.equal(labels_r, labels_n):
-                margin_loss = torch.clamp(MARGIN_M - (ce_mis - ce_match), min=0.0)
-            else:
-                margin_loss = torch.zeros((), device=normal_outputs.loss.device)
-                self._margin_skipped = getattr(self, "_margin_skipped", 0) + 1
-
             total_loss = normal_outputs.loss \
-                         + scale * (self.plan_similarity_weight * plan_similarity_loss
-                                    + self.random_contrast_weight * random_contrast_loss
-                                    + MARGIN_WEIGHT * margin_loss)  # patch C
-
-            self._record_loss_terms(ce_match, ce_mis, plan_similarity_loss, random_contrast_loss, margin_loss)  # patch C
+                         + self.plan_similarity_weight * plan_similarity_loss \
+                         + self.random_contrast_weight * random_contrast_loss
 
             self._current_loss = total_loss
 
@@ -659,23 +641,6 @@ class ModelWithInsertedHiddenState(nn.Module):
             normal_outputs.loss = total_loss
 
         return normal_outputs
-
-    def _record_loss_terms(self, ce_match, ce_mis, align, sep, margin):
-        """patch C: one dict of floats per micro-batch; LossTermsCallback averages and clears the buffers
-        at every log (training) and every eval (the old printouts were the last eval batch only)."""
-        if not hasattr(self, "_comp_buffer"):
-            self._comp_buffer, self._eval_comp_buffer = [], []
-        buf = self._comp_buffer if self.training else self._eval_comp_buffer
-        buf.append({
-            "ce_match": float(ce_match.detach()),
-            "ce_mis": float(ce_mis.detach()),
-            "gap": float((ce_mis - ce_match).detach()),
-            "align": float(align.detach()),
-            "sep": float(sep.detach()),
-            "margin": float(margin.detach()),
-            "plan_w": float(self.plan_similarity_weight),
-            "random_w": float(self.random_contrast_weight),
-        })
 
     def _first_supervised_pos(self, labels, attn):
         mask = (
@@ -709,25 +674,6 @@ class ModelWithInsertedHiddenState(nn.Module):
                   0.5 * F.kl_div(q.log(), m, reduction="batchmean")
         return js_nats / math.log(2)
 
-    @staticmethod
-    def _align_kl(n_logits, p_logits):
-        """patch C: KL(p_theta(.|H) || p_plan) per position, mean over positions. The paper's direction;
-        the released code computed KL(p_plan || p_theta). p_logits is the detached teacher."""
-        lq = F.log_softmax(n_logits.float(), dim=-1)
-        lp = F.log_softmax(p_logits.detach().float(), dim=-1)
-        return (lq.exp() * (lq - lp)).sum(dim=-1).mean()
-
-    @staticmethod
-    def _align_cos(n_logits, p_logits):
-        """patch C: 1 - cos(z_theta, z_plan) per position, mean over positions, on centred logits (each
-        logit vector minus its mean over the vocabulary). The released code took one cosine of the
-        probability vectors flattened across all positions."""
-        n = n_logits.float()
-        p = p_logits.detach().float()
-        n = n - n.mean(dim=-1, keepdim=True)
-        p = p - p.mean(dim=-1, keepdim=True)
-        return (1.0 - F.cosine_similarity(n, p, dim=-1)).mean()
-
     def calculate_plan_similarity_loss(
             self,
             normal_logits, plan_logits,
@@ -735,9 +681,6 @@ class ModelWithInsertedHiddenState(nn.Module):
             labels_n, labels_p,
             margin_kl=0.7, margin_cos=0.3,
     ):
-        """Paper §3.2 L_align (patch C): beta * KL(p_theta(.|H) || p_plan) + alpha * (1 - cos(z_theta, z_plan)),
-        both per supervised position and averaged, beta = 0.7, alpha = 0.3 as in the released code (the
-        paper leaves them unstated). The plan pass is the detached teacher."""
         losses = []
         B = normal_logits.size(0)
 
@@ -762,8 +705,12 @@ class ModelWithInsertedHiddenState(nn.Module):
             n_logits = n_slice[joint]
             p_logits = p_slice[joint]
 
-            kl = self._align_kl(n_logits, p_logits)
-            cos_loss = self._align_cos(n_logits, p_logits)
+            kl = F.kl_div(F.log_softmax(n_logits, dim=-1),
+                          F.softmax(p_logits, dim=-1).clamp_min(EPS),
+                          reduction="batchmean")
+            n_prob = F.softmax(n_logits, dim=-1).clamp_min(EPS).view(-1)
+            p_prob = F.softmax(p_logits, dim=-1).clamp_min(EPS).view(-1)
+            cos_loss = 1.0 - F.cosine_similarity(n_prob, p_prob, dim=0)
 
             cur_loss = margin_kl * kl + margin_cos * cos_loss
             losses.append(cur_loss)
@@ -789,8 +736,6 @@ class ModelWithInsertedHiddenState(nn.Module):
         B = normal_logits.size(0)
 
         for i in range(B):
-            if i < len(self.ratio_list) and self.ratio_list[i] <= 0.0:
-                continue  # patch B: pure-text message, both passes identical
             s = self._first_supervised_pos(labels_n[i], attention_mask_n[i])
             if s is None:
                 continue
