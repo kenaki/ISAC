@@ -327,6 +327,10 @@ class EvalReportCallback(TrainerCallback):
         if self.eval_dataset is None or len(self.eval_dataset) == 0:
             return
 
+        # ISAC: the samples below feed the latent, which a text baseline never trains on. Skip them.
+        if getattr(model, "baseline_mode", "none") != "none":
+            return
+
         idxs = random.sample(range(len(self.eval_dataset)), min(self.num_samples, len(self.eval_dataset)))
         print("\n===== Eval Sample Teacher-Forcing Outputs =====")
 

@@ -9,6 +9,9 @@ Sender Qwen2.5-0.5B-Instruct, actor Qwen2.5-0.5B-Base. Training log `interlat/lo
 **Checkpoint selection.** Held-out loss (5% of training data, 155 conversations) was 0.594 / **0.573** / 0.577 /
 0.620 / 0.653 / 0.747 / 0.800 at steps 250 / 500 / 750 / 1000 / 1250 / 1500 / 1750: the actor overfits after
 about three epochs. All results below use checkpoint 500 unless stated. The paper selects on a 5% split too.
+These absolute values are inflated by a read bug that affects the in-training evaluation (see Caveats); the
+choice of checkpoint 500 is confirmed independently by the gate's cross-entropy (0.388 at 500, 0.444 at 1000)
+and by the rollouts.
 
 ## Rollout success rate (%), authors' harness, greedy decoding, 20-step cap
 
@@ -77,6 +80,16 @@ cross-task or text game.
 ## Caveats
 
 One training seed; one rollout per game at temperature 0; 274 games per split pair, so a 4-point gap needs the
-pooling above to reach z > 2; the released objective ran effectively CE-only (λ_sep at its 0.01 floor, L_sep logged
-0 under the DeepSpeed launch); the 0.5B sender's text plans are generic and often wrong, which flatters the latent
+pooling above to reach z > 2; the 0.5B sender's text plans are generic and often wrong, which flatters the latent
 over the text row.
+
+**A read bug in the released code affects the in-training evaluation, not training.** `custom_model.py` reads
+the slot position with a non-blocking GPU-to-CPU copy (upstream lines 235 and 333) and uses it at once. Under the
+DeepSpeed launch this returned stale positions during evaluation: the separation loss printed 0.000000 with its
+weight at the 0.01 floor at every evaluation, and the held-out loss values above are inflated (1.82 with the
+released read versus 1.72 with a blocking read on the same 20-step model, although the second includes a live
+separation term). A 20-step probe with per-step logging shows training itself was not affected: with the
+released read and with the fix, the separation term was 0.60 then 0.66 at weight 0.44 then 0.48, zero fallbacks
+in 160 forwards, and cross-entropy matched to four decimals. Only the text-plan teacher pass of the alignment
+term differed, at a weight near 0.011. The separation term's trajectory after step 20 was not logged in this run.
+The gate and the rollouts run as plain Python, where the bug did not fire in 40 of 40 replayed forwards.

@@ -118,6 +118,19 @@ def detect_precision() -> str:
         return "no"
 
 
+class StopAtStepCallback(TrainerCallback):
+    """ISAC: end training after a given optimizer step without shortening the LR schedule.
+    The checkpoint and eval due at that step still run (the Trainer checks the flag after them)."""
+
+    def __init__(self, stop_at_step):
+        self.stop_at_step = int(stop_at_step)
+
+    def on_step_end(self, args, state, control, **kwargs):
+        if state.global_step >= self.stop_at_step:
+            control.should_training_stop = True
+        return control
+
+
 class GradientSafeWrapper(nn.Module):
     """Gradient-safe wrapper to prevent gradient explosion"""
 
@@ -277,7 +290,18 @@ def train():
             plan_similarity_weight=model_args.plan_similarity_weight,
             random_contrast_weight=model_args.random_contrast_weight,
             prepended_input_dim=hidden_size,
+            baseline_mode=model_args.baseline_mode,
+            pure_channel_prob=model_args.pure_channel_prob,
+            pure_text_prob=model_args.pure_text_prob,
+            pure_latent_prob=model_args.pure_latent_prob,
+            sep_mode=model_args.sep_mode,
+            sep_margin=model_args.sep_margin,
+            sep_weight=model_args.sep_weight,
         )
+        rank0_print(f"ISAC pure_channel_prob: {model_args.pure_channel_prob}")
+        rank0_print(f"ISAC slot shares: all_text={model.pure_text_prob} all_latent={model.pure_latent_prob}")
+        rank0_print(f"ISAC sep_mode: {model.sep_mode} margin={model.sep_margin} weight={model.sep_weight}")
+        rank0_print(f"ISAC baseline_mode: {model_args.baseline_mode}")
         rank0_print(f"Created model with {model_args.prepended_length} prepended hidden states")
         rank0_print(f"Prepended states learnable: {model_args.prepended_learnable}")
         rank0_print(f"Prepend position: {model_args.prepend_position}")
@@ -398,7 +422,7 @@ def train():
             SaveMHAStateCallback(),
             GradientLoggingCallback(),
             ParameterChangeCallback(model_reference=model),
-        ],
+        ] + ([StopAtStepCallback(model_args.stop_at_step)] if model_args.stop_at_step > 0 else []),
     )
 
     trainer.train(resume_from_checkpoint=training_args.resume_from_checkpoint)  # ISAC: let a long run resume

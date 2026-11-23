@@ -54,8 +54,37 @@ class ModelWithInsertedHiddenState(nn.Module):
     accepts_loss_kwargs = False
 
     def __init__(self, base_model, prepended_length, hidden_size, prepended_learnable=False, num_heads=8,
-                 plan_similarity_weight=0.5, random_contrast_weight=1.5, prepended_input_dim=None):
+                 plan_similarity_weight=0.5, random_contrast_weight=1.5, prepended_input_dim=None,
+                 baseline_mode="none", pure_channel_prob=0.0,
+                 pure_text_prob=None, pure_latent_prob=None,
+                 sep_mode="js", sep_margin=0.05, sep_weight=0.5):
         super().__init__()
+        # ISAC separation loss (see calculate_random_contrast_loss). "js" = released behaviour.
+        if sep_mode not in ("js", "ce_margin"):
+            raise ValueError(f"sep_mode must be js or ce_margin, got {sep_mode!r}")
+        self.sep_mode = sep_mode
+        self.sep_margin = float(sep_margin)
+        self.sep_weight = float(sep_weight)
+        # ISAC both-channel training (off at 0.0 = released behaviour). With probability p an example's slot
+        # is all text (mix ratio 0.0), with probability p all latent (1.0), otherwise the released 0.1-0.9 mix.
+        # When on, the matched and the negative pass share one ratio per example, and all-text examples are
+        # left out of the separation loss (their two slots are identical). See _draw_mix_ratio and forward().
+        if not 0.0 <= pure_channel_prob <= 0.5:
+            raise ValueError(f"pure_channel_prob must be in [0, 0.5], got {pure_channel_prob!r}")
+        self.pure_channel_prob = float(pure_channel_prob)
+        # ISAC: optional separate shares for the two pure channels; None or negative = pure_channel_prob.
+        self.pure_text_prob = self.pure_channel_prob if pure_text_prob is None or pure_text_prob < 0 else float(pure_text_prob)
+        self.pure_latent_prob = self.pure_channel_prob if pure_latent_prob is None or pure_latent_prob < 0 else float(pure_latent_prob)
+        if self.pure_text_prob + self.pure_latent_prob > 1.0:
+            raise ValueError("pure_text_prob + pure_latent_prob must be <= 1")
+        self.both_channel = (self.pure_text_prob > 0) or (self.pure_latent_prob > 0)
+        # ISAC: the paper's two text baselines, trained with this same script (see forward()).
+        #   "none"   = Interlat latent training, unchanged
+        #   "cot"    = CoT (full): the slot always holds the sender's text plan, cross-entropy only
+        #   "no_cot" = No-CoT: the slot is always empty (<bop><eop>), cross-entropy only
+        if baseline_mode not in ("none", "cot", "no_cot"):
+            raise ValueError(f"baseline_mode must be none, cot or no_cot, got {baseline_mode!r}")
+        self.baseline_mode = baseline_mode
         self.base_model = base_model
         self.hidden_size = hidden_size
         self.step_count = 0
@@ -190,6 +219,18 @@ class ModelWithInsertedHiddenState(nn.Module):
         adjusted_hidden = normalized_hidden * ref_std + ref_mean
         return adjusted_hidden
 
+    def _draw_mix_ratio(self):
+        # ISAC: latent share of the slot for one example. Released code: uniform over 0.1..0.9.
+        # With pure_channel_prob = p > 0: 0.0 (all text) w.p. p, 1.0 (all latent) w.p. p, else the released draw.
+        random_list = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+        if self.both_channel:
+            u = random.random()
+            if u < self.pure_text_prob:
+                return 0.0
+            if u < self.pure_text_prob + self.pure_latent_prob:
+                return 1.0
+        return random.choice(random_list)
+
     def adaptive_mix_with_balanced_distribution(self, hidden_state, plan_embeds, mix_ratio):
         hidden_std = hidden_state.std() + 1e-8
         plan_std = plan_embeds.std() + 1e-8
@@ -230,14 +271,17 @@ class ModelWithInsertedHiddenState(nn.Module):
         contrast_normalized = max(0.0, min(1.0, random_contrast_loss / 0.69))
         self.random_contrast_weight = 0.01 + contrast_normalized * 0.49
 
-    def insert_plan_tokens(self, input_ids, attention_mask, labels, human_end_positions, plans):
+    def insert_plan_tokens(self, input_ids, attention_mask, labels, human_end_positions, plans,
+                           keep_empty_slot=False):
+        # ISAC: keep_empty_slot=True still inserts <bop><eop> when the plan is empty (the No-CoT baseline),
+        # so the input has the same shape as the rollout's no_comm prompt. Default = released behaviour.
         batch_size = input_ids.shape[0]
         new_input_ids = []
         new_attention_mask = []
         new_labels = []
 
         if isinstance(human_end_positions, torch.Tensor):
-            hep_list = human_end_positions.detach().to('cpu', non_blocking=True).tolist()
+            hep_list = human_end_positions.detach().cpu().tolist()  # ISAC: blocking read; the non-blocking copy returned stale values under DeepSpeed
         else:
             hep_list = human_end_positions
 
@@ -246,8 +290,8 @@ class ModelWithInsertedHiddenState(nn.Module):
 
         for batch_idx in range(batch_size):
             insert_pos = int(hep_list[batch_idx])
-            if insert_pos >= 0 and plans[batch_idx]:
-                plan_token_ids = torch.tensor(plans[batch_idx], device=input_ids.device)
+            if insert_pos >= 0 and (plans[batch_idx] or keep_empty_slot):
+                plan_token_ids = torch.tensor(plans[batch_idx], device=input_ids.device, dtype=input_ids.dtype)
 
                 before_ids = input_ids[batch_idx, :insert_pos]
                 after_ids = input_ids[batch_idx, insert_pos:]
@@ -329,8 +373,11 @@ class ModelWithInsertedHiddenState(nn.Module):
             past_key_values, use_cache, output_attentions,
             output_hidden_states, return_dict,
             mode: str = "normal",
+            build_only: bool = False,
             **kwargs
     ):
+        # ISAC: build_only=True returns (inputs_embeds, attention_mask, labels) without running the model, so
+        # forward() can run the right and the wrong pass as one batch (sep_mode=ce_margin). Default unchanged.
         emb_weight = self.base_model.get_input_embeddings().weight
         device = emb_weight.device
         model_dtype = emb_weight.dtype
@@ -338,7 +385,7 @@ class ModelWithInsertedHiddenState(nn.Module):
         disable_mix = bool(kwargs.get("disable_mix", False))
 
         if isinstance(human_end_positions, torch.Tensor):
-            human_end_positions_list = human_end_positions.detach().to('cpu', non_blocking=True).tolist()
+            human_end_positions_list = human_end_positions.detach().cpu().tolist()  # ISAC: blocking read; the non-blocking copy returned stale values under DeepSpeed
         else:
             human_end_positions_list = human_end_positions
 
@@ -422,10 +469,8 @@ class ModelWithInsertedHiddenState(nn.Module):
             if disable_mix or hidden_state_to_use is None:
                 mixed_hidden_state = hidden_state_to_use
             else:
-                random_list = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
-
                 if len(self.ratio_list) <= batch_idx:
-                    mix_ratio = random.choice(random_list)
+                    mix_ratio = self._draw_mix_ratio()  # ISAC: same draw as released when pure_channel_prob == 0
                     self.ratio_list.append(mix_ratio)
                 else:
                     mix_ratio = self.ratio_list[batch_idx]
@@ -481,6 +526,9 @@ class ModelWithInsertedHiddenState(nn.Module):
         if attention_mask is not None:
             attention_mask = attention_mask.to(device=inputs_embeds.device, dtype=torch.float32,
                                                non_blocking=True).contiguous()
+
+        if build_only:
+            return inputs_embeds, attention_mask, labels
 
         outputs = self.base_model(
             input_ids=None,
@@ -546,6 +594,37 @@ class ModelWithInsertedHiddenState(nn.Module):
         for item in plans:
             plan_seq_len.append(len(item))
 
+        # ISAC: text baselines. One ordinary forward on "... header <bop> plan <eop> ..." (cot) or
+        # "... header <bop><eop> ..." (no_cot), with gradients, plain cross-entropy. No latent pass, no
+        # negatives, no regularizers; the adapter is never used. This is the same input the released code
+        # already builds below as the no-grad teacher for the alignment loss.
+        if self.baseline_mode != "none":
+            if self.baseline_mode == "cot":
+                # the rollout's text variant cuts the plan to prepended_length tokens, so cut here too
+                baseline_plans = [list(p)[:self.prepended_length] for p in plans]
+            else:
+                baseline_plans = [[] for _ in plans]
+            plan_data = self.insert_plan_tokens(
+                input_ids, attention_mask, labels, human_end_positions, baseline_plans,
+                keep_empty_slot=True
+            )
+            baseline_outputs = self.base_model(
+                input_ids=plan_data['input_ids'],
+                attention_mask=plan_data['attention_mask'],
+                labels=plan_data['labels'],
+                past_key_values=past_key_values,
+                use_cache=use_cache,
+                output_attentions=output_attentions,
+                output_hidden_states=output_hidden_states,
+                return_dict=return_dict,
+                **kwargs
+            )
+            self._current_loss = baseline_outputs.loss
+            if not self.training:
+                ce = float(baseline_outputs.loss.detach().item())
+                self.last_loss_components = {"eval_ce_loss": ce, "eval_total_loss": ce}
+            return baseline_outputs
+
         # Plan text insertion
         plan_outputs = None
         attention_mask_p = None
@@ -574,7 +653,9 @@ class ModelWithInsertedHiddenState(nn.Module):
         negs = self.cross_gpu_negatives(prepended_hidden_states)
         random_hidden_states = negs
 
-        for i in range(len(random_hidden_states)):
+        # ISAC sep_mode=ce_margin: the wrong latent is used whole. The cut/tile below exists so the JS term can
+        # compare the two passes position by position; the cross-entropy margin scores each pass on its own.
+        for i in range(len(random_hidden_states) if self.sep_mode != "ce_margin" else 0):
             if random_hidden_states[i] is None or prepended_hidden_states[i] is None:
                 continue
             hidden_state_len = prepended_hidden_states[i].size(0)
@@ -586,25 +667,59 @@ class ModelWithInsertedHiddenState(nn.Module):
                 noise = torch.randn_like(repeated) * 0.01
                 random_hidden_states[i] = repeated + noise
 
-        with torch.no_grad():
-            random_outputs, attention_mask_r, labels_r = self._forward_with_hidden_states_curriculum(
+        # ISAC both-channel: draw one mix ratio per example here, before the negative pass, so the negative
+        # and the matched pass fill the slot in the same format and differ only in whose latent it is.
+        if self.both_channel:
+            self.ratio_list = [self._draw_mix_ratio() for _ in range(batch_size)]
+            if self.training:
+                self._isac_ratio_counts = getattr(self, "_isac_ratio_counts", [0, 0, 0])
+                for r in self.ratio_list:
+                    self._isac_ratio_counts[0 if r == 0.0 else (2 if r == 1.0 else 1)] += 1
+
+        # ISAC sep_mode=ce_margin, training: the wrong-latent pass carries gradient too, so the separation term
+        # can push its cross-entropy up as well as the right pass's down. Both passes run as ONE batch through
+        # the model: DeepSpeed ZeRO-2 with gradient checkpointing rejects two gradient passes in one step
+        # ("Gradient computed twice for this partition"). In evaluation, and in sep_mode=js, the released
+        # two-pass code below runs unchanged.
+        joint = self.sep_mode == "ce_margin" and self.training and torch.is_grad_enabled()
+        if joint:
+            curr_args = (past_key_values, use_cache, output_attentions, output_hidden_states, return_dict)
+            emb_r, attention_mask_r, labels_r = self._forward_with_hidden_states_curriculum(
                 input_ids, plans, attention_mask, inputs_embeds, labels,
-                human_end_positions, random_hidden_states,
+                human_end_positions, random_hidden_states, *curr_args,
+                mode="random", build_only=True, **kwargs
+            )
+            if not self.both_channel:
+                self.ratio_list = []
+            emb_n, attention_mask_n, labels_n = self._forward_with_hidden_states_curriculum(
+                input_ids, plans, attention_mask, inputs_embeds, labels,
+                human_end_positions, prepended_hidden_states, *curr_args,
+                mode="normal", build_only=True, **kwargs
+            )
+            normal_outputs, random_outputs = self._joint_right_wrong_forward(
+                emb_n, attention_mask_n, labels_n, emb_r, attention_mask_r, labels_r
+            )
+        else:
+            with torch.no_grad():
+                random_outputs, attention_mask_r, labels_r = self._forward_with_hidden_states_curriculum(
+                    input_ids, plans, attention_mask, inputs_embeds, labels,
+                    human_end_positions, random_hidden_states,
+                    past_key_values, use_cache, output_attentions,
+                    output_hidden_states, return_dict,
+                    mode="random",
+                    **kwargs
+                )
+
+            if not self.both_channel:  # ISAC: released behaviour; both-channel keeps the ratios drawn above
+                self.ratio_list = []
+            normal_outputs, attention_mask_n, labels_n = self._forward_with_hidden_states_curriculum(
+                input_ids, plans, attention_mask, inputs_embeds, labels,
+                human_end_positions, prepended_hidden_states,
                 past_key_values, use_cache, output_attentions,
                 output_hidden_states, return_dict,
-                mode="random",
+                mode="normal",
                 **kwargs
             )
-
-        self.ratio_list = []
-        normal_outputs, attention_mask_n, labels_n = self._forward_with_hidden_states_curriculum(
-            input_ids, plans, attention_mask, inputs_embeds, labels,
-            human_end_positions, prepended_hidden_states,
-            past_key_values, use_cache, output_attentions,
-            output_hidden_states, return_dict,
-            mode="normal",
-            **kwargs
-        )
 
         # Calculate KL/JSD loss
         if plan_outputs is not None and human_end_positions is not None:
@@ -621,12 +736,42 @@ class ModelWithInsertedHiddenState(nn.Module):
             )
 
             self.adjust_weights_dynamically(random_contrast_loss, plan_similarity_loss)
+            if self.sep_mode == "ce_margin":
+                # ISAC: the dynamic rule above scales by 0.69, the JS term's ceiling; use the fixed weight here.
+                self.random_contrast_weight = self.sep_weight
 
             total_loss = normal_outputs.loss \
                          + self.plan_similarity_weight * plan_similarity_loss \
                          + self.random_contrast_weight * random_contrast_loss
 
             self._current_loss = total_loss
+
+            # ISAC: the released code reports the loss terms only for the last eval batch. Print their mean over
+            # every 80 training forwards (10 optimizer steps at accumulation 8). sep_zero counts forwards where
+            # the separation term came back exactly 0 (its "nothing to compare" fallback). Logging only.
+            if self.training:
+                if not hasattr(self, "_isac_terms"):
+                    self._isac_terms = []
+                self._isac_terms.append((float(random_contrast_loss.detach()), float(self.random_contrast_weight),
+                                         float(plan_similarity_loss.detach()), float(self.plan_similarity_weight),
+                                         float(ce_loss_only)))
+                if len(self._isac_terms) >= 80:
+                    n = len(self._isac_terms)
+                    m = [sum(t[j] for t in self._isac_terms) / n for j in range(5)]
+                    z = sum(t[0] == 0.0 for t in self._isac_terms)
+                    print(f"[loss terms] sep={m[0]:.4f} w_sep={m[1]:.3f} align={m[2]:.4f} w_align={m[3]:.4f} "
+                          f"ce={m[4]:.4f} sep_zero={z}/{n}", flush=True)
+                    if self.sep_mode == "ce_margin":
+                        g = getattr(self, "_isac_gaps", [])
+                        if g:
+                            print(f"[ce gap] mean(CE_wrong - CE_right)={sum(g) / len(g):+.4f} over {len(g)} examples, "
+                                  f"margin met in {sum(x >= self.sep_margin for x in g)}", flush=True)
+                        self._isac_gaps = []
+                    if self.both_channel:
+                        c = getattr(self, "_isac_ratio_counts", [0, 0, 0])
+                        print(f"[mix ratios] all_text={c[0]} mixed={c[1]} all_latent={c[2]}", flush=True)
+                        self._isac_ratio_counts = [0, 0, 0]
+                    self._isac_terms = []
 
             if not self.training:
                 self.last_loss_components = {
@@ -641,6 +786,42 @@ class ModelWithInsertedHiddenState(nn.Module):
             normal_outputs.loss = total_loss
 
         return normal_outputs
+
+    def _joint_right_wrong_forward(self, emb_n, mask_n, labels_n, emb_r, mask_r, labels_r):
+        # ISAC (sep_mode=ce_margin): run the right-latent and the wrong-latent inputs as one batch of 2B rows.
+        # Rows are right-padded to a common length (mask 0, label IGNORE). Returns two outputs shaped like the
+        # model's own: the right pass with its cross-entropy (mean over supervised tokens, as the model
+        # computes it), the wrong pass with logits only.
+        from transformers.modeling_outputs import CausalLMOutputWithPast
+        B, Ln, Lr = emb_n.size(0), emb_n.size(1), emb_r.size(1)
+        L = max(Ln, Lr)
+
+        def pad(emb, mask):
+            extra = L - emb.size(1)
+            if extra == 0:
+                return emb, mask
+            return F.pad(emb, (0, 0, 0, extra), value=0.0), F.pad(mask, (0, extra), value=0)
+
+        emb_n_p, mask_n_p = pad(emb_n, mask_n)
+        emb_r_p, mask_r_p = pad(emb_r, mask_r)
+        out = self.base_model(
+            input_ids=None,
+            attention_mask=torch.cat([mask_n_p, mask_r_p], dim=0),
+            inputs_embeds=torch.cat([emb_n_p, emb_r_p], dim=0),
+            labels=None,
+            use_cache=False,
+            return_dict=True,
+        )
+        logits_n = out.logits[:B, :Ln]
+        logits_r = out.logits[B:, :Lr]
+        shift_labels = labels_n[:, 1:]
+        sup = shift_labels.ne(IGNORE)
+        if sup.any():
+            ce_n = F.cross_entropy(logits_n[:, :-1][sup].float(), shift_labels[sup].long(), reduction="mean")
+        else:
+            ce_n = logits_n.sum() * 0.0
+        return (CausalLMOutputWithPast(loss=ce_n, logits=logits_n),
+                CausalLMOutputWithPast(loss=None, logits=logits_r))
 
     def _first_supervised_pos(self, labels, attn):
         mask = (
@@ -735,7 +916,40 @@ class ModelWithInsertedHiddenState(nn.Module):
         losses = []
         B = normal_logits.size(0)
 
+        if self.sep_mode == "ce_margin":
+            # ISAC: max(0, margin - (CE_wrong - CE_right)) per example, on the expert's actions. Unlike the JS
+            # term it has a non-zero gradient when the two passes predict the same thing: lower the right
+            # pass's cross-entropy, raise the wrong pass's. Each pass is scored on its own labels, in float32
+            # (the gap is a few hundredths of a nat, below bf16 resolution).
+            def example_ce(logits, labels, attn):
+                lg, lb = logits[:-1], labels[1:]
+                mask = lb.ne(IGNORE) & attn[1:].bool()
+                if not mask.any():
+                    return None
+                return F.cross_entropy(lg[mask].float(), lb[mask].long(), reduction="mean")
+
+            for i in range(B):
+                if self.both_channel and i < len(self.ratio_list) and self.ratio_list[i] == 0.0:
+                    continue  # all-text slot: the two passes are identical
+                ce_n = example_ce(normal_logits[i], labels_n[i], attention_mask_n[i])
+                ce_r = example_ce(random_logits[i], labels_r[i], attention_mask_r[i])
+                if ce_n is None or ce_r is None:
+                    continue
+                gap = ce_r - ce_n
+                losses.append(torch.clamp(self.sep_margin - gap, min=0.0))
+                if self.training:
+                    if not hasattr(self, "_isac_gaps"):
+                        self._isac_gaps = []
+                    self._isac_gaps.append(float(gap.detach()))
+            return torch.stack(losses).mean() if losses else \
+                torch.tensor(0.0, device=normal_logits.device, requires_grad=True)
+
         for i in range(B):
+            # ISAC both-channel: an all-text slot is identical in the matched and the negative pass, so there
+            # is nothing to separate; leave the example out instead of adding a constant 0.69.
+            if self.both_channel and i < len(self.ratio_list) and self.ratio_list[i] == 0.0:
+                continue
+
             s = self._first_supervised_pos(labels_n[i], attention_mask_n[i])
             if s is None:
                 continue

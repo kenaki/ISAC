@@ -44,6 +44,44 @@ class ModelArguments:
         default=2.0,
         metadata={"help": "Weight for random contrast loss"}
     )
+    baseline_mode: str = field(
+        default="none",
+        metadata={"help": "ISAC: 'none' = Interlat latent training; 'cot' = text-plan actor (paper's CoT (full)); "
+                          "'no_cot' = no-plan actor (paper's No-CoT). Baselines train with cross-entropy only."}
+    )
+    pure_channel_prob: float = field(
+        default=0.0,
+        metadata={"help": "ISAC both-channel training: probability that an example's message slot is ALL text "
+                          "(mix ratio 0.0), and the same probability that it is ALL latent (1.0). The rest use the "
+                          "released 0.1-0.9 mix. 0 = released behaviour, unchanged."}
+    )
+    stop_at_step: int = field(
+        default=0,
+        metadata={"help": "ISAC: stop after this optimizer step while keeping the LR schedule of the full run "
+                          "(num_train_epochs). 0 = off."}
+    )
+    pure_text_prob: float = field(
+        default=-1.0,
+        metadata={"help": "ISAC: probability that an example's slot is ALL text. -1 = use pure_channel_prob."}
+    )
+    pure_latent_prob: float = field(
+        default=-1.0,
+        metadata={"help": "ISAC: probability that an example's slot is ALL latent. -1 = use pure_channel_prob."}
+    )
+    sep_mode: str = field(
+        default="js",
+        metadata={"help": "ISAC separation loss. 'js' = released: max(0, 0.69 - JS(right, wrong)), wrong pass frozen. "
+                          "'ce_margin' = max(0, sep_margin - (CE_wrong - CE_right)) on the expert actions, gradient "
+                          "through both passes, wrong latent used whole (no cut/tile), fixed weight sep_weight."}
+    )
+    sep_margin: float = field(
+        default=0.05,
+        metadata={"help": "ISAC, sep_mode=ce_margin: required cross-entropy gap in nats per supervised token."}
+    )
+    sep_weight: float = field(
+        default=0.5,
+        metadata={"help": "ISAC, sep_mode=ce_margin: fixed weight of the separation term."}
+    )
     PE_fuse: bool = field(
         default=False,
     )
