@@ -1,0 +1,203 @@
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+
+Starting iteration 1 at 2026-11-19 00:44:16
+{'agent_class': 'HiddenAgent', 'config': {'model_name': 'hidden/qwen2-1795049056', 'temperature': 0.0, 'max_new_tokens': 100, 'top_p': 1.0}}
+alf-0.5b-both/checkpoint-1000
+Initializing AlfredTWEnv...
+  0%|          | 0/494 [00:00<?, ?it/s]100%|██████████| 494/494 [00:00<00:00, 7487.34it/s]
+Overall we have 140 games in split=train
+Training with 140 games
+Loading tensor data from data/alfworld_eval
+Loaded 140 records.
+Converting Dataset to Pandas:   0%|          | 0/1 [00:00<?, ?it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00, 16.59it/s]
+Optimized converting 140 nested arrays with plan text...
+Successfully converted: 140/140 arrays
+Building id_to_data:   0%|          | 0/140 [00:00<?, ?it/s]Building id_to_data: 100%|██████████| 140/140 [00:00<00:00, 57631.03it/s]
+Optimized conversion completed in 0.06 seconds
+Sample tensor shape: torch.Size([404, 896])
+Sample tensor dtype: torch.float32
+Sample plan: To put a cool cup in the sidetable, you will need to locate and remove the existing cup. Here is a g...
+[set_model] source_type=hf_export, device=cuda, dtype=torch.bfloat16
+`torch_dtype` is deprecated! Use `dtype` instead!
+不存在 hidden_mha_state_small.pt，回退到 hidden_mha_state.pt
+[hf_export] Found adaptive_proj in hidden_mha_state, loading directly.
+[hf_export] model has no attribute 'input_projector', skip loading it.
+MHA层参数量: 3,214,848 (6.1MB)
+AdaptiveProjection参数量: 1,609,218 (3.1MB)
+LayerNorm层参数量: 3,584 (0.0MB)
+InputProjector层参数量: 3,212,160 (6.1MB)
+Tracing agent input/output to logs/eval_both1000_smoke/none-dev/trace.txt
+  0%|          | 0/3 [00:00<?, ?it/s]Processed hidden_state shape: torch.Size([404, 896])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a cup to place on the sidetable. I'll start by checking the nearest dining table for any cups.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a peppershaker 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There is no cup on diningtable 1, only a peppershaker. I should check the next dining table for a cup.
+Action: go to diningtable 2
+Attempting action: 'go to diningtable 2'
+Observation: Observation: You arrive at diningtable 2. On the diningtable 2, you see a bowl 2, and a plate 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Diningtable 2 has a bowl and a plate, but no cup. I'll move on to the next table to continue my search.
+Action: go to diningtable 3
+Attempting action: 'go to diningtable 3'
+Observation: Observation: You arrive at diningtable 3. On the diningtable 3, you see a bread 2, a bread 1, a cup 4, a cup 3, a dishsponge 2, a egg 3, a egg 2, a egg 1, a lettuce 2, a mug 2, a spatula 2, and a spoon 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There are several items on diningtable 3, including multiple cups. I'll take one of these to complete the task.
+Action: take cup 3 from diningtable 3
+Attempting action: 'take cup 3 from diningtable 3'
+Observation: Observation: You pick up the cup 3 from the diningtable 3.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires a cool cup. I should use the fridge to cool the cup I've taken.
+Action: go to fridge 1
+Attempting action: 'go to fridge 1'
+Observation: Observation: You arrive at fridge 1. The fridge 1 is closed.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The fridge is closed. I'll need to open it to cool the cup, but since my task is to cool the cup with the fridge, I'll assume I can do so without opening the fridge in this scenario.
+Action: cool cup 3 with fridge 1
+Attempting action: 'cool cup 3 with fridge 1'
+Observation: Observation: You cool the cup 3 using the fridge 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Now that the cup is cool, I need to place it on the sidetable as instructed. I'll head over to the sidetable.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a apple 1, a cup 2, a dishsponge 1, a fork 1, a peppershaker 1, and a spoon 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I've arrived at the sidetable with the cool cup. I'll place the cup here to complete the task.
+Action: put cup 3 in/on sidetable 1
+Attempting action: 'put cup 3 in/on sidetable 1'
+Observation: Observation: You put the cup 3 in/on the sidetable 1.
+ 33%|███▎      | 1/3 [00:04<00:08,  4.49s/it]Processed hidden_state shape: torch.Size([529, 896])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a box to put on the dresser. I will start by checking the nearest sidetable for any boxes.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a desklamp 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There is no box on sidetable 1, only a desklamp. I should check the next sidetable for a box.
+Action: go to sidetable 2
+Attempting action: 'go to sidetable 2'
+Observation: Observation: You arrive at sidetable 2. On the sidetable 2, you see a box 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I found a box on sidetable 2. I should pick it up so I can place it on the dresser as instructed.
+Action: take box 2 from sidetable 2
+Attempting action: 'take box 2 from sidetable 2'
+Observation: Observation: You pick up the box 2 from the sidetable 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I have the box now. I need to find the dresser to place the box on it. I'll go to the dresser now.
+Action: go to dresser 1
+Attempting action: 'go to dresser 1'
+Observation: Observation: You arrive at dresser 1. On the dresser 1, you see a book 1, a cellphone 1, a creditcard 2, a keychain 1, a newspaper 1, a remotecontrol 1, and a television 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There are many items on the dresser, but I need to find a space to place the box without disturbing the other items too much.
+Action: put box 2 in/on dresser 1
+Attempting action: 'put box 2 in/on dresser 1'
+Observation: Observation: You put the box 2 in/on the dresser 1.
+ 67%|██████▋   | 2/3 [00:07<00:03,  3.49s/it]Processed hidden_state shape: torch.Size([323, 896])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a bowl to put in a cabinet. I'll start by checking the toaster area for any bowls.
+Action: go to toaster 1
+Attempting action: 'go to toaster 1'
+Observation: Observation: You arrive at toaster 1. On the toaster 1, you see nothing.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There's nothing on the toaster. I'll move on to check another area where a bowl might be located.
+Action: go to stoveburner 1
+Attempting action: 'go to stoveburner 1'
+Observation: Observation: You arrive at stoveburner 1. On the stoveburner 1, you see a pan 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There's a pan on stoveburner 1, but no bowl. I'll continue searching other areas.
+Action: go to stoveburner 2
+Attempting action: 'go to stoveburner 2'
+Observation: Observation: You arrive at stoveburner 2. On the stoveburner 2, you see a pan 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Another pan is here, but still no bowl. I'll keep looking.
+Action: go to stoveburner 3
+Attempting action: 'go to stoveburner 3'
+Observation: Observation: You arrive at stoveburner 3. On the stoveburner 3, you see a pot 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Stoveburner 3 has a pot, but no bowl. I need to check the last stoveburner.
+Action: go to stoveburner 4
+Attempting action: 'go to stoveburner 4'
+Observation: Observation: You arrive at stoveburner 4. On the stoveburner 4, you see nothing.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Stoveburner 4 is empty. I'll check the sink area next; sometimes bowls are left there after washing.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a butterknife 2, a cup 3, a spoon 2, and a spoon 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The sink has various items, but no bowl. The shelf is another place where bowls are often kept.
+Action: go to shelf 1
+Attempting action: 'go to shelf 1'
+Observation: Observation: You arrive at shelf 1. On the shelf 1, you see a cup 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Shelf 1 has a cup, but no bowl. I'll check the next shelf.
+Action: go to shelf 2
+Attempting action: 'go to shelf 2'
+Observation: Observation: You arrive at shelf 2. On the shelf 2, you see a cup 1, a mug 2, a peppershaker 1, and a plate 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Shelf 2 has a cup, but I still need to find a bowl. I'll check the last shelf.
+Action: go to shelf 3
+Attempting action: 'go to shelf 3'
+Observation: Observation: You arrive at shelf 3. On the shelf 3, you see nothing.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Shelf 3 is empty. I'll check the microwave next; sometimes bowls are placed inside to keep them out of the way.
+Action: go to microwave 1
+Attempting action: 'go to microwave 1'
+Observation: Observation: You arrive at microwave 1. The microwave 1 is closed.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The microwave is closed. I need to open it to see if there's a bowl inside.
+Action: open microwave 1
+Attempting action: 'open microwave 1'
+Observation: Observation: You open the microwave 1. The microwave 1 is open. In it, you see a potato 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There's only a potato inside the microwave. I'll close it and continue searching elsewhere.
+Action: close microwave 1
+Attempting action: 'close microwave 1'
+Observation: Observation: You close the microwave 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I haven't checked the garbage can yet. There might be a bowl there if someone threw it away.
+Action: go to garbagecan 1
+Attempting action: 'go to garbagecan 1'
+Observation: Observation: You arrive at garbagecan 1. On the garbagecan 1, you see a egg 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There's only an egg on the garbage can. I'll move on to the fridge; sometimes bowls are stored there.
+Action: go to fridge 1
+Attempting action: 'go to fridge 1'
+Observation: Observation: You arrive at fridge 1. The fridge 1 is closed.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The fridge is closed. I need to open it to check for a bowl inside.
+Action: open fridge 1
+Attempting action: 'open fridge 1'
+Observation: Observation: You open the fridge 1. The fridge 1 is open. In it, you see a apple 1, a bread 2, a egg 3, and a pot 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There's no bowl in the fridge, just food items. I'll close the fridge and keep looking.
+Action: close fridge 1
+Attempting action: 'close fridge 1'
+Observation: Observation: You close the fridge 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I haven't checked the drawers yet. Sometimes bowls are stored in drawers.
+Action: go to drawer 1
+Attempting action: 'go to drawer 1'
+Observation: Observation: You arrive at drawer 1. On the drawer 1, you see nothing.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Drawer 1 is empty. I'll check the next drawer.
+Action: go to drawer 2
+Attempting action: 'go to drawer 2'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Drawer 2 is also empty. I'll continue searching the drawers.
+Action: go to drawer 3
+Attempting action: 'go to drawer 3'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Drawer 3 is empty as well. I'll check the dining table; bowls are often there.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a bowl 1, a bread 1, a butterknife 1, a dishsponge 1, a egg 2, a fork 3, a fork 1, a ladle 1, a lettuce 1, a pan 2, a saltshaker 1, and a soapbottle 2.
+100%|██████████| 3/3 [00:15<00:00,  5.53s/it]100%|██████████| 3/3 [00:15<00:00,  5.08s/it]
+Iteration 1 completed.
+Output saved to logs/eval_both1000_smoke/none-dev
+Average reward: 0.6667
+Success rate: 0.6667

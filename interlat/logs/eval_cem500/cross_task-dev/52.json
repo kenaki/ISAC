@@ -1,0 +1,72 @@
+{
+    "meta": {
+        "steps": 7,
+        "reward": true,
+        "finished": true,
+        "success": true,
+        "terminate_reason": "success",
+        "error": "/work/ISAC/external/alfworld_data/json_2.1.1/valid_seen/pick_and_place_simple-RemoteControl-None-ArmChair-230/trial_T20190909_021000_274398/game.tw-pddl"
+    },
+    "conversations": [
+        {
+            "from": "human",
+            "value": "Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. \nFor each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:\"Thought: your thoughts.\\nAction: your next action\".\n\nThe available actions are:\n1. go to {recep}\n2. take {obj} from {recep}\n3. put {obj} in/on {recep}\n4. open {recep}\n5. close {recep}\n6. toggle {obj} {recep}\n7. clean {obj} with {recep}\n8. heat {obj} with {recep}\n9. cool {obj} with {recep}\nwhere {obj} and {recep} correspond to objects and receptacles.\nAfter your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output \"Nothing happened\", that means the previous action is invalid and you should try more options.\n\nYour response should use the following format:\n\nThought: <your thoughts>\nAction: <your next action>\nYou are in the middle of a room. Looking quickly around you, you see a armchair 2, a armchair 1, a coffeetable 2, a coffeetable 1, a diningtable 1, a garbagecan 1, a sidetable 2, a sidetable 1, and a sofa 1.\nYour task is to: put some remotecontrol on armchair."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The task is to put a remote control on an armchair. I need to locate a remote control first. The sofa is a common place where remote controls are often found, so I will check there first.\nAction: go to sofa 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sofa 1. On the sofa 1, you see a box 3, a box 2, and a pillow 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I see various items on the sofa, but no remote control. I should look elsewhere. The next logical place to check for a remote control would be the side tables, as they are often used for such items.\nAction: go to sidetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sidetable 1. On the sidetable 1, you see a candle 3."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: There is only a candle on sidetable 1, no remote control here. I need to continue searching the other side table to see if the remote control is there.\nAction: go to sidetable 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sidetable 2. On the sidetable 2, you see a creditcard 3."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Sidetable 2 also does not have a remote control, just a credit card. I should check the coffee tables next, as remote controls are often placed on coffee tables for aesthetic reasons or to make them more accessible.\nAction: go to coffeetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at coffeetable 1. On the coffeetable 1, you see a candle 1, a houseplant 2, a laptop 1, a remotecontrol 2, and a remotecontrol 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I have found two remote controls on coffeetable 1. I will take one of them to place on an armchair as instructed.\nAction: take remotecontrol 1 from coffeetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You pick up the remotecontrol 1 from the coffeetable 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Now that I have the remote control, I need to find an armchair to place it on. Armchair 1 is the closest option, so I will go there.\nAction: go to armchair 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at armchair 1. On the armchair 1, you see a creditcard 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I am at armchair 1, which has a credit card on it. I need to place the remote control here without disturbing the credit card.\nAction: put remotecontrol 1 in/on armchair 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You put the remotecontrol 1 in/on the armchair 1."
+        }
+    ]
+}

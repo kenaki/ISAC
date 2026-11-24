@@ -1,0 +1,80 @@
+{
+    "meta": {
+        "steps": 8,
+        "reward": true,
+        "finished": true,
+        "success": true,
+        "terminate_reason": "success",
+        "error": "/work/ISAC/external/alfworld_data/json_2.1.1/valid_seen/pick_clean_then_place_in_recep-Cloth-None-Drawer-423/trial_T20190908_140701_251653/game.tw-pddl"
+    },
+    "conversations": [
+        {
+            "from": "human",
+            "value": "Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. \nFor each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:\"Thought: your thoughts.\\nAction: your next action\".\n\nThe available actions are:\n1. go to {recep}\n2. take {obj} from {recep}\n3. put {obj} in/on {recep}\n4. open {recep}\n5. close {recep}\n6. toggle {obj} {recep}\n7. clean {obj} with {recep}\n8. heat {obj} with {recep}\n9. cool {obj} with {recep}\nwhere {obj} and {recep} correspond to objects and receptacles.\nAfter your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output \"Nothing happened\", that means the previous action is invalid and you should try more options.\n\nYour response should use the following format:\n\nThought: <your thoughts>\nAction: <your next action>\nYou are in the middle of a room. Looking quickly around you, you see a bathtubbasin 1, a countertop 2, a countertop 1, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a garbagecan 1, a handtowelholder 4, a handtowelholder 3, a handtowelholder 2, a handtowelholder 1, a sinkbasin 2, a sinkbasin 1, a toilet 1, a toiletpaperhanger 1, and a towelholder 1.\nYour task is to: clean some cloth and put it in drawer."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I need to locate the cloth that I am supposed to clean. The task description mentions a toilet, which is a common place to find cloths or linens.\nAction: go to toilet 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at toilet 1. On the toilet 1, you see a candle 2."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I see a candle on the toilet, but no cloth here. I should check the drawers as they are likely storage areas for such items.\nAction: go to drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at drawer 1. The drawer 1 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Drawer 1 is closed. I need to open it to see if there's a cloth inside.\nAction: open drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the drawer 1. The drawer 1 is open. In it, you see a cloth 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: There is a cloth in drawer 1. I should take it so I can clean it as per the task instructions.\nAction: take cloth 1 from drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You pick up the cloth 1 from the drawer 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Now that I have the cloth, I need to find a place to clean it. The sink basin is the most suitable location for this task.\nAction: go to sinkbasin 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sinkbasin 2. On the sinkbasin 2, you see a sink 2."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'm at sinkbasin 2, which has a sink. I can use it to clean the cloth.\nAction: clean cloth 1 with sinkbasin 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You clean the cloth 1 using the sinkbasin 2."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The cloth is now clean. The next step is to store it away. I should find the appropriate drawer to place the cloth in.\nAction: go to drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at drawer 1. The drawer 1 is open. In it, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'm at drawer 1, which is open and empty. This is the right place to store the clean cloth.\nAction: put cloth 1 in/on drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You put the cloth 1 in/on the drawer 1."
+        }
+    ]
+}

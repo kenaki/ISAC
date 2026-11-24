@@ -1,0 +1,376 @@
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+`torch_dtype` is deprecated! Use `dtype` instead!
+/work/ISAC/interlat/core_training/hidden_model/custom_model.py:163: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+64 held-out trajectories; types: clean=13, cool=12, heat=9, look_at=5, pick_place=14, pick_two=11
+
+--- input check, example 0 ---
+BEFORE slot (tail): '1, and a towelholder 1.\n\nYour task is to: put a soapbar in garbagecan.\nNow, you are given a step-by-step plan to complete this task as follow: '
+AFTER slot (head):  '<|endoftext|><|im_end|>\n<|im_start|>assistant\nThought: The task requires me to dispose of a soapbar in the garbage can. I need to locate the soapbar first.\nAction: go to toilet 1<|im_end|>'
+FIRST turn scored:  'Thought: The task requires me to dispose of a soapbar in the garbage can. I need to locate the soapbar first.\nAction: go to toilet 1<|im_end|>'
+tokens: before=430 after=233 scored=136 (of which in training's labels: 136) first turn=34 turns=4
+
+[1/64] alfworld_3091  pick_place first-turn CE  latent=0.213  latent 0.9=0.200  latent 0.5=0.211  latent 0.1=0.208  crosstask=0.299  nocomm=0.219  text=0.201
+[2/64] alfworld_77    pick_two   first-turn CE  latent=0.241  latent 0.9=0.236  latent 0.5=0.242  latent 0.1=0.239  crosstask=0.240  nocomm=0.253  text=0.244
+[3/64] alfworld_2864  pick_place first-turn CE  latent=0.205  latent 0.9=0.219  latent 0.5=0.229  latent 0.1=0.229  crosstask=0.211  nocomm=0.216  text=0.229
+[4/64] alfworld_3111  pick_two   first-turn CE  latent=0.208  latent 0.9=0.201  latent 0.5=0.197  latent 0.1=0.203  crosstask=0.200  nocomm=0.217  text=0.202
+[5/64] alfworld_217   cool       first-turn CE  latent=0.227  latent 0.9=0.223  latent 0.5=0.216  latent 0.1=0.214  crosstask=0.225  nocomm=0.221  text=0.219
+[6/64] alfworld_1777  clean      first-turn CE  latent=0.417  latent 0.9=0.400  latent 0.5=0.397  latent 0.1=0.397  crosstask=0.414  nocomm=0.369  text=0.394
+[7/64] alfworld_201   heat       first-turn CE  latent=0.326  latent 0.9=0.348  latent 0.5=0.343  latent 0.1=0.347  crosstask=0.343  nocomm=0.339  text=0.356
+[8/64] alfworld_3266  pick_place first-turn CE  latent=0.264  latent 0.9=0.265  latent 0.5=0.265  latent 0.1=0.266  crosstask=0.277  nocomm=0.261  text=0.267
+[9/64] alfworld_3325  pick_place first-turn CE  latent=0.450  latent 0.9=0.477  latent 0.5=0.471  latent 0.1=0.500  crosstask=0.438  nocomm=0.450  text=0.486
+[10/64] alfworld_1377  pick_two   first-turn CE  latent=0.158  latent 0.9=0.146  latent 0.5=0.150  latent 0.1=0.150  crosstask=0.162  nocomm=0.169  text=0.152
+[11/64] alfworld_2262  cool       first-turn CE  latent=0.622  latent 0.9=0.608  latent 0.5=0.603  latent 0.1=0.578  crosstask=0.614  nocomm=0.611  text=0.581
+[12/64] alfworld_1691  pick_two   first-turn CE  latent=0.213  latent 0.9=0.200  latent 0.5=0.204  latent 0.1=0.210  crosstask=0.213  nocomm=0.210  text=0.216
+[13/64] alfworld_1414  heat       first-turn CE  latent=0.267  latent 0.9=0.278  latent 0.5=0.276  latent 0.1=0.250  crosstask=0.265  nocomm=0.257  text=0.260
+[14/64] alfworld_3501  cool       first-turn CE  latent=0.448  latent 0.9=0.452  latent 0.5=0.443  latent 0.1=0.441  crosstask=0.466  nocomm=0.462  text=0.444
+[15/64] alfworld_446   pick_place first-turn CE  latent=0.344  latent 0.9=0.330  latent 0.5=0.328  latent 0.1=0.317  crosstask=0.344  nocomm=0.323  text=0.311
+[16/64] alfworld_19    pick_place first-turn CE  latent=0.505  latent 0.9=0.506  latent 0.5=0.513  latent 0.1=0.502  crosstask=0.571  nocomm=0.516  text=0.490
+[17/64] alfworld_2877  look_at    first-turn CE  latent=0.342  latent 0.9=0.345  latent 0.5=0.339  latent 0.1=0.329  crosstask=0.337  nocomm=0.336  text=0.337
+[18/64] alfworld_2826  pick_two   first-turn CE  latent=0.191  latent 0.9=0.187  latent 0.5=0.197  latent 0.1=0.200  crosstask=0.199  nocomm=0.201  text=0.209
+[19/64] alfworld_1926  clean      first-turn CE  latent=0.700  latent 0.9=0.617  latent 0.5=0.614  latent 0.1=0.610  crosstask=0.765  nocomm=0.595  text=0.605
+[20/64] alfworld_960   clean      first-turn CE  latent=0.270  latent 0.9=0.248  latent 0.5=0.251  latent 0.1=0.251  crosstask=0.261  nocomm=0.246  text=0.234
+[21/64] alfworld_3473  pick_place first-turn CE  latent=0.232  latent 0.9=0.214  latent 0.5=0.223  latent 0.1=0.216  crosstask=0.223  nocomm=0.231  text=0.212
+[22/64] alfworld_425   heat       first-turn CE  latent=0.167  latent 0.9=0.171  latent 0.5=0.167  latent 0.1=0.174  crosstask=0.165  nocomm=0.148  text=0.168
+[23/64] alfworld_429   look_at    first-turn CE  latent=0.708  latent 0.9=0.717  latent 0.5=0.727  latent 0.1=0.714  crosstask=0.682  nocomm=0.750  text=0.716
+[24/64] alfworld_1487  cool       first-turn CE  latent=0.221  latent 0.9=0.208  latent 0.5=0.203  latent 0.1=0.205  crosstask=0.234  nocomm=0.241  text=0.207
+[25/64] alfworld_2182  clean      first-turn CE  latent=0.234  latent 0.9=0.222  latent 0.5=0.224  latent 0.1=0.231  crosstask=0.238  nocomm=0.234  text=0.233
+[26/64] alfworld_573   heat       first-turn CE  latent=0.376  latent 0.9=0.361  latent 0.5=0.359  latent 0.1=0.359  crosstask=0.364  nocomm=0.367  text=0.355
+[27/64] alfworld_3470  heat       first-turn CE  latent=0.175  latent 0.9=0.165  latent 0.5=0.168  latent 0.1=0.158  crosstask=0.169  nocomm=0.176  text=0.158
+[28/64] alfworld_3323  clean      first-turn CE  latent=0.452  latent 0.9=0.462  latent 0.5=0.476  latent 0.1=0.486  crosstask=0.439  nocomm=0.514  text=0.491
+[29/64] alfworld_1452  clean      first-turn CE  latent=0.427  latent 0.9=0.445  latent 0.5=0.449  latent 0.1=0.448  crosstask=0.429  nocomm=0.429  text=0.460
+[30/64] alfworld_3310  pick_place first-turn CE  latent=0.303  latent 0.9=0.301  latent 0.5=0.307  latent 0.1=0.302  crosstask=0.298  nocomm=0.304  text=0.309
+[31/64] alfworld_3082  cool       first-turn CE  latent=0.412  latent 0.9=0.407  latent 0.5=0.412  latent 0.1=0.418  crosstask=0.416  nocomm=0.418  text=0.425
+[32/64] alfworld_604   look_at    first-turn CE  latent=0.166  latent 0.9=0.171  latent 0.5=0.165  latent 0.1=0.171  crosstask=0.173  nocomm=0.179  text=0.172
+[33/64] alfworld_1911  clean      first-turn CE  latent=0.963  latent 0.9=0.979  latent 0.5=0.938  latent 0.1=0.961  crosstask=0.950  nocomm=0.921  text=0.955
+[34/64] alfworld_623   pick_two   first-turn CE  latent=0.240  latent 0.9=0.241  latent 0.5=0.236  latent 0.1=0.240  crosstask=0.253  nocomm=0.256  text=0.248
+[35/64] alfworld_2519  cool       first-turn CE  latent=0.274  latent 0.9=0.273  latent 0.5=0.265  latent 0.1=0.262  crosstask=0.264  nocomm=0.283  text=0.270
+[36/64] alfworld_404   pick_two   first-turn CE  latent=0.579  latent 0.9=0.578  latent 0.5=0.583  latent 0.1=0.576  crosstask=0.574  nocomm=0.586  text=0.586
+[37/64] alfworld_813   clean      first-turn CE  latent=0.404  latent 0.9=0.406  latent 0.5=0.397  latent 0.1=0.400  crosstask=0.393  nocomm=0.403  text=0.403
+[38/64] alfworld_1720  clean      first-turn CE  latent=0.461  latent 0.9=0.479  latent 0.5=0.462  latent 0.1=0.464  crosstask=0.455  nocomm=0.474  text=0.469
+[39/64] alfworld_3401  clean      first-turn CE  latent=0.321  latent 0.9=0.272  latent 0.5=0.262  latent 0.1=0.262  crosstask=0.361  nocomm=0.310  text=0.266
+[40/64] alfworld_1627  pick_place first-turn CE  latent=0.090  latent 0.9=0.084  latent 0.5=0.086  latent 0.1=0.089  crosstask=0.086  nocomm=0.086  text=0.090
+[41/64] alfworld_1844  pick_two   first-turn CE  latent=0.381  latent 0.9=0.395  latent 0.5=0.391  latent 0.1=0.407  crosstask=0.415  nocomm=0.373  text=0.398
+[42/64] alfworld_607   cool       first-turn CE  latent=0.495  latent 0.9=0.490  latent 0.5=0.502  latent 0.1=0.515  crosstask=0.514  nocomm=0.498  text=0.528
+[43/64] alfworld_3114  cool       first-turn CE  latent=0.364  latent 0.9=0.354  latent 0.5=0.359  latent 0.1=0.356  crosstask=0.359  nocomm=0.363  text=0.367
+[44/64] alfworld_1127  pick_place first-turn CE  latent=0.364  latent 0.9=0.373  latent 0.5=0.380  latent 0.1=0.383  crosstask=0.357  nocomm=0.359  text=0.380
+[45/64] alfworld_772   heat       first-turn CE  latent=0.127  latent 0.9=0.117  latent 0.5=0.121  latent 0.1=0.124  crosstask=0.133  nocomm=0.140  text=0.126
+[46/64] alfworld_2862  look_at    first-turn CE  latent=0.581  latent 0.9=0.573  latent 0.5=0.576  latent 0.1=0.575  crosstask=0.612  nocomm=0.585  text=0.578
+[47/64] alfworld_350   pick_two   first-turn CE  latent=0.406  latent 0.9=0.404  latent 0.5=0.390  latent 0.1=0.403  crosstask=0.397  nocomm=0.387  text=0.401
+[48/64] alfworld_2332  clean      first-turn CE  latent=0.665  latent 0.9=0.733  latent 0.5=0.737  latent 0.1=0.749  crosstask=0.638  nocomm=0.687  text=0.751
+[49/64] alfworld_88    heat       first-turn CE  latent=0.492  latent 0.9=0.487  latent 0.5=0.469  latent 0.1=0.470  crosstask=0.485  nocomm=0.487  text=0.470
+[50/64] alfworld_368   cool       first-turn CE  latent=0.385  latent 0.9=0.396  latent 0.5=0.397  latent 0.1=0.405  crosstask=0.385  nocomm=0.382  text=0.413
+[51/64] alfworld_600   heat       first-turn CE  latent=0.235  latent 0.9=0.239  latent 0.5=0.236  latent 0.1=0.225  crosstask=0.228  nocomm=0.228  text=0.230
+[52/64] alfworld_565   cool       first-turn CE  latent=0.435  latent 0.9=0.434  latent 0.5=0.417  latent 0.1=0.415  crosstask=0.441  nocomm=0.417  text=0.413
+[53/64] alfworld_1086  cool       first-turn CE  latent=0.197  latent 0.9=0.176  latent 0.5=0.184  latent 0.1=0.185  crosstask=0.198  nocomm=0.177  text=0.190
+[54/64] alfworld_3548  pick_two   first-turn CE  latent=0.463  latent 0.9=0.424  latent 0.5=0.426  latent 0.1=0.422  crosstask=0.471  nocomm=0.461  text=0.423
+[55/64] alfworld_2971  clean      first-turn CE  latent=0.284  latent 0.9=0.279  latent 0.5=0.285  latent 0.1=0.273  crosstask=0.291  nocomm=0.303  text=0.274
+[56/64] alfworld_2466  pick_place first-turn CE  latent=0.274  latent 0.9=0.269  latent 0.5=0.259  latent 0.1=0.266  crosstask=0.256  nocomm=0.250  text=0.277
+[57/64] alfworld_2638  cool       first-turn CE  latent=0.120  latent 0.9=0.101  latent 0.5=0.106  latent 0.1=0.110  crosstask=0.116  nocomm=0.112  text=0.111
+[58/64] alfworld_2344  pick_place first-turn CE  latent=0.400  latent 0.9=0.397  latent 0.5=0.418  latent 0.1=0.437  crosstask=0.412  nocomm=0.410  text=0.441
+[59/64] alfworld_956   pick_place first-turn CE  latent=0.495  latent 0.9=0.510  latent 0.5=0.532  latent 0.1=0.538  crosstask=0.484  nocomm=0.484  text=0.551
+[60/64] alfworld_1703  clean      first-turn CE  latent=0.353  latent 0.9=0.323  latent 0.5=0.324  latent 0.1=0.328  crosstask=0.362  nocomm=0.329  text=0.322
+[61/64] alfworld_835   heat       first-turn CE  latent=0.254  latent 0.9=0.240  latent 0.5=0.236  latent 0.1=0.239  crosstask=0.326  nocomm=0.263  text=0.233
+[62/64] alfworld_2196  pick_two   first-turn CE  latent=0.375  latent 0.9=0.359  latent 0.5=0.368  latent 0.1=0.369  crosstask=0.386  nocomm=0.355  text=0.372
+[63/64] alfworld_3375  look_at    first-turn CE  latent=0.377  latent 0.9=0.375  latent 0.5=0.385  latent 0.1=0.373  crosstask=0.372  nocomm=0.374  text=0.376
+[64/64] alfworld_2313  pick_place first-turn CE  latent=0.180  latent 0.9=0.174  latent 0.5=0.172  latent 0.1=0.192  crosstask=0.181  nocomm=0.164  text=0.183
+
+Teacher-forced CE on 64 held-out trajectories (mean ± s.e., nats):
+  variant          CE all turns    CE first turn   JS vs latent  JS first turn
+  latent           0.388 ± 0.017     0.352 ± 0.020              -              -
+  latent 0.9       0.387 ± 0.017     0.348 ± 0.021         0.0006         0.0016
+  latent 0.5       0.387 ± 0.017     0.348 ± 0.021         0.0009         0.0021
+  latent 0.1       0.387 ± 0.017     0.349 ± 0.021         0.0011         0.0024
+  crosstask        0.389 ± 0.017     0.357 ± 0.021         0.0005         0.0011
+  nocomm           0.387 ± 0.017     0.349 ± 0.020         0.0010         0.0025
+  text             0.387 ± 0.017     0.351 ± 0.021         0.0012         0.0026
+
+Paired first-turn CE, other - latent (positive = the latent helps; same trajectories):
+  crosstask  +0.005 ± 0.003   latent better on 31/64
+  nocomm     -0.002 ± 0.003   latent better on 29/64
+  text       -0.001 ± 0.003   latent better on 28/64
+
+per-example results -> logs/gate_ds_500.json
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+`torch_dtype` is deprecated! Use `dtype` instead!
+/work/ISAC/interlat/core_training/hidden_model/custom_model.py:163: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+64 held-out trajectories; types: clean=13, cool=12, heat=9, look_at=5, pick_place=14, pick_two=11
+
+--- input check, example 0 ---
+BEFORE slot (tail): '1, and a towelholder 1.\n\nYour task is to: put a soapbar in garbagecan.\nNow, you are given a step-by-step plan to complete this task as follow: '
+AFTER slot (head):  '<|endoftext|><|im_end|>\n<|im_start|>assistant\nThought: The task requires me to dispose of a soapbar in the garbage can. I need to locate the soapbar first.\nAction: go to toilet 1<|im_end|>'
+FIRST turn scored:  'Thought: The task requires me to dispose of a soapbar in the garbage can. I need to locate the soapbar first.\nAction: go to toilet 1<|im_end|>'
+tokens: before=430 after=233 scored=136 (of which in training's labels: 136) first turn=34 turns=4
+
+[1/64] alfworld_3091  pick_place first-turn CE  latent=0.200  latent 0.9=0.195  latent 0.5=0.181  latent 0.1=0.188  crosstask=0.279  nocomm=0.215  text=0.178
+[2/64] alfworld_77    pick_two   first-turn CE  latent=0.171  latent 0.9=0.154  latent 0.5=0.150  latent 0.1=0.151  crosstask=0.184  nocomm=0.170  text=0.149
+[3/64] alfworld_2864  pick_place first-turn CE  latent=0.188  latent 0.9=0.197  latent 0.5=0.244  latent 0.1=0.235  crosstask=0.218  nocomm=0.248  text=0.245
+[4/64] alfworld_3111  pick_two   first-turn CE  latent=0.192  latent 0.9=0.201  latent 0.5=0.186  latent 0.1=0.188  crosstask=0.184  nocomm=0.235  text=0.181
+[5/64] alfworld_217   cool       first-turn CE  latent=0.117  latent 0.9=0.090  latent 0.5=0.087  latent 0.1=0.092  crosstask=0.113  nocomm=0.124  text=0.090
+[6/64] alfworld_1777  clean      first-turn CE  latent=0.599  latent 0.9=0.630  latent 0.5=0.605  latent 0.1=0.587  crosstask=0.528  nocomm=0.499  text=0.584
+[7/64] alfworld_201   heat       first-turn CE  latent=0.356  latent 0.9=0.382  latent 0.5=0.396  latent 0.1=0.387  crosstask=0.362  nocomm=0.370  text=0.399
+[8/64] alfworld_3266  pick_place first-turn CE  latent=0.187  latent 0.9=0.186  latent 0.5=0.194  latent 0.1=0.195  crosstask=0.208  nocomm=0.193  text=0.198
+[9/64] alfworld_3325  pick_place first-turn CE  latent=0.292  latent 0.9=0.344  latent 0.5=0.377  latent 0.1=0.369  crosstask=0.295  nocomm=0.354  text=0.379
+[10/64] alfworld_1377  pick_two   first-turn CE  latent=0.188  latent 0.9=0.187  latent 0.5=0.195  latent 0.1=0.196  crosstask=0.205  nocomm=0.188  text=0.195
+[11/64] alfworld_2262  cool       first-turn CE  latent=1.094  latent 0.9=1.151  latent 0.5=1.154  latent 0.1=1.195  crosstask=1.072  nocomm=1.114  text=1.192
+[12/64] alfworld_1691  pick_two   first-turn CE  latent=0.267  latent 0.9=0.248  latent 0.5=0.272  latent 0.1=0.287  crosstask=0.286  nocomm=0.247  text=0.286
+[13/64] alfworld_1414  heat       first-turn CE  latent=0.301  latent 0.9=0.303  latent 0.5=0.298  latent 0.1=0.276  crosstask=0.298  nocomm=0.292  text=0.282
+[14/64] alfworld_3501  cool       first-turn CE  latent=0.538  latent 0.9=0.543  latent 0.5=0.539  latent 0.1=0.549  crosstask=0.565  nocomm=0.535  text=0.529
+[15/64] alfworld_446   pick_place first-turn CE  latent=0.202  latent 0.9=0.225  latent 0.5=0.220  latent 0.1=0.215  crosstask=0.214  nocomm=0.193  text=0.213
+[16/64] alfworld_19    pick_place first-turn CE  latent=0.463  latent 0.9=0.474  latent 0.5=0.481  latent 0.1=0.467  crosstask=0.513  nocomm=0.492  text=0.458
+[17/64] alfworld_2877  look_at    first-turn CE  latent=0.392  latent 0.9=0.373  latent 0.5=0.362  latent 0.1=0.364  crosstask=0.393  nocomm=0.418  text=0.361
+[18/64] alfworld_2826  pick_two   first-turn CE  latent=0.147  latent 0.9=0.139  latent 0.5=0.138  latent 0.1=0.143  crosstask=0.142  nocomm=0.143  text=0.141
+[19/64] alfworld_1926  clean      first-turn CE  latent=0.547  latent 0.9=0.548  latent 0.5=0.527  latent 0.1=0.532  crosstask=0.573  nocomm=0.511  text=0.501
+[20/64] alfworld_960   clean      first-turn CE  latent=0.181  latent 0.9=0.170  latent 0.5=0.176  latent 0.1=0.179  crosstask=0.181  nocomm=0.169  text=0.170
+[21/64] alfworld_3473  pick_place first-turn CE  latent=0.439  latent 0.9=0.416  latent 0.5=0.433  latent 0.1=0.449  crosstask=0.426  nocomm=0.470  text=0.449
+[22/64] alfworld_425   heat       first-turn CE  latent=0.123  latent 0.9=0.135  latent 0.5=0.123  latent 0.1=0.138  crosstask=0.111  nocomm=0.134  text=0.134
+[23/64] alfworld_429   look_at    first-turn CE  latent=1.158  latent 0.9=1.130  latent 0.5=1.201  latent 0.1=1.180  crosstask=1.068  nocomm=1.259  text=1.190
+[24/64] alfworld_1487  cool       first-turn CE  latent=0.227  latent 0.9=0.233  latent 0.5=0.223  latent 0.1=0.230  crosstask=0.237  nocomm=0.263  text=0.225
+[25/64] alfworld_2182  clean      first-turn CE  latent=0.254  latent 0.9=0.244  latent 0.5=0.247  latent 0.1=0.250  crosstask=0.257  nocomm=0.256  text=0.261
+[26/64] alfworld_573   heat       first-turn CE  latent=0.093  latent 0.9=0.114  latent 0.5=0.094  latent 0.1=0.101  crosstask=0.090  nocomm=0.084  text=0.100
+[27/64] alfworld_3470  heat       first-turn CE  latent=0.167  latent 0.9=0.171  latent 0.5=0.178  latent 0.1=0.180  crosstask=0.157  nocomm=0.197  text=0.169
+[28/64] alfworld_3323  clean      first-turn CE  latent=0.405  latent 0.9=0.444  latent 0.5=0.453  latent 0.1=0.458  crosstask=0.417  nocomm=0.524  text=0.460
+[29/64] alfworld_1452  clean      first-turn CE  latent=0.434  latent 0.9=0.413  latent 0.5=0.432  latent 0.1=0.436  crosstask=0.437  nocomm=0.368  text=0.450
+[30/64] alfworld_3310  pick_place first-turn CE  latent=0.138  latent 0.9=0.148  latent 0.5=0.139  latent 0.1=0.135  crosstask=0.148  nocomm=0.113  text=0.144
+[31/64] alfworld_3082  cool       first-turn CE  latent=0.241  latent 0.9=0.244  latent 0.5=0.239  latent 0.1=0.259  crosstask=0.254  nocomm=0.211  text=0.253
+[32/64] alfworld_604   look_at    first-turn CE  latent=0.112  latent 0.9=0.104  latent 0.5=0.090  latent 0.1=0.091  crosstask=0.117  nocomm=0.110  text=0.089
+[33/64] alfworld_1911  clean      first-turn CE  latent=1.306  latent 0.9=1.382  latent 0.5=1.341  latent 0.1=1.373  crosstask=1.276  nocomm=1.311  text=1.371
+[34/64] alfworld_623   pick_two   first-turn CE  latent=0.249  latent 0.9=0.256  latent 0.5=0.232  latent 0.1=0.241  crosstask=0.253  nocomm=0.231  text=0.243
+[35/64] alfworld_2519  cool       first-turn CE  latent=0.109  latent 0.9=0.110  latent 0.5=0.110  latent 0.1=0.113  crosstask=0.116  nocomm=0.123  text=0.121
+[36/64] alfworld_404   pick_two   first-turn CE  latent=0.839  latent 0.9=0.862  latent 0.5=0.912  latent 0.1=0.908  crosstask=0.815  nocomm=0.912  text=0.877
+[37/64] alfworld_813   clean      first-turn CE  latent=0.460  latent 0.9=0.503  latent 0.5=0.474  latent 0.1=0.491  crosstask=0.452  nocomm=0.467  text=0.500
+[38/64] alfworld_1720  clean      first-turn CE  latent=0.651  latent 0.9=0.660  latent 0.5=0.632  latent 0.1=0.631  crosstask=0.625  nocomm=0.663  text=0.650
+[39/64] alfworld_3401  clean      first-turn CE  latent=0.253  latent 0.9=0.197  latent 0.5=0.202  latent 0.1=0.198  crosstask=0.249  nocomm=0.223  text=0.189
+[40/64] alfworld_1627  pick_place first-turn CE  latent=0.037  latent 0.9=0.044  latent 0.5=0.042  latent 0.1=0.043  crosstask=0.041  nocomm=0.045  text=0.044
+[41/64] alfworld_1844  pick_two   first-turn CE  latent=0.328  latent 0.9=0.367  latent 0.5=0.394  latent 0.1=0.421  crosstask=0.395  nocomm=0.353  text=0.407
+[42/64] alfworld_607   cool       first-turn CE  latent=0.579  latent 0.9=0.576  latent 0.5=0.608  latent 0.1=0.607  crosstask=0.613  nocomm=0.585  text=0.634
+[43/64] alfworld_3114  cool       first-turn CE  latent=0.321  latent 0.9=0.342  latent 0.5=0.335  latent 0.1=0.327  crosstask=0.312  nocomm=0.364  text=0.317
+[44/64] alfworld_1127  pick_place first-turn CE  latent=0.419  latent 0.9=0.418  latent 0.5=0.420  latent 0.1=0.423  crosstask=0.438  nocomm=0.370  text=0.413
+[45/64] alfworld_772   heat       first-turn CE  latent=0.077  latent 0.9=0.065  latent 0.5=0.080  latent 0.1=0.075  crosstask=0.076  nocomm=0.091  text=0.078
+[46/64] alfworld_2862  look_at    first-turn CE  latent=0.738  latent 0.9=0.751  latent 0.5=0.724  latent 0.1=0.712  crosstask=0.827  nocomm=0.766  text=0.732
+[47/64] alfworld_350   pick_two   first-turn CE  latent=0.355  latent 0.9=0.347  latent 0.5=0.327  latent 0.1=0.357  crosstask=0.353  nocomm=0.335  text=0.360
+[48/64] alfworld_2332  clean      first-turn CE  latent=0.648  latent 0.9=0.774  latent 0.5=0.787  latent 0.1=0.753  crosstask=0.642  nocomm=0.683  text=0.760
+[49/64] alfworld_88    heat       first-turn CE  latent=0.409  latent 0.9=0.425  latent 0.5=0.435  latent 0.1=0.444  crosstask=0.398  nocomm=0.444  text=0.433
+[50/64] alfworld_368   cool       first-turn CE  latent=0.380  latent 0.9=0.405  latent 0.5=0.399  latent 0.1=0.406  crosstask=0.391  nocomm=0.353  text=0.408
+[51/64] alfworld_600   heat       first-turn CE  latent=0.223  latent 0.9=0.208  latent 0.5=0.192  latent 0.1=0.185  crosstask=0.223  nocomm=0.195  text=0.188
+[52/64] alfworld_565   cool       first-turn CE  latent=0.447  latent 0.9=0.439  latent 0.5=0.410  latent 0.1=0.391  crosstask=0.451  nocomm=0.396  text=0.387
+[53/64] alfworld_1086  cool       first-turn CE  latent=0.214  latent 0.9=0.186  latent 0.5=0.188  latent 0.1=0.199  crosstask=0.208  nocomm=0.161  text=0.220
+[54/64] alfworld_3548  pick_two   first-turn CE  latent=0.461  latent 0.9=0.449  latent 0.5=0.421  latent 0.1=0.419  crosstask=0.464  nocomm=0.466  text=0.437
+[55/64] alfworld_2971  clean      first-turn CE  latent=0.204  latent 0.9=0.205  latent 0.5=0.204  latent 0.1=0.197  crosstask=0.202  nocomm=0.221  text=0.197
+[56/64] alfworld_2466  pick_place first-turn CE  latent=0.304  latent 0.9=0.284  latent 0.5=0.280  latent 0.1=0.292  crosstask=0.219  nocomm=0.220  text=0.324
+[57/64] alfworld_2638  cool       first-turn CE  latent=0.066  latent 0.9=0.061  latent 0.5=0.067  latent 0.1=0.066  crosstask=0.058  nocomm=0.060  text=0.063
+[58/64] alfworld_2344  pick_place first-turn CE  latent=0.438  latent 0.9=0.461  latent 0.5=0.492  latent 0.1=0.530  crosstask=0.427  nocomm=0.497  text=0.523
+[59/64] alfworld_956   pick_place first-turn CE  latent=0.369  latent 0.9=0.406  latent 0.5=0.478  latent 0.1=0.459  crosstask=0.339  nocomm=0.391  text=0.507
+[60/64] alfworld_1703  clean      first-turn CE  latent=0.248  latent 0.9=0.212  latent 0.5=0.216  latent 0.1=0.230  crosstask=0.287  nocomm=0.243  text=0.233
+[61/64] alfworld_835   heat       first-turn CE  latent=0.198  latent 0.9=0.194  latent 0.5=0.175  latent 0.1=0.184  crosstask=0.229  nocomm=0.192  text=0.172
+[62/64] alfworld_2196  pick_two   first-turn CE  latent=0.316  latent 0.9=0.292  latent 0.5=0.290  latent 0.1=0.302  crosstask=0.337  nocomm=0.286  text=0.314
+[63/64] alfworld_3375  look_at    first-turn CE  latent=0.208  latent 0.9=0.214  latent 0.5=0.226  latent 0.1=0.215  crosstask=0.199  nocomm=0.240  text=0.212
+[64/64] alfworld_2313  pick_place first-turn CE  latent=0.174  latent 0.9=0.151  latent 0.5=0.165  latent 0.1=0.157  crosstask=0.169  nocomm=0.177  text=0.158
+
+Teacher-forced CE on 64 held-out trajectories (mean ± s.e., nats):
+  variant          CE all turns    CE first turn   JS vs latent  JS first turn
+  latent           0.444 ± 0.024     0.351 ± 0.032              -              -
+  latent 0.9       0.444 ± 0.024     0.356 ± 0.033         0.0014         0.0024
+  latent 0.5       0.445 ± 0.025     0.358 ± 0.034         0.0023         0.0036
+  latent 0.1       0.446 ± 0.024     0.360 ± 0.034         0.0024         0.0037
+  crosstask        0.444 ± 0.024     0.353 ± 0.031         0.0010         0.0019
+  nocomm           0.443 ± 0.025     0.356 ± 0.033         0.0025         0.0040
+  text             0.446 ± 0.024     0.361 ± 0.034         0.0026         0.0042
+
+Paired first-turn CE, other - latent (positive = the latent helps; same trajectories):
+  crosstask  +0.003 ± 0.004   latent better on 35/64
+  nocomm     +0.005 ± 0.005   latent better on 36/64
+  text       +0.011 ± 0.005   latent better on 35/64
+
+per-example results -> logs/gate_ds_1000.json
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+`torch_dtype` is deprecated! Use `dtype` instead!
+/work/ISAC/interlat/core_training/hidden_model/custom_model.py:163: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+64 held-out trajectories; types: clean=13, cool=12, heat=9, look_at=5, pick_place=14, pick_two=11
+
+--- input check, example 0 ---
+BEFORE slot (tail): '1, and a towelholder 1.\n\nYour task is to: put a soapbar in garbagecan.\nNow, you are given a step-by-step plan to complete this task as follow: '
+AFTER slot (head):  '<|endoftext|><|im_end|>\n<|im_start|>assistant\nThought: The task requires me to dispose of a soapbar in the garbage can. I need to locate the soapbar first.\nAction: go to toilet 1<|im_end|>'
+FIRST turn scored:  'Thought: The task requires me to dispose of a soapbar in the garbage can. I need to locate the soapbar first.\nAction: go to toilet 1<|im_end|>'
+tokens: before=430 after=233 scored=136 (of which in training's labels: 136) first turn=34 turns=4
+
+[1/64] alfworld_3091  pick_place first-turn CE  latent=0.200  latent 0.9=0.191  latent 0.5=0.192  latent 0.1=0.168  crosstask=0.249  nocomm=0.207  text=0.144
+[2/64] alfworld_77    pick_two   first-turn CE  latent=0.167  latent 0.9=0.143  latent 0.5=0.140  latent 0.1=0.141  crosstask=0.171  nocomm=0.155  text=0.138
+[3/64] alfworld_2864  pick_place first-turn CE  latent=0.319  latent 0.9=0.317  latent 0.5=0.358  latent 0.1=0.360  crosstask=0.320  nocomm=0.350  text=0.351
+[4/64] alfworld_3111  pick_two   first-turn CE  latent=0.180  latent 0.9=0.221  latent 0.5=0.198  latent 0.1=0.190  crosstask=0.178  nocomm=0.268  text=0.197
+[5/64] alfworld_217   cool       first-turn CE  latent=0.158  latent 0.9=0.104  latent 0.5=0.100  latent 0.1=0.096  crosstask=0.174  nocomm=0.172  text=0.112
+[6/64] alfworld_1777  clean      first-turn CE  latent=0.881  latent 0.9=0.969  latent 0.5=0.908  latent 0.1=0.849  crosstask=0.772  nocomm=0.787  text=0.865
+[7/64] alfworld_201   heat       first-turn CE  latent=0.452  latent 0.9=0.473  latent 0.5=0.489  latent 0.1=0.487  crosstask=0.460  nocomm=0.503  text=0.495
+[8/64] alfworld_3266  pick_place first-turn CE  latent=0.243  latent 0.9=0.209  latent 0.5=0.243  latent 0.1=0.270  crosstask=0.261  nocomm=0.285  text=0.228
+[9/64] alfworld_3325  pick_place first-turn CE  latent=0.243  latent 0.9=0.236  latent 0.5=0.269  latent 0.1=0.259  crosstask=0.214  nocomm=0.312  text=0.268
+[10/64] alfworld_1377  pick_two   first-turn CE  latent=0.244  latent 0.9=0.240  latent 0.5=0.253  latent 0.1=0.250  crosstask=0.263  nocomm=0.250  text=0.246
+[11/64] alfworld_2262  cool       first-turn CE  latent=1.413  latent 0.9=1.262  latent 0.5=1.215  latent 0.1=1.304  crosstask=1.244  nocomm=1.308  text=1.330
+[12/64] alfworld_1691  pick_two   first-turn CE  latent=0.290  latent 0.9=0.249  latent 0.5=0.291  latent 0.1=0.279  crosstask=0.312  nocomm=0.244  text=0.311
+[13/64] alfworld_1414  heat       first-turn CE  latent=0.263  latent 0.9=0.243  latent 0.5=0.259  latent 0.1=0.261  crosstask=0.245  nocomm=0.240  text=0.256
+[14/64] alfworld_3501  cool       first-turn CE  latent=0.467  latent 0.9=0.478  latent 0.5=0.469  latent 0.1=0.470  crosstask=0.522  nocomm=0.491  text=0.491
+[15/64] alfworld_446   pick_place first-turn CE  latent=0.152  latent 0.9=0.187  latent 0.5=0.190  latent 0.1=0.174  crosstask=0.170  nocomm=0.167  text=0.179
+[16/64] alfworld_19    pick_place first-turn CE  latent=0.536  latent 0.9=0.520  latent 0.5=0.488  latent 0.1=0.449  crosstask=0.513  nocomm=0.550  text=0.445
+[17/64] alfworld_2877  look_at    first-turn CE  latent=0.535  latent 0.9=0.484  latent 0.5=0.489  latent 0.1=0.468  crosstask=0.516  nocomm=0.529  text=0.471
+[18/64] alfworld_2826  pick_two   first-turn CE  latent=0.117  latent 0.9=0.124  latent 0.5=0.127  latent 0.1=0.132  crosstask=0.110  nocomm=0.146  text=0.133
+[19/64] alfworld_1926  clean      first-turn CE  latent=0.669  latent 0.9=0.694  latent 0.5=0.670  latent 0.1=0.662  crosstask=0.677  nocomm=0.633  text=0.619
+[20/64] alfworld_960   clean      first-turn CE  latent=0.186  latent 0.9=0.155  latent 0.5=0.170  latent 0.1=0.172  crosstask=0.173  nocomm=0.144  text=0.171
+[21/64] alfworld_3473  pick_place first-turn CE  latent=0.386  latent 0.9=0.371  latent 0.5=0.383  latent 0.1=0.397  crosstask=0.439  nocomm=0.496  text=0.391
+[22/64] alfworld_425   heat       first-turn CE  latent=0.166  latent 0.9=0.172  latent 0.5=0.145  latent 0.1=0.183  crosstask=0.143  nocomm=0.191  text=0.184
+[23/64] alfworld_429   look_at    first-turn CE  latent=1.591  latent 0.9=1.672  latent 0.5=1.751  latent 0.1=1.746  crosstask=1.380  nocomm=1.755  text=1.761
+[24/64] alfworld_1487  cool       first-turn CE  latent=0.275  latent 0.9=0.276  latent 0.5=0.267  latent 0.1=0.269  crosstask=0.292  nocomm=0.310  text=0.268
+[25/64] alfworld_2182  clean      first-turn CE  latent=0.249  latent 0.9=0.247  latent 0.5=0.248  latent 0.1=0.253  crosstask=0.257  nocomm=0.281  text=0.257
+[26/64] alfworld_573   heat       first-turn CE  latent=0.134  latent 0.9=0.139  latent 0.5=0.130  latent 0.1=0.122  crosstask=0.079  nocomm=0.099  text=0.112
+[27/64] alfworld_3470  heat       first-turn CE  latent=0.206  latent 0.9=0.187  latent 0.5=0.188  latent 0.1=0.191  crosstask=0.178  nocomm=0.224  text=0.185
+[28/64] alfworld_3323  clean      first-turn CE  latent=0.381  latent 0.9=0.411  latent 0.5=0.429  latent 0.1=0.424  crosstask=0.403  nocomm=0.519  text=0.419
+[29/64] alfworld_1452  clean      first-turn CE  latent=0.660  latent 0.9=0.589  latent 0.5=0.674  latent 0.1=0.715  crosstask=0.726  nocomm=0.736  text=0.721
+[30/64] alfworld_3310  pick_place first-turn CE  latent=0.169  latent 0.9=0.161  latent 0.5=0.167  latent 0.1=0.169  crosstask=0.152  nocomm=0.115  text=0.178
+[31/64] alfworld_3082  cool       first-turn CE  latent=0.150  latent 0.9=0.154  latent 0.5=0.163  latent 0.1=0.171  crosstask=0.184  nocomm=0.130  text=0.167
+[32/64] alfworld_604   look_at    first-turn CE  latent=0.178  latent 0.9=0.151  latent 0.5=0.129  latent 0.1=0.137  crosstask=0.170  nocomm=0.138  text=0.121
+[33/64] alfworld_1911  clean      first-turn CE  latent=1.614  latent 0.9=1.617  latent 0.5=1.656  latent 0.1=1.685  crosstask=1.574  nocomm=1.609  text=1.707
+[34/64] alfworld_623   pick_two   first-turn CE  latent=0.224  latent 0.9=0.238  latent 0.5=0.225  latent 0.1=0.225  crosstask=0.227  nocomm=0.228  text=0.221
+[35/64] alfworld_2519  cool       first-turn CE  latent=0.140  latent 0.9=0.159  latent 0.5=0.170  latent 0.1=0.178  crosstask=0.174  nocomm=0.231  text=0.196
+[36/64] alfworld_404   pick_two   first-turn CE  latent=1.072  latent 0.9=1.133  latent 0.5=1.180  latent 0.1=1.179  crosstask=1.088  nocomm=1.190  text=1.181
+[37/64] alfworld_813   clean      first-turn CE  latent=0.641  latent 0.9=0.699  latent 0.5=0.680  latent 0.1=0.664  crosstask=0.658  nocomm=0.605  text=0.663
+[38/64] alfworld_1720  clean      first-turn CE  latent=0.862  latent 0.9=0.885  latent 0.5=0.854  latent 0.1=0.859  crosstask=0.921  nocomm=0.934  text=0.870
+[39/64] alfworld_3401  clean      first-turn CE  latent=0.253  latent 0.9=0.190  latent 0.5=0.181  latent 0.1=0.172  crosstask=0.224  nocomm=0.266  text=0.171
+[40/64] alfworld_1627  pick_place first-turn CE  latent=0.033  latent 0.9=0.036  latent 0.5=0.039  latent 0.1=0.043  crosstask=0.029  nocomm=0.046  text=0.039
+[41/64] alfworld_1844  pick_two   first-turn CE  latent=0.436  latent 0.9=0.514  latent 0.5=0.527  latent 0.1=0.554  crosstask=0.527  nocomm=0.581  text=0.519
+[42/64] alfworld_607   cool       first-turn CE  latent=0.579  latent 0.9=0.588  latent 0.5=0.616  latent 0.1=0.602  crosstask=0.580  nocomm=0.611  text=0.625
+[43/64] alfworld_3114  cool       first-turn CE  latent=0.402  latent 0.9=0.412  latent 0.5=0.375  latent 0.1=0.382  crosstask=0.324  nocomm=0.402  text=0.384
+[44/64] alfworld_1127  pick_place first-turn CE  latent=0.532  latent 0.9=0.485  latent 0.5=0.489  latent 0.1=0.478  crosstask=0.538  nocomm=0.475  text=0.477
+[45/64] alfworld_772   heat       first-turn CE  latent=0.066  latent 0.9=0.068  latent 0.5=0.087  latent 0.1=0.074  crosstask=0.069  nocomm=0.085  text=0.086
+[46/64] alfworld_2862  look_at    first-turn CE  latent=0.924  latent 0.9=0.942  latent 0.5=0.885  latent 0.1=0.862  crosstask=0.927  nocomm=0.926  text=0.847
+[47/64] alfworld_350   pick_two   first-turn CE  latent=0.446  latent 0.9=0.455  latent 0.5=0.426  latent 0.1=0.441  crosstask=0.395  nocomm=0.452  text=0.444
+[48/64] alfworld_2332  clean      first-turn CE  latent=0.967  latent 0.9=1.059  latent 0.5=1.073  latent 0.1=1.071  crosstask=0.949  nocomm=1.041  text=1.044
+[49/64] alfworld_88    heat       first-turn CE  latent=0.433  latent 0.9=0.488  latent 0.5=0.495  latent 0.1=0.529  crosstask=0.433  nocomm=0.514  text=0.516
+[50/64] alfworld_368   cool       first-turn CE  latent=0.412  latent 0.9=0.433  latent 0.5=0.433  latent 0.1=0.399  crosstask=0.428  nocomm=0.342  text=0.387
+[51/64] alfworld_600   heat       first-turn CE  latent=0.196  latent 0.9=0.167  latent 0.5=0.150  latent 0.1=0.131  crosstask=0.188  nocomm=0.150  text=0.129
+[52/64] alfworld_565   cool       first-turn CE  latent=0.502  latent 0.9=0.506  latent 0.5=0.465  latent 0.1=0.493  crosstask=0.511  nocomm=0.480  text=0.490
+[53/64] alfworld_1086  cool       first-turn CE  latent=0.246  latent 0.9=0.186  latent 0.5=0.193  latent 0.1=0.195  crosstask=0.222  nocomm=0.151  text=0.203
+[54/64] alfworld_3548  pick_two   first-turn CE  latent=0.667  latent 0.9=0.573  latent 0.5=0.542  latent 0.1=0.556  crosstask=0.638  nocomm=0.617  text=0.567
+[55/64] alfworld_2971  clean      first-turn CE  latent=0.294  latent 0.9=0.286  latent 0.5=0.308  latent 0.1=0.296  crosstask=0.299  nocomm=0.249  text=0.293
+[56/64] alfworld_2466  pick_place first-turn CE  latent=0.419  latent 0.9=0.424  latent 0.5=0.400  latent 0.1=0.417  crosstask=0.329  nocomm=0.306  text=0.458
+[57/64] alfworld_2638  cool       first-turn CE  latent=0.107  latent 0.9=0.091  latent 0.5=0.096  latent 0.1=0.096  crosstask=0.084  nocomm=0.076  text=0.098
+[58/64] alfworld_2344  pick_place first-turn CE  latent=0.591  latent 0.9=0.666  latent 0.5=0.665  latent 0.1=0.682  crosstask=0.610  nocomm=0.599  text=0.676
+[59/64] alfworld_956   pick_place first-turn CE  latent=0.547  latent 0.9=0.574  latent 0.5=0.638  latent 0.1=0.652  crosstask=0.480  nocomm=0.585  text=0.702
+[60/64] alfworld_1703  clean      first-turn CE  latent=0.199  latent 0.9=0.145  latent 0.5=0.145  latent 0.1=0.160  crosstask=0.258  nocomm=0.193  text=0.180
+[61/64] alfworld_835   heat       first-turn CE  latent=0.258  latent 0.9=0.236  latent 0.5=0.197  latent 0.1=0.196  crosstask=0.217  nocomm=0.226  text=0.194
+[62/64] alfworld_2196  pick_two   first-turn CE  latent=0.521  latent 0.9=0.406  latent 0.5=0.406  latent 0.1=0.478  crosstask=0.539  nocomm=0.443  text=0.460
+[63/64] alfworld_3375  look_at    first-turn CE  latent=0.275  latent 0.9=0.322  latent 0.5=0.309  latent 0.1=0.302  crosstask=0.256  nocomm=0.332  text=0.305
+[64/64] alfworld_2313  pick_place first-turn CE  latent=0.175  latent 0.9=0.131  latent 0.5=0.134  latent 0.1=0.129  crosstask=0.160  nocomm=0.164  text=0.128
+
+Teacher-forced CE on 64 held-out trajectories (mean ± s.e., nats):
+  variant          CE all turns    CE first turn   JS vs latent  JS first turn
+  latent           0.600 ± 0.034     0.426 ± 0.043              -              -
+  latent 0.9       0.605 ± 0.035     0.424 ± 0.044         0.0034         0.0048
+  latent 0.5       0.606 ± 0.035     0.425 ± 0.044         0.0053         0.0065
+  latent 0.1       0.604 ± 0.035     0.428 ± 0.045         0.0055         0.0064
+  crosstask        0.602 ± 0.034     0.419 ± 0.040         0.0023         0.0033
+  nocomm           0.601 ± 0.035     0.435 ± 0.044         0.0055         0.0078
+  text             0.604 ± 0.034     0.429 ± 0.045         0.0057         0.0068
+
+Paired first-turn CE, other - latent (positive = the latent helps; same trajectories):
+  crosstask  -0.008 ± 0.006   latent better on 33/64
+  nocomm     +0.009 ± 0.008   latent better on 36/64
+  text       +0.003 ± 0.007   latent better on 32/64
+
+per-example results -> logs/gate_ds_1500.json
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+`torch_dtype` is deprecated! Use `dtype` instead!
+/work/ISAC/interlat/core_training/hidden_model/custom_model.py:163: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+64 held-out trajectories; types: clean=13, cool=12, heat=9, look_at=5, pick_place=14, pick_two=11
+
+--- input check, example 0 ---
+BEFORE slot (tail): '1, and a towelholder 1.\n\nYour task is to: put a soapbar in garbagecan.\nNow, you are given a step-by-step plan to complete this task as follow: '
+AFTER slot (head):  '<|endoftext|><|im_end|>\n<|im_start|>assistant\nThought: The task requires me to dispose of a soapbar in the garbage can. I need to locate the soapbar first.\nAction: go to toilet 1<|im_end|>'
+FIRST turn scored:  'Thought: The task requires me to dispose of a soapbar in the garbage can. I need to locate the soapbar first.\nAction: go to toilet 1<|im_end|>'
+tokens: before=430 after=233 scored=136 (of which in training's labels: 136) first turn=34 turns=4
+
+[1/64] alfworld_3091  pick_place first-turn CE  latent=0.261  latent 0.9=0.264  latent 0.5=0.224  latent 0.1=0.205  crosstask=0.411  nocomm=0.220  text=0.172
+[2/64] alfworld_77    pick_two   first-turn CE  latent=0.298  latent 0.9=0.150  latent 0.5=0.147  latent 0.1=0.143  crosstask=0.337  nocomm=0.184  text=0.144
+[3/64] alfworld_2864  pick_place first-turn CE  latent=0.415  latent 0.9=0.408  latent 0.5=0.436  latent 0.1=0.442  crosstask=0.420  nocomm=0.396  text=0.434
+[4/64] alfworld_3111  pick_two   first-turn CE  latent=0.248  latent 0.9=0.325  latent 0.5=0.289  latent 0.1=0.286  crosstask=0.311  nocomm=0.357  text=0.283
+[5/64] alfworld_217   cool       first-turn CE  latent=0.158  latent 0.9=0.100  latent 0.5=0.085  latent 0.1=0.084  crosstask=0.219  nocomm=0.166  text=0.098
+[6/64] alfworld_1777  clean      first-turn CE  latent=1.135  latent 0.9=1.238  latent 0.5=1.187  latent 0.1=1.116  crosstask=0.893  nocomm=1.045  text=1.149
+[7/64] alfworld_201   heat       first-turn CE  latent=0.418  latent 0.9=0.482  latent 0.5=0.510  latent 0.1=0.495  crosstask=0.455  nocomm=0.523  text=0.523
+[8/64] alfworld_3266  pick_place first-turn CE  latent=0.253  latent 0.9=0.235  latent 0.5=0.216  latent 0.1=0.256  crosstask=0.287  nocomm=0.308  text=0.235
+[9/64] alfworld_3325  pick_place first-turn CE  latent=0.324  latent 0.9=0.346  latent 0.5=0.371  latent 0.1=0.368  crosstask=0.341  nocomm=0.386  text=0.372
+[10/64] alfworld_1377  pick_two   first-turn CE  latent=0.262  latent 0.9=0.254  latent 0.5=0.246  latent 0.1=0.257  crosstask=0.268  nocomm=0.253  text=0.254
+[11/64] alfworld_2262  cool       first-turn CE  latent=1.396  latent 0.9=1.286  latent 0.5=1.300  latent 0.1=1.404  crosstask=1.255  nocomm=1.362  text=1.336
+[12/64] alfworld_1691  pick_two   first-turn CE  latent=0.304  latent 0.9=0.255  latent 0.5=0.307  latent 0.1=0.302  crosstask=0.313  nocomm=0.233  text=0.329
+[13/64] alfworld_1414  heat       first-turn CE  latent=0.285  latent 0.9=0.237  latent 0.5=0.244  latent 0.1=0.243  crosstask=0.252  nocomm=0.252  text=0.237
+[14/64] alfworld_3501  cool       first-turn CE  latent=0.586  latent 0.9=0.577  latent 0.5=0.589  latent 0.1=0.591  crosstask=0.614  nocomm=0.561  text=0.625
+[15/64] alfworld_446   pick_place first-turn CE  latent=0.139  latent 0.9=0.178  latent 0.5=0.198  latent 0.1=0.195  crosstask=0.157  nocomm=0.191  text=0.182
+[16/64] alfworld_19    pick_place first-turn CE  latent=0.675  latent 0.9=0.625  latent 0.5=0.609  latent 0.1=0.543  crosstask=0.642  nocomm=0.648  text=0.544
+[17/64] alfworld_2877  look_at    first-turn CE  latent=0.598  latent 0.9=0.544  latent 0.5=0.522  latent 0.1=0.519  crosstask=0.553  nocomm=0.592  text=0.518
+[18/64] alfworld_2826  pick_two   first-turn CE  latent=0.073  latent 0.9=0.087  latent 0.5=0.085  latent 0.1=0.100  crosstask=0.071  nocomm=0.116  text=0.096
+[19/64] alfworld_1926  clean      first-turn CE  latent=0.703  latent 0.9=0.683  latent 0.5=0.663  latent 0.1=0.651  crosstask=0.708  nocomm=0.663  text=0.619
+[20/64] alfworld_960   clean      first-turn CE  latent=0.186  latent 0.9=0.159  latent 0.5=0.175  latent 0.1=0.179  crosstask=0.179  nocomm=0.132  text=0.173
+[21/64] alfworld_3473  pick_place first-turn CE  latent=0.497  latent 0.9=0.462  latent 0.5=0.465  latent 0.1=0.488  crosstask=0.477  nocomm=0.575  text=0.473
+[22/64] alfworld_425   heat       first-turn CE  latent=0.247  latent 0.9=0.247  latent 0.5=0.167  latent 0.1=0.229  crosstask=0.194  nocomm=0.267  text=0.239
+[23/64] alfworld_429   look_at    first-turn CE  latent=1.828  latent 0.9=1.901  latent 0.5=1.982  latent 0.1=1.982  crosstask=1.641  nocomm=2.023  text=1.976
+[24/64] alfworld_1487  cool       first-turn CE  latent=0.477  latent 0.9=0.295  latent 0.5=0.283  latent 0.1=0.296  crosstask=0.311  nocomm=0.332  text=0.300
+[25/64] alfworld_2182  clean      first-turn CE  latent=0.244  latent 0.9=0.226  latent 0.5=0.220  latent 0.1=0.229  crosstask=0.233  nocomm=0.271  text=0.237
+[26/64] alfworld_573   heat       first-turn CE  latent=0.153  latent 0.9=0.145  latent 0.5=0.137  latent 0.1=0.123  crosstask=0.272  nocomm=0.098  text=0.133
+[27/64] alfworld_3470  heat       first-turn CE  latent=0.209  latent 0.9=0.187  latent 0.5=0.195  latent 0.1=0.186  crosstask=0.227  nocomm=0.224  text=0.185
+[28/64] alfworld_3323  clean      first-turn CE  latent=0.424  latent 0.9=0.411  latent 0.5=0.423  latent 0.1=0.450  crosstask=0.428  nocomm=0.551  text=0.435
+[29/64] alfworld_1452  clean      first-turn CE  latent=0.648  latent 0.9=0.674  latent 0.5=0.737  latent 0.1=0.774  crosstask=0.764  nocomm=0.838  text=0.791
+[30/64] alfworld_3310  pick_place first-turn CE  latent=0.186  latent 0.9=0.151  latent 0.5=0.152  latent 0.1=0.166  crosstask=0.151  nocomm=0.114  text=0.167
+[31/64] alfworld_3082  cool       first-turn CE  latent=0.143  latent 0.9=0.155  latent 0.5=0.152  latent 0.1=0.156  crosstask=0.186  nocomm=0.172  text=0.161
+[32/64] alfworld_604   look_at    first-turn CE  latent=0.229  latent 0.9=0.168  latent 0.5=0.136  latent 0.1=0.132  crosstask=0.228  nocomm=0.151  text=0.122
+[33/64] alfworld_1911  clean      first-turn CE  latent=1.685  latent 0.9=1.707  latent 0.5=1.727  latent 0.1=1.735  crosstask=1.663  nocomm=1.655  text=1.727
+[34/64] alfworld_623   pick_two   first-turn CE  latent=0.389  latent 0.9=0.264  latent 0.5=0.281  latent 0.1=0.270  crosstask=0.336  nocomm=0.261  text=0.279
+[35/64] alfworld_2519  cool       first-turn CE  latent=0.121  latent 0.9=0.109  latent 0.5=0.130  latent 0.1=0.143  crosstask=0.133  nocomm=0.185  text=0.164
+[36/64] alfworld_404   pick_two   first-turn CE  latent=1.189  latent 0.9=1.303  latent 0.5=1.317  latent 0.1=1.385  crosstask=1.233  nocomm=1.410  text=1.368
+[37/64] alfworld_813   clean      first-turn CE  latent=0.670  latent 0.9=0.724  latent 0.5=0.686  latent 0.1=0.671  crosstask=0.633  nocomm=0.580  text=0.679
+[38/64] alfworld_1720  clean      first-turn CE  latent=0.986  latent 0.9=0.963  latent 0.5=0.947  latent 0.1=0.942  crosstask=1.006  nocomm=1.040  text=0.963
+[39/64] alfworld_3401  clean      first-turn CE  latent=0.370  latent 0.9=0.196  latent 0.5=0.210  latent 0.1=0.197  crosstask=0.302  nocomm=0.327  text=0.205
+[40/64] alfworld_1627  pick_place first-turn CE  latent=0.043  latent 0.9=0.043  latent 0.5=0.043  latent 0.1=0.053  crosstask=0.029  nocomm=0.047  text=0.052
+[41/64] alfworld_1844  pick_two   first-turn CE  latent=0.477  latent 0.9=0.572  latent 0.5=0.578  latent 0.1=0.567  crosstask=0.537  nocomm=0.646  text=0.591
+[42/64] alfworld_607   cool       first-turn CE  latent=0.666  latent 0.9=0.730  latent 0.5=0.816  latent 0.1=0.789  crosstask=0.715  nocomm=0.791  text=0.785
+[43/64] alfworld_3114  cool       first-turn CE  latent=0.486  latent 0.9=0.500  latent 0.5=0.435  latent 0.1=0.441  crosstask=0.403  nocomm=0.459  text=0.454
+[44/64] alfworld_1127  pick_place first-turn CE  latent=0.533  latent 0.9=0.456  latent 0.5=0.453  latent 0.1=0.450  crosstask=0.443  nocomm=0.492  text=0.432
+[45/64] alfworld_772   heat       first-turn CE  latent=0.218  latent 0.9=0.055  latent 0.5=0.073  latent 0.1=0.068  crosstask=0.058  nocomm=0.080  text=0.079
+[46/64] alfworld_2862  look_at    first-turn CE  latent=1.065  latent 0.9=1.082  latent 0.5=1.072  latent 0.1=1.027  crosstask=1.075  nocomm=1.106  text=1.053
+[47/64] alfworld_350   pick_two   first-turn CE  latent=0.521  latent 0.9=0.500  latent 0.5=0.514  latent 0.1=0.475  crosstask=0.465  nocomm=0.483  text=0.498
+[48/64] alfworld_2332  clean      first-turn CE  latent=0.895  latent 0.9=1.064  latent 0.5=1.079  latent 0.1=1.075  crosstask=0.906  nocomm=1.093  text=1.078
+[49/64] alfworld_88    heat       first-turn CE  latent=0.452  latent 0.9=0.535  latent 0.5=0.564  latent 0.1=0.598  crosstask=0.494  nocomm=0.557  text=0.611
+[50/64] alfworld_368   cool       first-turn CE  latent=0.478  latent 0.9=0.543  latent 0.5=0.496  latent 0.1=0.442  crosstask=0.457  nocomm=0.413  text=0.450
+[51/64] alfworld_600   heat       first-turn CE  latent=0.230  latent 0.9=0.212  latent 0.5=0.165  latent 0.1=0.153  crosstask=0.216  nocomm=0.170  text=0.155
+[52/64] alfworld_565   cool       first-turn CE  latent=0.535  latent 0.9=0.499  latent 0.5=0.484  latent 0.1=0.508  crosstask=0.542  nocomm=0.536  text=0.473
+[53/64] alfworld_1086  cool       first-turn CE  latent=0.237  latent 0.9=0.201  latent 0.5=0.201  latent 0.1=0.202  crosstask=0.210  nocomm=0.153  text=0.210
+[54/64] alfworld_3548  pick_two   first-turn CE  latent=0.660  latent 0.9=0.583  latent 0.5=0.551  latent 0.1=0.552  crosstask=0.627  nocomm=0.646  text=0.567
+[55/64] alfworld_2971  clean      first-turn CE  latent=0.302  latent 0.9=0.263  latent 0.5=0.264  latent 0.1=0.260  crosstask=0.311  nocomm=0.214  text=0.278
+[56/64] alfworld_2466  pick_place first-turn CE  latent=0.367  latent 0.9=0.451  latent 0.5=0.432  latent 0.1=0.451  crosstask=0.328  nocomm=0.301  text=0.460
+[57/64] alfworld_2638  cool       first-turn CE  latent=0.093  latent 0.9=0.066  latent 0.5=0.085  latent 0.1=0.076  crosstask=0.063  nocomm=0.053  text=0.088
+[58/64] alfworld_2344  pick_place first-turn CE  latent=0.558  latent 0.9=0.660  latent 0.5=0.672  latent 0.1=0.703  crosstask=0.600  nocomm=0.616  text=0.684
+[59/64] alfworld_956   pick_place first-turn CE  latent=0.531  latent 0.9=0.655  latent 0.5=0.767  latent 0.1=0.795  crosstask=0.438  nocomm=0.594  text=0.830
+[60/64] alfworld_1703  clean      first-turn CE  latent=0.224  latent 0.9=0.183  latent 0.5=0.166  latent 0.1=0.200  crosstask=0.312  nocomm=0.248  text=0.210
+[61/64] alfworld_835   heat       first-turn CE  latent=0.341  latent 0.9=0.232  latent 0.5=0.163  latent 0.1=0.168  crosstask=0.247  nocomm=0.254  text=0.157
+[62/64] alfworld_2196  pick_two   first-turn CE  latent=0.588  latent 0.9=0.438  latent 0.5=0.455  latent 0.1=0.478  crosstask=0.594  nocomm=0.493  text=0.516
+[63/64] alfworld_3375  look_at    first-turn CE  latent=0.303  latent 0.9=0.340  latent 0.5=0.331  latent 0.1=0.322  crosstask=0.268  nocomm=0.370  text=0.311
+[64/64] alfworld_2313  pick_place first-turn CE  latent=0.182  latent 0.9=0.180  latent 0.5=0.188  latent 0.1=0.178  crosstask=0.405  nocomm=0.227  text=0.169
+
+Teacher-forced CE on 64 held-out trajectories (mean ± s.e., nats):
+  variant          CE all turns    CE first turn   JS vs latent  JS first turn
+  latent           0.669 ± 0.039     0.475 ± 0.046              -              -
+  latent 0.9       0.673 ± 0.039     0.465 ± 0.049         0.0056         0.0091
+  latent 0.5       0.675 ± 0.039     0.466 ± 0.050         0.0075         0.0107
+  latent 0.1       0.672 ± 0.039     0.468 ± 0.050         0.0078         0.0107
+  crosstask        0.671 ± 0.039     0.466 ± 0.043         0.0046         0.0082
+  nocomm           0.668 ± 0.039     0.480 ± 0.050         0.0080         0.0133
+  text             0.672 ± 0.039     0.471 ± 0.050         0.0082         0.0111
+
+Paired first-turn CE, other - latent (positive = the latent helps; same trajectories):
+  crosstask  -0.009 ± 0.009   latent better on 32/64
+  nocomm     +0.005 ± 0.011   latent better on 30/64
+  text       -0.004 ± 0.012   latent better on 26/64
+
+per-example results -> logs/gate_ds_1860.json

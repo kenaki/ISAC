@@ -1,0 +1,38 @@
+text B read from: eval_cot500_s43/text
+
+== completeness (expect 274 games each, same game files as text A) ==
+text A                     games 274  same game file 274
+text B                     games 274  same game file 274
+latent                     games 274  same game file 274
+latent, wrong task 1       games 274  same game file 274
+latent, wrong task 2       games 274  same game file 274
+latent, wrong task 3       games 274  same game file 274
+latent actor, no message   games 274  same game file 274
+
+== single actors ==
+                                   seen       unseen            all
+text A                      90/140 64.3%  85/134 63.4%  175/274 63.9%
+text B                      91/140 65.0%  76/134 56.7%  167/274 60.9%
+latent                      94/140 67.1%  92/134 68.7%  186/274 67.9%
+latent, wrong task 1        89/140 63.6%  82/134 61.2%  171/274 62.4%
+latent, wrong task 2        86/140 61.4%  88/134 65.7%  174/274 63.5%
+latent, wrong task 3        91/140 65.0%  86/134 64.2%  177/274 64.6%
+latent actor, no message    80/140 57.1%  84/134 62.7%  164/274 59.9%
+
+== pairs: games won by at least one of the two ==
+text A + text B                        n=274  first 175  second 167  first-only 54  second-only 46  z=+0.80  either 221 (80.7%)  over best single +16.8 pts
+text A + latent                        n=274  first 175  second 186  first-only 36  second-only 47  z=-1.21  either 222 (81.0%)  over best single +13.1 pts
+text B + latent                        n=274  first 167  second 186  first-only 36  second-only 55  z=-1.99  either 222 (81.0%)  over best single +13.1 pts
+text A + latent, wrong task 1          n=274  first 175  second 171  first-only 47  second-only 43  z=+0.42  either 218 (79.6%)  over best single +15.7 pts
+text A + latent, wrong task 2          n=274  first 175  second 174  first-only 45  second-only 44  z=+0.11  either 219 (79.9%)  over best single +16.1 pts
+text A + latent, wrong task 3          n=274  first 175  second 177  first-only 45  second-only 47  z=-0.21  either 222 (81.0%)  over best single +16.4 pts
+text B + latent, wrong task 1          n=274  first 167  second 171  first-only 44  second-only 48  z=-0.42  either 215 (78.5%)  over best single +16.1 pts
+text B + latent, wrong task 2          n=274  first 167  second 174  first-only 49  second-only 56  z=-0.68  either 223 (81.4%)  over best single +17.9 pts
+text B + latent, wrong task 3          n=274  first 167  second 177  first-only 45  second-only 55  z=-1.00  either 222 (81.0%)  over best single +16.4 pts
+text A + latent actor, no message      n=274  first 175  second 164  first-only 53  second-only 42  z=+1.13  either 217 (79.2%)  over best single +15.3 pts
+text B + latent actor, no message      n=274  first 167  second 164  first-only 51  second-only 48  z=+0.30  either 215 (78.5%)  over best single +17.5 pts
+
+== the test: is the latent actor a better partner than a second text actor? ==
+(positive difference = pairing with the latent actor wins more games than pairing with the other text actor)
+base text A: loses  99 of 274.  rescued by both partners 26;  only by latent 21;  only by text B 20;  difference +1 games (+0.4 pts), z=+0.16
+base text B: loses 107 of 274.  rescued by both partners 34;  only by latent 21;  only by text A 20;  difference +1 games (+0.4 pts), z=+0.16

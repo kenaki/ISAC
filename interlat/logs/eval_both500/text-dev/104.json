@@ -1,0 +1,152 @@
+{
+    "meta": {
+        "steps": 17,
+        "reward": true,
+        "finished": true,
+        "success": true,
+        "terminate_reason": "success",
+        "error": "/work/ISAC/external/alfworld_data/json_2.1.1/valid_seen/look_at_obj_in_light-CD-None-DeskLamp-302/trial_T20190907_154618_526741/game.tw-pddl"
+    },
+    "conversations": [
+        {
+            "from": "human",
+            "value": "Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. \nFor each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:\"Thought: your thoughts.\\nAction: your next action\".\n\nThe available actions are:\n1. go to {recep}\n2. take {obj} from {recep}\n3. put {obj} in/on {recep}\n4. open {recep}\n5. close {recep}\n6. toggle {obj} {recep}\n7. clean {obj} with {recep}\n8. heat {obj} with {recep}\n9. cool {obj} with {recep}\nwhere {obj} and {recep} correspond to objects and receptacles.\nAfter your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output \"Nothing happened\", that means the previous action is invalid and you should try more options.\n\nYour response should use the following format:\n\nThought: <your thoughts>\nAction: <your next action>\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 1, a drawer 3, a drawer 2, a drawer 1, a garbagecan 1, a safe 1, a shelf 5, a shelf 4, a shelf 3, a shelf 2, a shelf 1, a sidetable 2, and a sidetable 1.\nYour task is to: examine the cd with the desklamp."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The task requires me to examine a CD with the desklamp. I need to locate the CD first. The bed is a common place where items are placed temporarily, so I should check there for the CD.\nAction: go to bed 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at bed 1. On the bed 1, you see a book 1, a laptop 1, a pillow 1, and a teddybear 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The CD is not on the bed, but I see a book, a laptop, a pillow, and a teddybear. I need to continue searching for the CD on other surfaces in the room.\nAction: go to sidetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sidetable 1. On the sidetable 1, you see a bowl 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The sidetable only has a bowl on it. The CD is not here. I should check the next possible location, which could be the desk, as desks are common places for such items.\nAction: go to sidetable 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sidetable 2. On the sidetable 2, you see a book 2, a desklamp 1, and a pen 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I've found the desklamp on sidetable 2, but there's no CD here. I need to continue my search for the CD on the desk.\nAction: go to desk 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at desk 1. On the desk 1, you see a alarmclock 1, a book 3, a creditcard 3, a creditcard 2, a pencil 3, a pencil 2, and a pencil 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The desk doesn't have the CD, but I see various items including an alarm clock, another alarm clock, and pencils. The CD must be on one of these items, so I should look elsewhere.\nAction: go to safe 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at safe 1. The safe 1 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The safe is closed. The CD is not here, but I should check all possible locations, including the safe, as the CD could be inside.\nAction: open safe 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the safe 1. The safe 1 is open. In it, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The safe is empty, which means the CD is not inside. I should close the safe to keep the room tidy and to prevent accidents.\nAction: close safe 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You close the safe 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I haven't checked the garbage can yet. It's a common place for discarded items, including the CD. I should look there next.\nAction: go to garbagecan 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at garbagecan 1. On the garbagecan 1, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The garbage can is empty and not a likely place for the CD. I should check the shelves next, starting with shelf 1.\nAction: go to shelf 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at shelf 1. On the shelf 1, you see a cellphone 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Shelf 1 has a cellphone on it, but no CD. I'll move on to the next shelf to continue the search.\nAction: go to shelf 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at shelf 2. On the shelf 2, you see a bowl 2, and a keychain 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Shelf 2 has a bowl and a keychain, but no CD. I'll check the next shelf.\nAction: go to shelf 3"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at shelf 3. On the shelf 3, you see a cd 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I've found the CD on shelf 3. This is the item I need to examine with the desklamp. I should take it so I can use the desklamp to examine it.\nAction: take cd 1 from shelf 3"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You pick up the cd 1 from the shelf 3."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Now that I have the CD, I need to return to the desk where the desklamp is located to examine the CD under the light.\nAction: go to desk 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at desk 1. On the desk 1, you see a alarmclock 1, a book 3, a creditcard 3, a creditcard 2, a pencil 3, a pencil 2, and a pencil 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'm back at the desk with the desklamp. I should use the desklamp to illuminate the CD and examine it as instructed.\nAction: use desklamp 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: Nothing happens."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'm using the desklamp, but it's not here. I need to turn it on to illuminate the CD and examine it.\nAction: go to sidetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sidetable 1. On the sidetable 1, you see a bowl 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I've already checked the sidetable and found no CD. I should go back to the desk with the desklamp to complete the task.\nAction: go to sidetable 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sidetable 2. On the sidetable 2, you see a book 2, a desklamp 1, and a pen 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'm at the desk with the desklamp, and I should use the desklamp to illuminate the CD and examine it as required by the task.\nAction: use desklamp 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You turn on the desklamp 1."
+        }
+    ]
+}

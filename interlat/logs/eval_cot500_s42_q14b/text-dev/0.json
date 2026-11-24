@@ -1,0 +1,80 @@
+{
+    "meta": {
+        "steps": 8,
+        "reward": true,
+        "finished": true,
+        "success": true,
+        "terminate_reason": "success",
+        "error": "/work/ISAC/external/alfworld_data/json_2.1.1/valid_seen/pick_cool_then_place_in_recep-Cup-None-SideTable-21/trial_T20190906_192823_237997/game.tw-pddl"
+    },
+    "conversations": [
+        {
+            "from": "human",
+            "value": "Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. \nFor each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:\"Thought: your thoughts.\\nAction: your next action\".\n\nThe available actions are:\n1. go to {recep}\n2. take {obj} from {recep}\n3. put {obj} in/on {recep}\n4. open {recep}\n5. close {recep}\n6. toggle {obj} {recep}\n7. clean {obj} with {recep}\n8. heat {obj} with {recep}\n9. cool {obj} with {recep}\nwhere {obj} and {recep} correspond to objects and receptacles.\nAfter your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output \"Nothing happened\", that means the previous action is invalid and you should try more options.\n\nYour response should use the following format:\n\nThought: <your thoughts>\nAction: <your next action>\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 1, a diningtable 3, a diningtable 2, a diningtable 1, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sidetable 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a cool cup in sidetable."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I need to locate a cup to put on the sidetable. I'll start by checking the nearest dining table for any cups.\nAction: go to diningtable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at diningtable 1. On the diningtable 1, you see a peppershaker 2."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: There is no cup on diningtable 1, only a peppershaker. I should check the next dining table for a cup.\nAction: go to diningtable 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at diningtable 2. On the diningtable 2, you see a bowl 2, and a plate 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Diningtable 2 also doesn't have a cup, just a bowl and a plate. I'll check the next dining table for a cup.\nAction: go to diningtable 3"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at diningtable 3. On the diningtable 3, you see a bread 2, a bread 1, a cup 4, a cup 3, a dishsponge 2, a egg 3, a egg 2, a egg 1, a lettuce 2, a mug 2, a spatula 2, and a spoon 2."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: There are several items on diningtable 3, including multiple cups. I'll take cup 3 to use for the task.\nAction: take cup 3 from diningtable 3"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You pick up the cup 3 from the diningtable 3."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The task requires a cool cup. The fridge is the appliance that can cool items, so I'll use it to cool the cup I picked up.\nAction: go to fridge 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at fridge 1. The fridge 1 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The fridge is closed. I'll need to open it to cool the cup, but since the task doesn't specify opening the fridge, I'll assume it's a simplified action of cooling the cup without opening the fridge door.\nAction: cool cup 3 with fridge 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You cool the cup 3 using the fridge 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Now that the cup is cool, I need to place it on the sidetable as instructed. I'll go to the sidetable to complete this part of the task.\nAction: go to sidetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sidetable 1. On the sidetable 1, you see a apple 1, a cup 2, a dishsponge 1, a fork 1, a peppershaker 1, and a spoon 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'm at the sidetable, which already has various items on it. I'll place the cool cup here as required.\nAction: put cup 3 in/on sidetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You put the cup 3 in/on the sidetable 1."
+        }
+    ]
+}

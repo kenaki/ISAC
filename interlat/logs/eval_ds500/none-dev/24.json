@@ -1,0 +1,80 @@
+{
+    "meta": {
+        "steps": 8,
+        "reward": true,
+        "finished": true,
+        "success": true,
+        "terminate_reason": "success",
+        "error": "/work/ISAC/external/alfworld_data/json_2.1.1/valid_seen/pick_and_place_simple-Egg-None-Microwave-4/trial_T20190906_234406_356490/game.tw-pddl"
+    },
+    "conversations": [
+        {
+            "from": "human",
+            "value": "Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. \nFor each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:\"Thought: your thoughts.\\nAction: your next action\".\n\nThe available actions are:\n1. go to {recep}\n2. take {obj} from {recep}\n3. put {obj} in/on {recep}\n4. open {recep}\n5. close {recep}\n6. toggle {obj} {recep}\n7. clean {obj} with {recep}\n8. heat {obj} with {recep}\n9. cool {obj} with {recep}\nwhere {obj} and {recep} correspond to objects and receptacles.\nAfter your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output \"Nothing happened\", that means the previous action is invalid and you should try more options.\n\nYour response should use the following format:\n\nThought: <your thoughts>\nAction: <your next action>\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a diningtable 1, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put some egg on microwave."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The task is to put some egg on the microwave. I need to locate the microwave first.\nAction: go to microwave 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at microwave 1. The microwave 1 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I need to open the microwave to see if there's an egg inside.\nAction: open microwave 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the microwave 1. The microwave 1 is open. In it, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The microwave is open now, but it's empty. There's no egg here, so I should close it and look for an egg elsewhere.\nAction: close microwave 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You close the microwave 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I should check the garbage can for an egg, although it's unlikely, it's worth a quick look.\nAction: go to garbagecan 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at garbagecan 1. On the garbagecan 1, you see a dishsponge 1, and a egg 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I found an egg on the garbage can. I should take it so I can put it on the microwave.\nAction: take egg 1 from garbagecan 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You pick up the egg 1 from the garbagecan 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Now that I have the egg, I need to go back to the microwave to place the egg inside.\nAction: go to microwave 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at microwave 1. The microwave 1 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I need to open the microwave again to put the egg inside.\nAction: open microwave 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the microwave 1. The microwave 1 is open. In it, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The microwave is open again, and it's empty as before. I can now place the egg inside to complete the task.\nAction: put egg 1 in/on microwave 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You put the egg 1 in/on the microwave 1."
+        }
+    ]
+}

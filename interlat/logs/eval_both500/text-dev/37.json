@@ -1,0 +1,72 @@
+{
+    "meta": {
+        "steps": 7,
+        "reward": true,
+        "finished": true,
+        "success": true,
+        "terminate_reason": "success",
+        "error": "/work/ISAC/external/alfworld_data/json_2.1.1/valid_seen/pick_and_place_simple-Bowl-None-CoffeeTable-201/trial_T20190907_171639_045329/game.tw-pddl"
+    },
+    "conversations": [
+        {
+            "from": "human",
+            "value": "Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. \nFor each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:\"Thought: your thoughts.\\nAction: your next action\".\n\nThe available actions are:\n1. go to {recep}\n2. take {obj} from {recep}\n3. put {obj} in/on {recep}\n4. open {recep}\n5. close {recep}\n6. toggle {obj} {recep}\n7. clean {obj} with {recep}\n8. heat {obj} with {recep}\n9. cool {obj} with {recep}\nwhere {obj} and {recep} correspond to objects and receptacles.\nAfter your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output \"Nothing happened\", that means the previous action is invalid and you should try more options.\n\nYour response should use the following format:\n\nThought: <your thoughts>\nAction: <your next action>\nYou are in the middle of a room. Looking quickly around you, you see a armchair 2, a armchair 1, a coffeetable 1, a diningtable 2, a diningtable 1, a drawer 2, a drawer 1, a garbagecan 1, a sidetable 2, a sidetable 1, a sofa 1, and a tvstand 1.\nYour task is to: put some bowl on coffeetable."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The task is to put a bowl on the coffee table. I need to locate a bowl first. I will quickly scan the room to find one.\nAction: go to sidetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sidetable 1. On the sidetable 1, you see a pen 1, a pencil 1, a plate 3, and a statue 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I am checking sidetable 1 for a bowl, but I only see a pen, a pencil, a plate, and a statue. There is no bowl here, so I should look for a bowl on another surface.\nAction: go to sidetable 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sidetable 2. On the sidetable 2, you see a curtains 1, a watch 3, and a watch 2."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Now I'm at sidetable 2 to see if there's a bowl here, but I only find curtains and watches. I need to continue searching for a bowl on other furniture.\nAction: go to diningtable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at diningtable 1. On the diningtable 1, you see a houseplant 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'm at diningtable 1 now, but there's only a houseplant here. This isn't what I'm looking for. I need to find a bowl, so I should check the next possible location.\nAction: go to diningtable 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at diningtable 2. On the diningtable 2, you see a bowl 1, a creditcard 1, a keychain 1, a newspaper 1, a plate 1, a statue 3, a tissuebox 1, and a vase 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I've arrived at diningtable 2 and found a bowl among other items. This is the item I need to complete the task.\nAction: take bowl 1 from diningtable 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You pick up the bowl 1 from the diningtable 2."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Now that I have the bowl, I need to go to the coffee table to place the bowl there as instructed.\nAction: go to coffeetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at coffeetable 1. On the coffeetable 1, you see a book 2, a book 1, a statue 2, and a watch 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'm at the coffee table now. I need to place the bowl here without disturbing the other items too much.\nAction: put bowl 1 in/on coffeetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You put the bowl 1 in/on the coffeetable 1."
+        }
+    ]
+}
