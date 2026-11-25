@@ -7,3 +7,15 @@ max_new_tokens: 64
 latent_steps: 8
 seed: 42
 out_dir: latcom/runs/smoke/baselines
+# Chunk 5: train.py reads these keys over the top-level ones (0.6B trajectories: cache_traj --model
+# Qwen/Qwen3-0.6B-Base --subset 64, both splits)
+train:
+  subset: 64
+  epochs: 3
+  micro_batch: 4
+  accum: 4
+  eval_every: 5
+  ckpt_every: 10
+  n_eval: 16
+  eval_batch: 8
+  lr: 1.0e-4

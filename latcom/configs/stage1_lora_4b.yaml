@@ -1,0 +1,35 @@
+# Chunk 5: Stage 1, LoRA compressor, one sender, Qwen3-4B-Base (plan chunk 5, Decisions 12-13, Table 6)
+model: Qwen/Qwen3-4B-Base
+qa_dir: latcom/data/qa
+traj_dir: latcom/data/traj        # <traj_dir>/<model-tag>/{train,eval}.npy from cache_traj
+runs_dir: latcom/runs
+run_name: stage1_lora_4b
+train_split: train
+subset: 3328                      # cut from 10,000 (plan P-epochs: 468 steps > 10 h). Measured 226 s/step on the
+                                  # shared GPU (chunk 5 timing) -> 52 steps/epoch x 3 = 156 steps = 9.8 h. null = all rows
+epochs: 3
+max_steps: null
+micro_batch: 16
+accum: 4                          # global batch 64; total loss / accum once per micro-batch
+lr: 1.0e-4                        # LoRA and slot parameters (Decision 13)
+weight_decay: 0.01
+no_decay: [slots, sender_marks, sep]
+betas: [0.9, 0.95]
+eps: 1.0e-8
+warmup_frac: 0.05
+clip: 1.0
+delta: 0.57
+tau: 1.0
+alpha: 0.3
+lam_con: 0.5
+lam_align: 0.2
+K: 64
+lora: {}                          # compressor.LORA_DEFAULTS: r 64, alpha 128, dropout 0.05, q/k/v/o + MLP
+seed: 42
+eval_every: 50                    # held-out J(right), J(wrong), gap on the first n_eval eval rows
+ckpt_every: 50
+n_eval: 64
+eval_shift: 1
+eval_batch: 16
+grad_ckpt: true                   # both backbones; micro-batch 16 does not fit without it on the shared GPU
+max_mem_gb: 48                    # per-process cap (measured peak 35 GB); also waits for this much free memory before loading
