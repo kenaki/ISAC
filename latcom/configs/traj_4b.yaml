@@ -1,0 +1,13 @@
+# Chunk 3: sender trajectories (cache_traj) and the raw-Z check (check_raw_z)
+model: Qwen/Qwen3-4B-Base
+qa_dir: latcom/data/qa
+out_dir: latcom/data/traj        # writes <out_dir>/<model-tag>/<split>.npy + <split>.ids.json
+latent_steps: 40
+batch_size: 32                   # sender rollout batch
+shard_size: 1000                 # rows per resumable shard
+# check_raw_z
+n_check: 200                     # first N eval rows
+check_batch_size: 8
+max_new_tokens: 64
+wrong_shift: 1
+results: results/latcom/raw_z_check
