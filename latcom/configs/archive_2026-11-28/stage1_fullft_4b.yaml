@@ -1,0 +1,36 @@
+# Stage 1, full fine-tune of the compressor at the paper's Table 6 values, one sender, Qwen3-4B-Base.
+# Differs from stage1_lora_4b.yaml in: lora (null = whole backbone trained, fp32), lr (paper 2e-5), epochs,
+# max_mem_gb. Everything else in Table 6 was already the same.
+model: Qwen/Qwen3-4B-Base
+qa_dir: latcom/data/qa
+traj_dir: latcom/data/traj        # <traj_dir>/<model-tag>/{train,eval}.npy from cache_traj
+runs_dir: latcom/runs
+run_name: stage1_fullft_4b
+train_split: train
+subset: 3328                      # same rows as stage1_lora_4b and its 8-epoch rerun
+epochs: 8                         # paper: not stated. 52 steps/epoch x 8 = 416 steps (as stage1_lora_4b_e8)
+max_steps: null
+micro_batch: 16
+accum: 4                          # paper: global batch 64, accumulation 4
+lr: 2.0e-5                        # paper: Stage 1 learning rate
+weight_decay: 0.01                # paper
+no_decay: [slots, sender_marks, sep]
+betas: [0.9, 0.95]                # paper
+eps: 1.0e-8                       # paper
+warmup_frac: 0.05                 # paper: 5%, cosine decay
+clip: 1.0                         # paper
+delta: 0.57                       # paper
+tau: 1.0                          # paper
+alpha: 0.3                        # paper
+lam_con: 0.5                      # paper: "dynamically adjusted in [0.01, 0.5]", rule not stated; fixed at the top
+lam_align: 0.2                    # paper: "dynamically adjusted in [0.01, 0.2]", rule not stated; fixed at the top
+K: 64                             # paper
+lora: null                        # paper: "only the compressor parameters are updated" -> whole backbone, E_C frozen
+seed: 42
+eval_every: 50                    # held-out J(right), J(wrong), gap on the first n_eval eval rows
+ckpt_every: 100                   # each checkpoint is about 44 GB (fp32 weights + AdamW state)
+n_eval: 64
+eval_shift: 1
+eval_batch: 16
+grad_ckpt: true
+max_mem_gb: 104                   # fp32 weights + grads + AdamW state are about 60 GB before activations; needs the GPU to itself

@@ -79,9 +79,12 @@ class Receiver:
 
     @torch.no_grad()
     def generate(self, prefix, questions, max_new_tokens=64):
-        """Greedy continuation of [prefix, prompt] via inputs_embeds; stops on <|endoftext|> / <|im_end|>."""
+        """Greedy continuation of [prefix, prompt] via inputs_embeds; stops on <|endoftext|> / <|im_end|>.
+        Sets self.last_out_tokens (new tokens per row, stop token counted, as lmas.GreedyWrapper)."""
         x, am, _ = self.build(prefix, questions)
         out = self.model.generate(inputs_embeds=x, attention_mask=am, max_new_tokens=max_new_tokens,
                                   do_sample=False, temperature=None, top_p=None, top_k=None,
                                   pad_token_id=self.tok.pad_token_id, eos_token_id=self.eos_ids)
+        is_eos = torch.isin(out, torch.tensor(self.eos_ids, device=out.device))  # out = new tokens only
+        self.last_out_tokens = [int(r.nonzero()[0]) + 1 if r.any() else out.shape[1] for r in is_eos]
         return [self.tok.decode(r, skip_special_tokens=True).strip() for r in out]

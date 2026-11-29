@@ -30,6 +30,38 @@ def load_config(path=None, overrides=None):
     return cfg
 
 
+SECTIONS = ("baselines", "data", "train", "pivot")  # per-script blocks of a shared config file
+
+
+def load_section(path, section, cli=None, sets=None):
+    """A config file's top-level keys (minus the per-script blocks) overridden by its `<section>:` block,
+    then by `cli` (a dict; None values are skipped), then by `key=value` strings."""
+    f = load_config(path)
+    cfg = {k: v for k, v in f.items() if k not in SECTIONS}
+    cfg.update(f.get(section) or {})
+    cfg.update({k: v for k, v in (cli or {}).items() if v is not None})
+    cfg.update(load_config(None, sets or []))
+    return cfg
+
+
+def parse_shard(s):
+    """'i/N' -> (i, N): this process takes share i of N (run_paper.sh starts one per GPU). None -> (0, 1)."""
+    if not s:
+        return 0, 1
+    i, n = (int(x) for x in s.split("/"))
+    if not 0 <= i < n:
+        raise SystemExit(f"--shard {s}: need 0 <= i < N")
+    return i, n
+
+
+def read_logs(folder, split, keep=lambda r: True):
+    """{id: row} from <folder>/<split>.jsonl and every per-GPU piece <folder>/<split>.<i>of<N>.jsonl."""
+    out = {}
+    for f in sorted(Path(folder).glob(f"{split}.*jsonl")):
+        out.update({r["id"]: r for r in read_jsonl(f) if keep(r)})
+    return out
+
+
 def set_seed(seed):
     random.seed(seed)
     np.random.seed(seed)

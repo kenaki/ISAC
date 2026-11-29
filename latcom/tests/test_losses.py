@@ -6,7 +6,7 @@ import torch
 from transformers import AutoTokenizer
 
 from latcom.compressor import Compressor
-from latcom.losses import js_divergence, latcom_loss, wrong_index
+from latcom.losses import js_divergence, latcom_loss, negative_shifts, raw_prefix, weight, wrong_index
 from latcom.tests.stub_receiver import StubReceiver
 
 MODEL = "Qwen/Qwen3-0.6B-Base"
@@ -65,9 +65,41 @@ def test_wrong_index_skips_same_id():
     assert idx.tolist() == [3, 0, 1, 2] and valid.tolist() == [True, True, True, False]
 
 
+def test_negative_shifts_and_weight():
+    assert negative_shifts(8, 1) == [1] and negative_shifts(8, 3) == [1, 2, 3] and negative_shifts(2, 5) == [1]
+    torch.manual_seed(0)
+    s = negative_shifts(16, 4, sample=True)
+    assert len(set(s)) == 4 and all(1 <= k <= 15 for k in s)          # distinct, never the row itself
+    assert weight(123.0, 0.5, 1.0) == 0.5                             # a number is a fixed weight
+    assert abs(weight(0.0, [0.01, 0.5], 1.0) - 0.01) < 1e-9           # Interlat's rule: lo at loss 0 ...
+    assert abs(weight(0.5, [0.01, 0.5], 1.0) - 0.255) < 1e-9          # ... linear in loss / ref ...
+    assert abs(weight(9.0, [0.01, 0.5], 1.0) - 0.5) < 1e-9            # ... capped at hi
+
+
+def test_several_negatives_and_dynamic_weights(recv, tok):
+    """n_neg = 3: one pass on 4 B rows, the contrast averages each row's valid negatives; ranges give
+    Interlat-style weights; n_neg = 1 with fixed weights is the old loss."""
+    torch.manual_seed(0)
+    comp = Compressor(MODEL, K=16, lora={}, readout="realign")
+    batch = make_batch(tok, 4, float(comp.target_norm), ids=[0, 1, 2, 2])
+    with torch.no_grad():
+        one = latcom_loss(comp, recv, batch)
+        out = latcom_loss(comp, recv, batch, n_neg=3, lam_con=[0.01, 0.5], lam_align=[0.01, 0.2])
+    assert out["J_wrong"].shape == (3, 4) and one["J_wrong"].shape == (1, 4)
+    assert out["n_pairs"] == 10                                       # 12 pairs minus the two same-id ones
+    assert torch.allclose(out["J_right"], one["J_right"], atol=0.1)   # same right arm, up to bf16 batch noise
+    sp = torch.nn.functional.softplus(out["J_right"][None] - out["J_wrong"] + 0.57)
+    valid = torch.tensor([[True, True, True, False], [True, True, True, True], [True, True, False, True]]).cuda()
+    ref = ((sp * valid).sum(0) / valid.sum(0)).mean()
+    assert torch.allclose(out["contrast"], ref, atol=1e-5)
+    assert 0.01 <= out["lam_con"] <= 0.5 and 0.01 <= out["lam_align"] <= 0.2
+    assert torch.allclose(out["total"], out["task"] + out["lam_con"] * out["contrast"] + out["lam_align"] * out["align"])
+    assert one["lam_con"] == 0.5 and one["lam_align"] == 0.2
+
+
 def test_terms_and_grads(recv, tok):
     torch.manual_seed(0)
-    comp = Compressor(MODEL, K=16, lora={})
+    comp = Compressor(MODEL, K=16, lora={}, readout="realign")
     batch = make_batch(tok, 4, float(comp.target_norm), N=2, ids=[0, 1, 2, 2])
     out = latcom_loss(comp, recv, batch)
     for k in ("total", "task", "contrast", "align", "js", "anchor", "gap"):
@@ -82,10 +114,38 @@ def test_terms_and_grads(recv, tok):
     assert all(p.grad is None for p in recv.model.parameters())
 
 
+def test_relay_prompt_latent(recv, tok):
+    """With sender_ids every term runs on [E(prompt), Z] per sender: the teacher prefix of a row is, per
+    sender, its prompt embeddings followed by its latent steps; the terms are finite, gradients flow."""
+    torch.manual_seed(0)
+    comp = Compressor(MODEL, K=16, lora={}, readout="realign")
+    batch = make_batch(tok, 4, float(comp.target_norm), N=2)
+    texts = ["The message names apple.", "It says river here.", "candle", "The word is violin, a string instrument."]
+    one = [torch.tensor(tok(t, add_special_tokens=False).input_ids).cuda() for t in texts]
+    batch["sender_ids"] = [[one[b], one[(b + 1) % 4]] for b in range(4)]   # two senders per row
+    raw = raw_prefix(batch["Z"], None, batch["sender_ids"], comp.embed_ids)
+    assert [len(r) for r in raw] == [len(s[0]) + 40 + len(s[1]) + 40 for s in batch["sender_ids"]]
+    n0 = len(batch["sender_ids"][1][0])
+    assert torch.equal(raw[1][:n0], comp.embed_ids(batch["sender_ids"][1][0]))
+    assert torch.equal(raw[1][n0:n0 + 40], batch["Z"][1, 0].float())
+    assert torch.equal(raw[1][-40:], batch["Z"][1, 1].float())
+    assert raw_prefix(batch["Z"]).shape == (4, 80, 1024)   # default: latent steps only
+    with torch.no_grad():
+        latent_only = latcom_loss(comp, recv, {k: v for k, v in batch.items() if k != "sender_ids"})
+    out = latcom_loss(comp, recv, batch)
+    for k in ("total", "task", "contrast", "align", "js", "anchor", "gap"):
+        assert out[k].dim() == 0 and torch.isfinite(out[k]), k
+    assert abs(float(out["task"].detach()) - float(latent_only["task"])) > 1e-3   # the prompts reach the slots
+    out["total"].backward()
+    g = {n: p.grad for n, p in comp.named_parameters() if p.requires_grad}
+    assert all(v is not None and torch.isfinite(v).all() for v in g.values())
+    assert g["slots"].abs().sum() > 0 and sum(float(v.abs().sum()) for n, v in g.items() if "lora_B" in n) > 0
+
+
 def test_overfit_content(recv, tok):
     """Target depends only on which of 8 fixed random Z a row gets: the compressor must carry it."""
     torch.manual_seed(0)
-    comp = Compressor(MODEL, K=8, lora={})
+    comp = Compressor(MODEL, K=8, lora={}, readout="realign")
     batch = make_batch(tok, 8, float(comp.target_norm), seed=3)
     opt = torch.optim.AdamW([p for p in comp.parameters() if p.requires_grad], lr=1e-4,  # Decision 13
                             betas=(0.9, 0.95), weight_decay=0.01)

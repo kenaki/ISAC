@@ -1,0 +1,39 @@
+# Stage 1, LoRA compressor: same recipe, rows, order and hand-off as stage1_lora_4b_relay.yaml. One change:
+# the slot read-out (`readout: mix`). The realign read-out (x W, rescale) turns hidden states that predict the
+# right tokens into a prefix the frozen receiver cannot read (latcom/logs/diag_readout.log, 2026-11-28).
+model: Qwen/Qwen3-4B-Base
+qa_dir: latcom/data/qa
+traj_dir: latcom/data/traj        # <traj_dir>/<model-tag>/{train,eval}.npy from cache_traj (the 40 latent steps)
+runs_dir: latcom/runs
+run_name: stage1_lora_4b_relay_mix
+relay: prompt+latent              # as stage1_lora_4b_relay.yaml
+readout: mix                      # the only difference from stage1_lora_4b_relay.yaml: a slot is the expected input
+                                  # embedding under the next-token distribution of its hidden state (compressor.READOUTS)
+train_split: train
+subset: 3328
+epochs: 3
+max_steps: null
+micro_batch: 16
+accum: 4                          # global batch 64
+lr: 1.0e-4
+weight_decay: 0.01
+no_decay: [slots, sender_marks, sep]
+betas: [0.9, 0.95]
+eps: 1.0e-8
+warmup_frac: 0.05
+clip: 1.0
+delta: 0.57
+tau: 1.0
+alpha: 0.3
+lam_con: 0.5
+lam_align: 0.2
+K: 64
+lora: {}                          # compressor.LORA_DEFAULTS: r 64, alpha 128, dropout 0.05, q/k/v/o + MLP
+seed: 42
+eval_every: 10                    # was 50: held-out J(right), J(wrong), gap on the first n_eval eval rows
+ckpt_every: 25                    # was 50
+n_eval: 64
+eval_shift: 1
+eval_batch: 16
+grad_ckpt: true
+max_mem_gb: 72                    # GPU not shared now; sender prompts are up to 965 tokens (mean 311)

@@ -122,7 +122,7 @@ def test_generate_matches_input_ids_path(wrapper, recv):
 def test_latcom_loss_with_real_receiver(wrapper, recv):
     """Chunk 4's loss on a 0.6B LoRA compressor and this Receiver, with real sender trajectories."""
     torch.manual_seed(0)
-    comp = Compressor(MODEL, K=16, lora={})
+    comp = Compressor(MODEL, K=16, lora={}, readout="realign")
     Z = rollout(wrapper, sender_prompts())[:, None]  # [3, 1, 40, d]
     enc = wrapper.tokenizer(QS, padding=True, return_tensors="pt")
     batch = dict(question_ids=enc.input_ids.cuda(), question_mask=enc.attention_mask.cuda(), Z=Z,
@@ -137,3 +137,27 @@ def test_latcom_loss_with_real_receiver(wrapper, recv):
     assert all(v is not None and torch.isfinite(v).all() for v in g.values())
     assert g["slots"].abs().sum() > 0 and sum(float(v.abs().sum()) for n, v in g.items() if "lora_B" in n) > 0
     assert all(p.grad is None for p in recv.model.parameters())
+
+
+def test_receiver_on_another_device(wrapper, recv):
+    """`receiver_device`: the frozen receiver may sit on another device than the compressor. The loss is the
+    same up to precision and the gradient still reaches the compressor. The CPU stands in for a second GPU."""
+    torch.manual_seed(0)
+    comp = Compressor(MODEL, K=16, lora={}, readout="realign")              # on cuda
+    Z = rollout(wrapper, sender_prompts())[:, None]
+    enc = wrapper.tokenizer(QS, padding=True, return_tensors="pt")
+    batch = dict(question_ids=enc.input_ids.cuda(), question_mask=enc.attention_mask.cuda(), Z=Z,
+                 sender_mask=None, questions=QS, targets=TARGETS, ids=[0, 1, 2])
+    with torch.no_grad():
+        same = latcom_loss(comp, recv, batch)
+    w_cpu, _ = lmas.load_wrapper(MODEL, device="cpu")
+    w_cpu.model.float()                                                    # bf16 on the CPU is slow
+    out = latcom_loss(comp, Receiver(w_cpu), batch)
+    assert out["total"].device.type == "cpu" and out["J_right"].device.type == "cpu"
+    for k in ("task", "contrast", "js"):
+        assert abs(float(out[k]) - float(same[k])) < 0.1, (k, float(out[k]), float(same[k]))
+    assert abs(float(out["anchor"]) - float(same["anchor"])) < 1e-3        # computed on the compressor's device
+    out["total"].backward()
+    g = {n: p.grad for n, p in comp.named_parameters() if p.requires_grad and n != "sep"}
+    assert all(v is not None and v.device.type == "cuda" and torch.isfinite(v).all() for v in g.values())
+    assert g["slots"].abs().sum() > 0 and sum(float(v.abs().sum()) for n, v in g.items() if "lora_B" in n) > 0

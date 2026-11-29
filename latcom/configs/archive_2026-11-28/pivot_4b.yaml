@@ -1,0 +1,21 @@
+# Chunk 6: pivot evaluation (eval_pivot), Qwen3-4B-Base, Stage 1 LoRA compressor
+model: Qwen/Qwen3-4B-Base
+qa_dir: latcom/data/qa              # eval.jsonl: 300 filtered held-out questions
+traj_dir: latcom/data/traj          # <traj_dir>/<model-tag>/eval.npy (cache_traj) and gsm8k_<sender>.npy (gsm_cache)
+out_dir: latcom/runs/pivot_4b       # <arm>.jsonl, oracle.jsonl, timing.jsonl
+subset: null                        # first N of each pool (300 QA rows, 300 GSM8K indices)
+K: 64
+lora: {}                            # must match the trained run (compressor.LORA_DEFAULTS)
+seed: 42
+wrong_shifts: [1, 7, 53]            # QA slots_wrong_s<k>: trajectory of row i - k
+gsm_wrong_shift: 1
+qa_batch: 64
+j_batch: 16                         # Receiver.loss sub-batch (fp32 log-probs over the vocab)
+qa_max_new_tokens: 64               # as the eval filter and check_raw_z
+text_msg_tokens: 128                # sender's text message (plan chunk 6)
+gsm_batch: 24
+gsm_max_new_tokens: 2048            # paper Table 6
+latent_steps: 40
+rollout_batch: 32
+gsm_subset_file: latcom/configs/subsets/gsm8k_test_300.json
+max_mem_gb: 24                      # per-process cap on the shared GPU; also waits for this much free memory

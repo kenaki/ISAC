@@ -12,7 +12,7 @@ from pathlib import Path
 import torch
 
 from latcom import lmas
-from latcom.common import append_jsonl, load_config, read_jsonl, set_seed, subset_indices
+from latcom.common import append_jsonl, load_section, read_jsonl, set_seed, subset_indices
 
 N_TEST = {"gsm8k": 1319}
 
@@ -67,8 +67,7 @@ def main():
     ap.add_argument("--subset", type=int, help="first N of the 300")
     ap.add_argument("--set", nargs="*", default=[], help="key=value overrides")
     a = ap.parse_args()
-    cfg = load_config(a.config, dict(model=a.model, task=a.task, methods=a.methods, subset=a.subset))
-    cfg.update(load_config(None, a.set))
+    cfg = load_section(a.config, "baselines", dict(model=a.model, task=a.task, methods=a.methods, subset=a.subset), a.set)
     run(cfg)
 
 

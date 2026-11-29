@@ -1,0 +1,98 @@
+# LatCom as the paper describes it (arXiv 2609.37017v1). One file for the whole run; `latcom/run_paper.sh`
+# runs the steps in order. Every key is marked:
+#   [paper]  the paper states this value (section or table named)
+#   [open]   the paper does not say; this is our default, change it here. Same list as PAPER_AUDIT.md section 3.
+#   [ours]   not part of the paper (held-out check, batch sizes that do not change results)
+
+model: Qwen/Qwen3-4B-Base        # [open] text: "Qwen3-4B-Base"; tables: "Qwen3-4B". The chat model is Qwen/Qwen3-4B
+seed: 42                         # [open] the paper reports no seed
+latent_steps: 40                 # [paper] Sec. 4.1: 40 latent reasoning steps per sender
+K: 64                            # [paper] 64 slots
+data_dir: latcom/data/paper      # candidates/ filter/ kept/ rationales/ qa/ traj/ are written under it
+qa_dir: latcom/data/paper/qa
+traj_dir: latcom/data/paper/traj
+runs_dir: latcom/runs
+
+data:
+  # --- corpora (Sec. 4.1, App. B.1)
+  sources: [hotpotqa, musique]   # [paper] HotpotQA and MuSiQue-Ans
+  drop_yes_no: false             # [paper] App. B.1 names yes/no answers, so they stay in
+  n_train_candidates: null       # [paper] null = every training question (90,447 + 19,938)
+  n_dev_candidates: null         # [ours]  the two validation splits, for the held-out check
+  # --- filter (Sec. 4.1: drop single-model-solvable and pre-compression-unanswerable examples)
+  filter_info: text              # [open] what the receiver gets "before compression": text | latent
+  filter_max_new_tokens: 64      # [open]
+  filter_batch: 64               # [ours]
+  filter_block: 2048             # [ours]
+  n_train_keep: null             # [paper] keep every example that passes
+  n_dev_keep: 1000               # [ours]  size of the held-out set
+  # --- rationale targets (App. B.1, Eq. 19)
+  rationale_model: Qwen/Qwen2.5-14B-Instruct   # [open] "an instruction-following model", not named
+  rationale_evidence: support    # [open] E+: support (supporting sentences / paragraphs) | gold (whole documents)
+  rationale_opt_out: true          # [open] the writer may answer NOT SUPPORTED when the evidence cannot reach the answer
+                                 #        (paper: the rationale "is constrained to remain consistent with the provided
+                                 #        evidence"); without it the writer invents the missing link
+  rationale_fallback_evidence: gold # [open] a NOT SUPPORTED row is written once more from this evidence (gold = the
+                                 #        whole documents the sender reads); still NOT SUPPORTED -> dropped. null = no retry
+  rationale_max_new_tokens: 128  # [open] the paper's one example is 52 tokens
+  rationale_require_answer: false # [open] true = drop a rationale that never states the gold answer. On 222 sample
+                                 #        rows 2 did not, both correct but spelled differently ("darkwave" / "Dark wave")
+  rationale_batch: 32            # [ours]
+  quality_review_n: 30            # [ours]  rows per section of quality/review_rationales_<split>.md
+  stage1_frac: 0.5               # [open] share of kept rows used by Stage 1; the rest are "allocated to Stage 2" (App. A.2)
+  # --- sender trajectories (Eq. 1-2, LatentMAS rollout)
+  rollout_batch: 64              # [ours]
+  shard_size: 2000               # [ours]
+
+train:                           # Stage 1 (Sec. 3.2, Table 6)
+  run_name: stage1_paper
+  train_split: train_s1
+  eval_split: dev
+  subset: null                   # [paper] all Stage 1 rows
+  epochs: 3                      # [open] neither epochs nor steps are stated
+  max_steps: null
+  micro_batch: 16                # [paper] global batch 64 ...
+  accum: 4                       # [paper] ... with 4 accumulation steps ([open]: 16 x 4 or 64 x 4; we read 16 x 4)
+  lr: 2.0e-5                     # [paper] Stage 1 learning rate
+  weight_decay: 0.01             # [paper]
+  no_decay: []                   # [paper] no exception is stated
+  betas: [0.9, 0.95]             # [paper]
+  eps: 1.0e-8                    # [paper]
+  warmup_frac: 0.05              # [paper] 5% warm-up, cosine decay
+  clip: 1.0                      # [paper]
+  delta: 0.57                    # [paper] contrastive margin
+  tau: 1.0                       # [paper] contrastive temperature
+  alpha: 0.3                     # [paper] anchor weight
+  lam_con: [0.01, 0.5]           # [paper] range. [open] the rule: Interlat's code, see losses.py
+  lam_align: [0.01, 0.2]         # [paper] range. [open] the rule
+  lam_con_ref: null              # [open] loss value at which lam_con is at its top; null = softplus(delta / tau)
+  lam_align_ref: 0.693           # [open] same for lam_align; ln 2 is the ceiling of the JS term
+  n_neg: 1                       # [open] in-batch negatives per row; each one adds a compressor and a receiver pass
+  sample_neg: true               # [paper] negatives are sampled from the batch
+  lora: null                     # [paper] the whole compressor is updated
+  train_embedding: true          # [paper] no part of the compressor is said to be frozen
+  readout: raw                   # [paper] Eq. 4-5: the slots go to the receiver unchanged
+  relay: latent                  # [paper] Eq. 2: a sender hands over its latent steps
+  grad_ckpt: true                # [ours]  memory only; try false on a 141 GB card for speed
+  max_mem_gb: null               # [ours]  only for the Spark's shared memory
+  device: cuda                   # [ours]  the card that holds the compressor and its optimizer state (64 GB)
+  receiver_device: null          # [ours]  null = the same card. cuda:1 = frozen receiver on a second GPU (2 x 80 GB)
+  eval_every: 100                # [ours]  held-out J with the right and with another row's trajectory
+  n_eval: 256                    # [ours]
+  eval_batch: 16                 # [ours]
+  eval_shift: 1                  # [ours]
+  ckpt_every: 500                # [ours]  16 GB of weights per checkpoint
+  keep_state: last               # [ours]  optimizer state (32 GB) only for the newest checkpoint
+
+pivot:                           # [ours] held-out check of a trained checkpoint (eval_pivot.py); not in the paper
+  out_dir: latcom/runs/pivot_stage1_paper
+  eval_split: dev
+  wrong_shifts: [1, 7, 53]
+  qa_batch: 32
+  j_batch: 16
+  qa_max_new_tokens: 64
+  text_msg_tokens: 128
+  gsm_batch: 24
+  gsm_max_new_tokens: 2048       # [paper] Table 7
+  rollout_batch: 32
+  gsm_subset_file: latcom/configs/subsets/gsm8k_test_300.json

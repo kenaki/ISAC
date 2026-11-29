@@ -1,21 +1,69 @@
+# Smoke run of the whole chain on Qwen3-0.6B-Base: minutes, same code path as configs/paper.yaml.
+#   bash latcom/run_paper.sh smoke
+# Numbers from it mean nothing; it only shows that every step runs and resumes.
 model: Qwen/Qwen3-0.6B-Base
-task: gsm8k
-methods: [baseline, latent_mas, text_mas]
-subset: 8
-batch: 4
-max_new_tokens: 64
-latent_steps: 8
 seed: 42
-out_dir: latcom/runs/smoke/baselines
-# Chunk 5: train.py reads these keys over the top-level ones (0.6B trajectories: cache_traj --model
-# Qwen/Qwen3-0.6B-Base --subset 64, both splits)
+latent_steps: 40
+K: 64
+data_dir: latcom/data/smoke
+qa_dir: latcom/data/smoke/qa
+traj_dir: latcom/data/smoke/traj
+runs_dir: latcom/runs
+
+baselines:                       # run_baselines.py
+  task: gsm8k
+  methods: [baseline, latent_mas, text_mas]
+  subset: 8
+  batch: 4
+  max_new_tokens: 64
+  latent_steps: 8
+  out_dir: latcom/runs/smoke/baselines
+
+data:
+  sources: [hotpotqa, musique]
+  drop_yes_no: false
+  n_train_candidates: 240
+  n_dev_candidates: 120
+  filter_info: text
+  filter_max_new_tokens: 48
+  filter_batch: 16
+  filter_block: 64
+  n_train_keep: null
+  n_dev_keep: 24
+  rationale_model: Qwen/Qwen2.5-0.5B-Instruct
+  rationale_evidence: support
+  rationale_opt_out: true          # [open] the writer may answer NOT SUPPORTED when the evidence cannot reach the answer
+                                 #        (paper: the rationale "is constrained to remain consistent with the provided
+                                 #        evidence"); without it the writer invents the missing link
+  rationale_fallback_evidence: gold # [open] a NOT SUPPORTED row is written once more from this evidence (gold = the
+                                 #        whole documents the sender reads); still NOT SUPPORTED -> dropped. null = no retry
+  rationale_max_new_tokens: 96
+  rationale_require_answer: false
+  rationale_batch: 16
+  stage1_frac: 0.5
+  rollout_batch: 16
+  shard_size: 32
+
 train:
-  subset: 64
-  epochs: 3
+  run_name: smoke/stage1
+  train_split: train_s1
+  eval_split: dev
+  epochs: 2
   micro_batch: 4
-  accum: 4
-  eval_every: 5
-  ckpt_every: 10
-  n_eval: 16
-  eval_batch: 8
-  lr: 1.0e-4
+  accum: 2
+  n_neg: 2
+  eval_every: 2
+  ckpt_every: 4
+  n_eval: 8
+  eval_batch: 4
+  grad_ckpt: true
+
+pivot:                           # eval_pivot.py
+  out_dir: latcom/runs/smoke/pivot
+  eval_split: dev
+  qa_batch: 4
+  qa_max_new_tokens: 32
+  text_msg_tokens: 32
+  gsm_batch: 4
+  gsm_max_new_tokens: 64
+  rollout_batch: 8
