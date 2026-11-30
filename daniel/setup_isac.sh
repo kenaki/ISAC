@@ -172,14 +172,28 @@ else
     echo "[WARNING] Copy it manually when available."
 fi
 
+
 # ------------------------------------------------------------
 # 10. Create small test dataset
 # ------------------------------------------------------------
 
-if [ -f "$DEST_DATA" ]; then
-    echo "[INFO] Creating two-example test dataset..."
+echo "[INFO] Creating ALFWorld test dataset..."
 
-    $PYTHON - <<'PY'
+mkdir -p "$INTERLAT_DIR/data/datasets"
+
+SOURCE_DATA="/workspace/datasets/alfworld/alfworld_sft.json"
+DEST_DATA="$INTERLAT_DIR/data/datasets/alfworld_dataset.json"
+TEST_DATA="$INTERLAT_DIR/data/datasets/alfworld_test.json"
+
+if [ ! -f "$SOURCE_DATA" ]; then
+    echo "[ERROR] Original ALFWorld dataset not found:"
+    echo "$SOURCE_DATA"
+    exit 1
+fi
+
+cp "$SOURCE_DATA" "$DEST_DATA"
+
+$PYTHON - <<'PY'
 import json
 
 source = "data/datasets/alfworld_dataset.json"
@@ -188,14 +202,18 @@ output = "data/datasets/alfworld_test.json"
 with open(source, "r", encoding="utf-8") as f:
     dataset = json.load(f)
 
+if len(dataset) < 2:
+    raise ValueError("Dataset must contain at least two examples.")
+
 with open(output, "w", encoding="utf-8") as f:
     json.dump(dataset[:2], f, ensure_ascii=False, indent=2)
 
 print(f"Original examples: {len(dataset)}")
-print(f"Test examples: {min(2, len(dataset))}")
-print(f"Saved to: {output}")
+print(f"Test examples: 2")
+print(f"Created: {output}")
 PY
-fi
+
+echo "[SUCCESS] ALFWorld test dataset prepared."
 
 # ------------------------------------------------------------
 # 11. Install Hugging Face transfer utility
