@@ -229,11 +229,23 @@ def load_model(model_path, rank, torch_dtype="float32"):
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token_id = tokenizer.eos_token_id
 
+    #this part under added
+    model.eval()
+
     return model, tokenizer
 
 
 def agent_generate(model, tokenizer, text, device, args):
-    text = '<|im_start|>user\n' + text + '<|im_end|>\n<|im_start|>assistant\n'
+    # text = '<|im_start|>user\n' + text + '<|im_end|>\n<|im_start|>assistant\n'
+    messages = [
+        {"role": "user", "content": text}
+    ]
+
+    text = tokenizer.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=True
+    )
     inputs = tokenizer(text, return_tensors="pt").to(device)
     input_ids = inputs["input_ids"]
     attention_mask = inputs["attention_mask"]
@@ -319,8 +331,14 @@ def evaluate(model, tokenizer, dataloader, device, rank, world_size, args):
     try:
         for batch_idx, task_item in enumerate(dataloader):
             task_num += 1
-            task = task_item['conversations'][2]['value'][0]
-            task_id = task_item['id'][0]
+            # task = task_item['conversations'][2]['value'][0]
+            # task_id = task_item['id'][0]
+
+            task_value = task_item['conversations'][2]['value']
+            task_id_value = task_item['id']
+
+            task = task_value[0] if isinstance(task_value, list) else task_value
+            task_id = task_id_value[0] if isinstance(task_id_value, list) else task_id_value
 
             # Extra logging to confirm data distribution
             if args.verbose:
@@ -352,13 +370,15 @@ def create_argument_parser():
     model_group = parser.add_argument_group('Model Configuration')
     model_group.add_argument(
         "--model_path", type=str,
-        default="Interlat_preview/models/Qwen2.5-7B",
+        # default="Interlat_preview/models/Qwen2.5-7B",
+        default="meta-llama/Llama-3.2-3B-Instruct",
         help="Path to the model (HuggingFace model name or local path)"
     )
     model_group.add_argument(
         "--torch_dtype", type=str,
         choices=["float32", "float16", "bfloat16"],
-        default="float32",
+        # default="float32",
+        default="bfloat16",
         help="PyTorch dtype for the model"
     )
 
@@ -381,7 +401,8 @@ def create_argument_parser():
         help="Sampling temperature for text generation"
     )
     gen_group.add_argument(
-        "--max_new_tokens", type=int, default=5000,
+        # "--max_new_tokens", type=int, default=5000,
+        "--max_new_tokens", type=int, default=256,
         help="Maximum number of new tokens to generate"
     )
     gen_group.add_argument(
@@ -409,7 +430,8 @@ def create_argument_parser():
         help="Repetition penalty for generation"
     )
     gen_group.add_argument(
-        "--max_hidden_states", type=int, default=10000,
+        # "--max_hidden_states", type=int, default=10000,
+        "--max_hidden_states", type=int, default=256,
         help="Maximum number of hidden states to collect"
     )
 
