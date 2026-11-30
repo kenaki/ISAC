@@ -337,19 +337,8 @@ def train():
     if use_position_tracking:
         special_tokens_dict = {'additional_special_tokens': ['<FIRST_HUMAN_END>', '<bop>', '<eop>']}
         num_added_toks = tokenizer.add_special_tokens(special_tokens_dict)
-        print(f"DEBUG: Added {num_added_toks} special tokens.")
-        print(f"DEBUG: Tokenizer vocab size after adding special tokens: {len(tokenizer)}")
-
-        debug_bop_id = tokenizer.convert_tokens_to_ids('<bop>')
-        debug_eop_id = tokenizer.convert_tokens_to_ids('<eop>')
-        print(f"DEBUG: ID for <bop>: {debug_bop_id}, type: {type(debug_bop_id)}")
-        print(f"DEBUG: ID for <eop>: {debug_eop_id}, type: {type(debug_eop_id)}")
-
-        if debug_bop_id is None or debug_eop_id is None:
-            print("ERROR: <bop> or <eop> token IDs are None after addition.")
         if num_added_toks > 0:
             model.resize_token_embeddings(len(tokenizer))
-            print("DEBUG: Model embedding layer resized.")
 
     # Load data
     data_module = make_supervised_data_module(
@@ -403,7 +392,7 @@ def train():
 
     training_args.save_safetensors = False
     training_args.remove_unused_columns = False
-    training_args.per_device_train_batch_size = 2
+    training_args.per_device_train_batch_size = 1
 
     # Disable wandb by default; users can override via --report_to
     if not hasattr(training_args, 'report_to') or training_args.report_to == ['none']:
