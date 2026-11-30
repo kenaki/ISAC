@@ -181,7 +181,7 @@ validate_inputs() {
 create_deepspeed_config() {
     local config_file="$OUTPUT_DIR/ds_config.json"
 
-    print_info "Creating DeepSpeed configuration: $config_file"
+    print_info "Creating DeepSpeed configuration: $config_file" >&2
 
     cat > "$config_file" << 'EOF'
 {
@@ -217,15 +217,9 @@ create_deepspeed_config() {
       "device": "cpu",
       "pin_memory": true
     },
-    "offload_param": {
-      "device": "cpu",
-      "pin_memory": true
-    },
     "overlap_comm": true,
     "contiguous_gradients": true,
-    "reduce_bucket_size": 5e8,
-    "stage3_prefetch_bucket_size": 5e8,
-    "stage3_param_persistence_threshold": 1e6
+    "reduce_bucket_size": 5e8
   }
 }
 EOF
@@ -278,19 +272,19 @@ build_train_command() {
         if [[ "$USE_DEEPSPEED" == true ]]; then
             local ds_config=$(create_deepspeed_config)
             args+=("--deepspeed" "$ds_config")
-            train_cmd="torchrun --nproc_per_node=$NUM_GPUS train.py"
+            train_cmd="torchrun --nproc_per_node=$NUM_GPUS core_training/train.py"
         else
-            train_cmd="torchrun --nproc_per_node=$NUM_GPUS train.py"
+            train_cmd="torchrun --nproc_per_node=$NUM_GPUS core_training/train.py"
         fi
     elif [[ "$NUM_GPUS" -eq 1 ]]; then
         if [[ "$USE_DEEPSPEED" == true ]]; then
             local ds_config=$(create_deepspeed_config)
             args+=("--deepspeed" "$ds_config")
         fi
-        train_cmd="python train.py"
+        train_cmd="python core_training/train.py"
     else
         print_warning "No GPUs detected, using CPU training"
-        train_cmd="python train.py"
+        train_cmd="python core_training/train.py"
     fi
 
     # Build the complete command
@@ -325,8 +319,8 @@ check_dependencies() {
     fi
 
     # Check if training script exists
-    if [[ ! -f "train.py" ]]; then
-        print_error "train.py not found in current directory"
+    if [[ ! -f "core_training/train.py" ]]; then
+        print_error "core_training/train.py not found in current directory"
         print_info "Please make sure you're running this script from the project root"
         exit 1
     fi

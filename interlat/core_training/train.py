@@ -379,6 +379,21 @@ def train():
         print(f"🔧 [Safe Move] Moved {moved_params} parameters to {device}")
 
     safe_to_device(model, device)
+
+    #this is added 
+    total_params = sum(p.numel() for p in model.parameters())
+    trainable_params = sum(
+        p.numel() for p in model.parameters() if p.requires_grad
+    )
+
+    print(f"Total parameters: {total_params:,}")
+    print(f"Trainable parameters: {trainable_params:,}")
+    print(
+        f"Trainable percentage: "
+        f"{100 * trainable_params / total_params:.2f}%"
+    )
+    #
+
     tokenizer.padding_side = "right"
     model.tokenizer = tokenizer
 

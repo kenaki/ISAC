@@ -8,7 +8,8 @@ class ModelArguments:
         # default="Qwen/Qwen2.5-7B"
         # default="Qwen/Qwen2.5-0.5B"
         # default="meta-llama/Meta-Llama-3.1-8B"
-        default = "Interlat_preview/models/Qwen2.5-0.5B"
+        # default = "Interlat_preview/models/Qwen2.5-0.5B"
+        default = "meta-llama/Llama-3.2-3B"
         )
     trust_remote_code: bool = field(
         default=False,
