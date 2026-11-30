@@ -57,7 +57,7 @@ class ModelWithInsertedHiddenState(nn.Module):
                  plan_similarity_weight=0.5, random_contrast_weight=1.5, prepended_input_dim=None,
                  baseline_mode="none", pure_channel_prob=0.0,
                  pure_text_prob=None, pure_latent_prob=None,
-                 sep_mode="js", sep_margin=0.05, sep_weight=0.5):
+                 sep_mode="js", sep_margin=0.05, sep_weight=0.5, mix_order="released"):
         super().__init__()
         # ISAC separation loss (see calculate_random_contrast_loss). "js" = released behaviour.
         if sep_mode not in ("js", "ce_margin"):
@@ -78,6 +78,24 @@ class ModelWithInsertedHiddenState(nn.Module):
         if self.pure_text_prob + self.pure_latent_prob > 1.0:
             raise ValueError("pure_text_prob + pure_latent_prob must be <= 1")
         self.both_channel = (self.pure_text_prob > 0) or (self.pure_latent_prob > 0)
+        # ISAC: the token-to-latent curriculum (see _draw_mix_ratio and adaptive_mix_with_balanced_distribution).
+        #   "released" = the released code, unchanged: latent states first, plan-token tail after; latent
+        #                share 0.1-0.9, plus the pure shares above when they are set
+        #   "paper"    = paper Sec. 3.2: r drawn uniformly from {0, 0.1, ..., 1.0} and
+        #                H(r) = e_1..e_floor(rL) + h_floor(rL)+1..h_L, i.e. plan-token embeddings first, latent
+        #                states after; all-latent (r = 0) and all-text (r = 1) slots each occur 1 time in 11.
+        #                The paper does not say how the mismatched pass is mixed; this uses the both-channel
+        #                handling: one r per example for the matched and the mismatched pass (they differ only
+        #                in whose latent it is), and all-text examples left out of the separation loss.
+        if mix_order not in ("released", "paper"):
+            raise ValueError(f"mix_order must be released or paper, got {mix_order!r}")
+        if mix_order == "paper":
+            if self.both_channel:
+                raise ValueError("mix_order=paper sets the all-text and all-latent shares to 1/11 each; "
+                                 "leave pure_channel_prob, pure_text_prob and pure_latent_prob unset")
+            self.pure_text_prob = self.pure_latent_prob = 1.0 / 11.0
+            self.both_channel = True
+        self.mix_order = mix_order
         # ISAC: the paper's two text baselines, trained with this same script (see forward()).
         #   "none"   = Interlat latent training, unchanged
         #   "cot"    = CoT (full): the slot always holds the sender's text plan, cross-entropy only
@@ -244,6 +262,15 @@ class ModelWithInsertedHiddenState(nn.Module):
             plan_len = plan_embeds.size(0)
             hidden_len = hidden_state.size(0)
 
+            if self.mix_order == "paper":
+                # ISAC: paper order. mix_ratio is the latent share, so the paper's replacement rate is
+                # r = 1 - mix_ratio: tokens e_1..e_floor(rL) first, latent states h_floor(rL)+1..h_L after.
+                # Tenths are counted in integers so that floor(r * L) is exact.
+                tenths = 10 - int(round(mix_ratio * 10))
+                result = torch.cat([plan_embeds[:(plan_len * tenths) // 10],
+                                    hidden_state[(hidden_len * tenths) // 10:]], dim=0)
+                return result
+
             hidden_part_len = int(round(hidden_len * mix_ratio))
             plan_part_len = int(round(plan_len * mix_ratio))
 
@@ -340,15 +367,18 @@ class ModelWithInsertedHiddenState(nn.Module):
         if not local_pairs:
             return [None] * len(prepended_hidden_states)
 
+        # ISAC: the pool keeps where each latent came from, (rank, position in that rank's list), so that an
+        # example's own latent can be left out below.
         if dist.is_available() and dist.is_initialized():
+            my_rank = dist.get_rank()
             local = [h for _, h in local_pairs]
             all_lists = [None] * dist.get_world_size()
             dist.all_gather_object(all_lists, local)
-            pool = []
-            for lst in all_lists:
-                pool.extend(lst)
+            pool = [(r, p, h) for r, lst in enumerate(all_lists) for p, h in enumerate(lst)]
         else:
-            pool = [h for _, h in local_pairs]
+            my_rank = 0
+            pool = [(0, p, h) for p, (_, h) in enumerate(local_pairs)]
+        local_pos = {idx: p for p, (idx, _) in enumerate(local_pairs)}
 
         negs = []
         for sample_idx, hidden_state in enumerate(prepended_hidden_states):
@@ -356,12 +386,13 @@ class ModelWithInsertedHiddenState(nn.Module):
                 negs.append(None)
                 continue
 
-            candidates = pool
-            # ISAC: DeepSpeed initializes torch.distributed even on one GPU (world size 1); the pool is then
-            # just this micro-batch, sample included. Exclude self whenever no other process contributes.
-            single_process = (not (dist.is_available() and dist.is_initialized())) or dist.get_world_size() == 1
-            if single_process and len(local_pairs) > 1:
-                candidates = [h for idx, h in local_pairs if idx != sample_idx]
+            # ISAC: the paper builds negatives from "latents from different tasks within the same batch"
+            # (Sec. 5, implementation details). The released code draws from the whole pool, the example's
+            # own latent included: 1 draw in 16 at the paper's batch size, 1 in N with one example on each of
+            # N GPUs. Leave the example itself out on any number of GPUs (before 2026-11-30 this was done on
+            # one GPU only). If it is the only latent in the pool, the released draw is all that is left.
+            own = (my_rank, local_pos[sample_idx])
+            candidates = [h for r, p, h in pool if (r, p) != own] or [h for _, _, h in pool]
 
             choice = torch.randint(0, len(candidates), (1,)).item()
             negs.append(candidates[choice].to(hidden_state.device))
@@ -1015,11 +1046,15 @@ class ModelWithInsertedHiddenState(nn.Module):
             torch.save(self.default_prepended_hidden_state, prepended_state_path)
 
         mha_state_path = os.path.join(save_directory, "hidden_mha_state.pt")
+        # ISAC: save copies. Under DeepSpeed ZeRO the parameters are views of one flat buffer, and torch.save
+        # writes a view's whole storage: this 40M-value file came out at 8.9 GB for Qwen3-4B (2026-11-30).
+        def _own(sd):
+            return {k: v.detach().cpu().clone() for k, v in sd.items()}
         mha_state = {
-            "hidden_mha": self.hidden_mha.state_dict(),
-            "pre_ln": self.pre_ln.state_dict(),
-            "post_ln": self.post_ln.state_dict(),
-            "adaptive_proj": self.adaptive_proj.state_dict(),
+            "hidden_mha": _own(self.hidden_mha.state_dict()),
+            "pre_ln": _own(self.pre_ln.state_dict()),
+            "post_ln": _own(self.post_ln.state_dict()),
+            "adaptive_proj": _own(self.adaptive_proj.state_dict()),
             "scale": float(self.scale.detach().cpu().item()) if hasattr(self.scale, "item") else float(self.scale),
             "output_scale": float(self.output_scale.detach().cpu().item()) if hasattr(self.output_scale, "item") else float(self.output_scale),
         }

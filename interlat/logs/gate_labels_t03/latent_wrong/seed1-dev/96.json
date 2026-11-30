@@ -1,0 +1,160 @@
+{
+    "meta": {
+        "steps": 17,
+        "reward": true,
+        "finished": true,
+        "success": true,
+        "terminate_reason": "success",
+        "error": "/workspace/ISAC/external/alfworld_data/json_2.1.1/valid_seen/pick_and_place_simple-Book-None-SideTable-329/trial_T20190908_050633_745514/game.tw-pddl",
+        "seed": 1,
+        "game_seed": 3216991464,
+        "temperature": 0.3,
+        "variant": "cross_task",
+        "cross_task": {
+            "row": 51,
+            "goal": "cool some pan and put it in stoveburner."
+        }
+    },
+    "conversations": [
+        {
+            "from": "human",
+            "value": "Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. \nFor each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:\"Thought: your thoughts.\\nAction: your next action\".\n\nThe available actions are:\n1. go to {recep}\n2. take {obj} from {recep}\n3. put {obj} in/on {recep}\n4. open {recep}\n5. close {recep}\n6. toggle {obj} {recep}\n7. clean {obj} with {recep}\n8. heat {obj} with {recep}\n9. cool {obj} with {recep}\nwhere {obj} and {recep} correspond to objects and receptacles.\nAfter your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output \"Nothing happened\", that means the previous action is invalid and you should try more options.\n\nYour response should use the following format:\n\nThought: <your thoughts>\nAction: <your next action>\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a diningtable 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a garbagecan 1, a sidetable 2, and a sidetable 1.\nYour task is to: put some book on sidetable."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The task is to put a book on a sidetable. I need to locate a book first. The dining table is a common place where books are found, so I should check there first.\nAction: go to diningtable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at diningtable 1. On the diningtable 1, you see a alarmclock 1, a book 3, a cd 3, a cd 1, a creditcard 2, a keychain 3, a keychain 1, a laptop 1, a mug 3, a mug 2, a mug 1, a pen 1, and a pencil 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Now that I'm at the dining table, I need to look for a book among the items here. I see various items, including two mugs and a pencil. The book is not here, but I should remember that there is a book to look for.\nAction: go to sidetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sidetable 1. On the sidetable 1, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'm at sidetable 1 now, but it's empty. This is not where I need to place the book. I should check the other sidetable to see if there's a book there.\nAction: go to sidetable 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sidetable 2. On the sidetable 2, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'm at sidetable 2 as well, but it's also empty. There's no book here either. I need to continue searching for the book on the other side of the room.\nAction: go to garbagecan 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at garbagecan 1. On the garbagecan 1, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The garbage can is not a place to find a book. It's unlikely that a book would be there, but I should check to be thorough. Now, I'll move on to the next possible location where a book might be.\nAction: go to drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at drawer 1. The drawer 1 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Drawer 1 is closed. I need to open it to see if there's a book inside.\nAction: open drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the drawer 1. The drawer 1 is open. In it, you see a cellphone 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: There's only a cellphone in drawer 1. This isn't the right place for a book. I should close the drawer and keep looking for the book on the other side of the room.\nAction: close drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You close the drawer 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'll check drawer 2 next, as drawers are a common place to store books.\nAction: go to drawer 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at drawer 2. The drawer 2 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Drawer 2 is also closed. I'll open it to check for a book.\nAction: open drawer 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the drawer 2. The drawer 2 is open. In it, you see a creditcard 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: There's only a credit card in drawer 2. This isn't the right place for a book. I'll close the drawer and continue my search.\nAction: close drawer 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You close the drawer 2."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I should check drawer 3 next, as drawers are a common storage space for books.\nAction: go to drawer 3"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at drawer 3. On the drawer 3, you see a keychain 2."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Drawer 3 only has a keychain. This isn't the right place for a book. I'll move on to drawer 4.\nAction: go to drawer 4"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at drawer 4. On the drawer 4, you see a cd 2."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Drawer 4 contains a CD, but no book. I'll check the dining table again in case I missed the book there.\nAction: go to diningtable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at diningtable 1. On the diningtable 1, you see a alarmclock 1, a book 3, a cd 3, a cd 1, a creditcard 2, a keychain 3, a keychain 1, a laptop 1, a mug 3, a mug 2, a mug 1, a pen 1, and a pencil 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The dining table still doesn't have the book. I'll check the bed next, as beds are another common place where people might leave books.\nAction: go to bed 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at bed 1. On the bed 1, you see a book 2, a book 1, a cellphone 2, and a pillow 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I've found two books on the bed. I'll take one of them to place on the sidetable as instructed.\nAction: take book 1 from bed 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You pick up the book 1 from the bed 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Now that I have the book, I need to go back to sidetable 1 to complete the task.\nAction: go to sidetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sidetable 1. On the sidetable 1, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'm back at sidetable 1 with the book. It's time to place the book on the sidetable as instructed.\nAction: put book 1 in/on sidetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You put the book 1 in/on the sidetable 1."
+        }
+    ]
+}

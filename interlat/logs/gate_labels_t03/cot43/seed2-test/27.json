@@ -1,0 +1,181 @@
+{
+    "meta": {
+        "steps": 20,
+        "reward": true,
+        "finished": true,
+        "success": true,
+        "terminate_reason": "success",
+        "error": "/workspace/ISAC/external/alfworld_data/json_2.1.1/valid_unseen/pick_and_place_simple-SaltShaker-None-Cabinet-10/trial_T20190906_191501_563086/game.tw-pddl",
+        "seed": 2,
+        "game_seed": 830921149,
+        "temperature": 0.3,
+        "variant": "text",
+        "cross_task": null
+    },
+    "conversations": [
+        {
+            "from": "human",
+            "value": "Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. \nFor each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:\"Thought: your thoughts.\\nAction: your next action\".\n\nThe available actions are:\n1. go to {recep}\n2. take {obj} from {recep}\n3. put {obj} in/on {recep}\n4. open {recep}\n5. close {recep}\n6. toggle {obj} {recep}\n7. clean {obj} with {recep}\n8. heat {obj} with {recep}\n9. cool {obj} with {recep}\nwhere {obj} and {recep} correspond to objects and receptacles.\nAfter your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output \"Nothing happened\", that means the previous action is invalid and you should try more options.\n\nYour response should use the following format:\n\nThought: <your thoughts>\nAction: <your next action>\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put some saltshaker on cabinet."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I need to locate a saltshaker to complete the task of putting it on a cabinet. I should look around the room to find one.\nAction: go to toaster 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at toaster 1. On the toaster 1, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The toaster is not where I would find a saltshaker. I should check the stove as that is a likely place to find kitchen utensils.\nAction: go to stoveburner 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at stoveburner 1. On the stoveburner 1, you see a pan 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: There is a pan on stoveburner 1, but no saltshaker. I should check the next stoveburner for the saltshaker.\nAction: go to stoveburner 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at stoveburner 2. On the stoveburner 2, you see a pot 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: There is a pot on stoveburner 2, but still no saltshaker. I need to continue searching the stoveburners.\nAction: go to stoveburner 3"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at stoveburner 3. On the stoveburner 3, you see a pan 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Another pan is here, but no saltshaker. I should check the last stoveburner.\nAction: go to stoveburner 4"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at stoveburner 4. On the stoveburner 4, you see a pot 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: There is a pot on stoveburner 4, but no saltshaker. The sink area is another place where items are often placed, so I should check there next.\nAction: go to sinkbasin 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a cup 1, a egg 1, a spatula 3, and a spatula 2."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The sink has various items, but no saltshaker. The shelf is another place where saltshakers might be stored.\nAction: go to shelf 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at shelf 1. On the shelf 1, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Shelf 1 is empty. I should check the next shelf for the saltshaker.\nAction: go to shelf 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at shelf 2. On the shelf 2, you see a peppershaker 3."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: There is a peppershaker on shelf 2, but no saltshaker. The microwave is a place where saltshakers are sometimes placed to heat water or for storage.\nAction: go to microwave 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at microwave 1. The microwave 1 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The microwave is closed. I need to open it to see if the saltshaker is inside.\nAction: open microwave 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the microwave 1. The microwave 1 is open. In it, you see a mug 2, and a mug 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The microwave contains mugs, not the saltshaker. I should close the microwave since I found nothing relevant here.\nAction: close microwave 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You close the microwave 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I should check the last shelf for the saltshaker.\nAction: go to shelf 3"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at shelf 3. On the shelf 3, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Shelf 3 is also empty. The garbage can is not a place for a saltshaker, but I should check to be thorough.\nAction: go to garbagecan 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at garbagecan 1. On the garbagecan 1, you see a apple 2, and a papertowelroll 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The garbage can has trash items, not the saltshaker. The fridge is closed and not a place to find a saltshaker, but I should check to be sure.\nAction: go to fridge 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at fridge 1. The fridge 1 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The fridge is closed. I should open it to ensure there is no saltshaker inside.\nAction: open fridge 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the fridge 1. The fridge 1 is open. In it, you see a lettuce 2, a lettuce 1, a mug 3, a plate 3, a plate 2, and a potato 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The fridge contains food items, not the saltshaker. The saltshaker is not on the stove, so I should check the drawers next.\nAction: go to drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at drawer 1. The drawer 1 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Drawer 1 is closed. I need to open it to look inside for the saltshaker.\nAction: open drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the drawer 1. The drawer 1 is open. In it, you see a saltshaker 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I found a saltshaker in drawer 1. I should take it so I can place it on a cabinet as instructed.\nAction: take saltshaker 1 from drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You pick up the saltshaker 1 from the drawer 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Now that I have the saltshaker, I need to find an appropriate cabinet to place it in.\nAction: go to cabinet 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at cabinet 1. On the cabinet 1, you see a plate 1, and a vase 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Cabinet 1 has a plate and a vase on it, but there is space for the saltshaker. I should place the saltshaker here to complete the task.\nAction: put saltshaker 1 in/on cabinet 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You put the saltshaker 1 in/on the cabinet 1."
+        }
+    ]
+}

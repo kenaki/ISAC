@@ -16,6 +16,7 @@ import math
 import re
 import csv
 import traceback
+import zlib
 
 _EVAL_AGENT_DIR = pathlib.Path(__file__).resolve().parent
 _REPO_ROOT = _EVAL_AGENT_DIR.parents[2]
@@ -333,6 +334,11 @@ def interactive_loop(
         if other_task_ids:
             random_task_id = np.random.choice(other_task_ids)
             hidden_state = loader.id_to_data[random_task_id]['hidden_state']
+            # ISAC: record whose message was used (row in this split's message file, and that task's goal)
+            state.isac_cross_task = {
+                "row": all_task_ids.index(random_task_id),
+                "goal": str(random_task_id).split("Your task is to:")[-1].strip().split("\n")[0],
+            }
     elif method == 'noised':
         # Noised: Add structured or unstructured perturbations to H
         noise_std = pruning_config.get('noise_std', 1.0)
@@ -541,6 +547,11 @@ def run_single_iteration(args: argparse.Namespace, iteration: int):
         output_path = args.output_path
     pathlib.Path(output_path).mkdir(parents=True, exist_ok=True)
 
+    # ISAC: record this run's settings next to its results. Not named *.json on purpose: the resume
+    # code below loads every *.json in this folder as a finished game.
+    with open(os.path.join(output_path, "run_config.txt"), "w") as f:
+        json.dump({"args": vars(args), "agent_config": agent_config}, f, indent=2, default=str)
+
     # Setup logging
     file_handler = logging.FileHandler(os.path.join(output_path, "log.txt"), mode='w')
     logging.basicConfig(
@@ -644,6 +655,15 @@ def run_single_iteration(args: argparse.Namespace, iteration: int):
             if args.enable_timing:
                 csv_path = os.path.join(output_path, "performance_metrics.csv")
 
+            # ISAC: seed each game from --seed and its game file, so a resumed run repeats the same draws.
+            # The game file is used, not task_id: the game order (and so task_id) differs between machines.
+            game_seed = None
+            if args.seed is not None:
+                rel_game = str(getattr(task, "game_file", task.task_id)).split("json_2.1.1/")[-1]
+                game_seed = (zlib.crc32(rel_game.encode()) + 1000003 * args.seed) % (2 ** 32)
+                np.random.seed(game_seed)
+                torch.manual_seed(game_seed)
+
             state = interactive_loop(
                 task, loader, agent, pruning_config, env_config, args,
                 enable_timing=args.enable_timing,
@@ -651,7 +671,16 @@ def run_single_iteration(args: argparse.Namespace, iteration: int):
             )
 
             state_list.append(state)
-            json.dump(state.to_dict(), open(os.path.join(output_path, f"{task.task_id}.json"), 'w'), indent=4)
+            # ISAC: keep what this rollout was run with in its own file
+            out = state.to_dict()
+            out["meta"].update({
+                "seed": args.seed,
+                "game_seed": game_seed,
+                "temperature": agent_config["config"].get("temperature"),
+                "variant": args.variants,
+                "cross_task": getattr(state, "isac_cross_task", None),
+            })
+            json.dump(out, open(os.path.join(output_path, f"{task.task_id}.json"), 'w'), indent=4)
 
             pbar.update(1)
         pbar.close()
@@ -910,6 +939,13 @@ if __name__ == "__main__":
         "--trace",
         action="store_true",
         help="Write the actor's input and output at every step to <output_path>/trace.txt."
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="ISAC: seed for sampled rollouts. Each game is seeded from this value and its game file. "
+             "Omit to keep the old unseeded behaviour."
     )
     parser.add_argument(
         "--plan_only_mode",

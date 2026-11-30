@@ -179,6 +179,20 @@ except ImportError:
 def train():
     global local_rank
 
+    # ISAC: optional cap on this process's GPU memory (env ISAC_CUDA_MEM_FRACTION, e.g. 0.8; off when unset).
+    # On the Spark's unified memory the allocator otherwise grows until the machine has no free RAM left
+    # (seen 2026-11-30 with Qwen3-4B: 300 MiB available). At exit, print the peak that was really allocated.
+    if torch.cuda.is_available():
+        _frac = os.environ.get("ISAC_CUDA_MEM_FRACTION")
+        if _frac:
+            torch.cuda.set_per_process_memory_fraction(float(_frac))
+            print(f"ISAC: GPU memory capped at {float(_frac):.2f} of "
+                  f"{torch.cuda.get_device_properties(0).total_memory / 2**30:.0f} GiB", flush=True)
+        import atexit
+        atexit.register(lambda: print(
+            f"ISAC peak GPU memory: allocated {torch.cuda.max_memory_allocated() / 2**30:.1f} GiB, "
+            f"reserved {torch.cuda.max_memory_reserved() / 2**30:.1f} GiB", flush=True))
+
     parser = transformers.HfArgumentParser(
         (ModelArguments, DataArguments, TrainingArguments)
     )
@@ -297,7 +311,9 @@ def train():
             sep_mode=model_args.sep_mode,
             sep_margin=model_args.sep_margin,
             sep_weight=model_args.sep_weight,
+            mix_order=model_args.mix_order,
         )
+        rank0_print(f"ISAC mix_order: {model.mix_order}")
         rank0_print(f"ISAC pure_channel_prob: {model_args.pure_channel_prob}")
         rank0_print(f"ISAC slot shares: all_text={model.pure_text_prob} all_latent={model.pure_latent_prob}")
         rank0_print(f"ISAC sep_mode: {model.sep_mode} margin={model.sep_margin} weight={model.sep_weight}")

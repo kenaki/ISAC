@@ -1,0 +1,181 @@
+{
+    "meta": {
+        "steps": 20,
+        "reward": false,
+        "finished": true,
+        "success": false,
+        "terminate_reason": "max_steps",
+        "error": "/workspace/ISAC/external/alfworld_data/json_2.1.1/valid_seen/pick_heat_then_place_in_recep-Mug-None-Cabinet-3/trial_T20190909_014639_335717/game.tw-pddl",
+        "seed": 4,
+        "game_seed": 1084322736,
+        "temperature": 0.3,
+        "variant": "none",
+        "cross_task": null
+    },
+    "conversations": [
+        {
+            "from": "human",
+            "value": "Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. \nFor each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:\"Thought: your thoughts.\\nAction: your next action\".\n\nThe available actions are:\n1. go to {recep}\n2. take {obj} from {recep}\n3. put {obj} in/on {recep}\n4. open {recep}\n5. close {recep}\n6. toggle {obj} {recep}\n7. clean {obj} with {recep}\n8. heat {obj} with {recep}\n9. cool {obj} with {recep}\nwhere {obj} and {recep} correspond to objects and receptacles.\nAfter your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output \"Nothing happened\", that means the previous action is invalid and you should try more options.\n\nYour response should use the following format:\n\nThought: <your thoughts>\nAction: <your next action>\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 1, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sidetable 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.\nYour task is to: put a hot mug in cabinet."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I need to find a mug to put in the cabinet. The sink basin is a common place where mugs are left after use or washing.\nAction: go to sinkbasin 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a apple 1, and a fork 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: There is no mug here, just an apple and a fork. I should check another location.\nAction: go to sidetable 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at sidetable 1. On the sidetable 1, you see a papertowelroll 1, a peppershaker 1, and a soapbottle 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The sidetable doesn't have a mug either, just a paper towel roll, a pepper shaker, and a soap bottle. I'll need to continue searching.\nAction: go to microwave 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at microwave 1. The microwave 1 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The microwave is another place where a mug might be found. I should check inside.\nAction: open microwave 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the microwave 1. The microwave 1 is open. In it, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The microwave is empty. No mug here. I'll close it and keep looking.\nAction: close microwave 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You close the microwave 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The garbage can is unlikely to have a clean mug, but I'll check just in case.\nAction: go to garbagecan 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at garbagecan 1. On the garbagecan 1, you see a apple 2."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: As expected, no mug in the garbage can. The fridge is another place where mugs might be stored to keep them cool or for storage.\nAction: go to fridge 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at fridge 1. The fridge 1 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The fridge is closed. I need to open it to see if there's a mug inside.\nAction: open fridge 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the fridge 1. The fridge 1 is open. In it, you see a bowl 1, a pot 1, and a tomato 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: There's no mug in the fridge, just a bowl, a pot, and a tomato. I'll close the fridge and continue my search.\nAction: close fridge 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You close the fridge 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Drawers are a likely place to find a mug. I'll start with drawer 1.\nAction: go to drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at drawer 1. The drawer 1 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The drawer is closed. I need to open it to check for a mug.\nAction: open drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the drawer 1. The drawer 1 is open. In it, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Drawer 1 is empty. I'll close it and check the next drawer.\nAction: close drawer 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You close the drawer 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Drawer 2 is next. Hopefully, I'll find a mug there.\nAction: go to drawer 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at drawer 2. The drawer 2 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I need to open this drawer to see if there's a mug inside.\nAction: open drawer 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the drawer 2. The drawer 2 is open. In it, you see nothing."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: No mug here either. I'll close this drawer and move on to the next.\nAction: close drawer 2"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You close the drawer 2."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Drawer 3 is my next option to continue the search.\nAction: go to drawer 3"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at drawer 3. The drawer 3 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Let's open this drawer and see if there's a mug inside.\nAction: open drawer 3"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the drawer 3. The drawer 3 is open. In it, you see a spoon 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: There's only a spoon in this drawer. I'll close it and check the next one.\nAction: close drawer 3"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You close the drawer 3."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Drawer 4 is next. I hope to find a mug here.\nAction: go to drawer 4"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at drawer 4. The drawer 4 is closed."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'll open this drawer and hope to find a mug.\nAction: open drawer 4"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You open the drawer 4. The drawer 4 is open. In it, you see nothing."
+        }
+    ]
+}

@@ -1,0 +1,13 @@
+/usr/local/lib/python3.12/dist-packages/torch/backends/__init__.py:46: UserWarning: Please use the new API settings to control TF32 behavior, such as torch.backends.cudnn.conv.fp32_precision = 'tf32' or torch.backends.cuda.matmul.fp32_precision = 'ieee'. Old settings, e.g, torch.backends.cuda.matmul.allow_tf32 = True, torch.backends.cudnn.allow_tf32 = True, allowTF32CuDNN() and allowTF32CuBLAS() will be deprecated after Pytorch 2.9. Please see https://pytorch.org/docs/main/notes/cuda.html#tensorfloat-32-tf32-on-ampere-and-later-devices (Triggered internally at /opt/pytorch/pytorch/aten/src/ATen/Context.cpp:80.)
+  self.setter(val)
+fp32: hidden_states entries at h_1 = 37
+bf16: hidden_states entries at h_1 = 37
+
+8 notes, 1106 note rows; reference = fp32 full forward
+case                             note cos mean      min rel err mean      p99   h1 cos   h1 rel
+floor (fp32 -> bf16 rounding)         1.000000  1.00000      0.00165  0.00215  1.00000  0.00151
+bf16 full forward                     0.999767  0.96875      0.01927  0.04489  0.99916  0.03807
+bf16 shared prompt                    0.999785  0.98867      0.01945  0.04818  0.99915  0.03825
+fp32 shared prompt                    1.000000  1.00000      0.00000  0.00001  1.00000  0.00001
+
+bf16 shared: max |copy 1 - copy 2| = 0 (the repeated cache gives identical rows)

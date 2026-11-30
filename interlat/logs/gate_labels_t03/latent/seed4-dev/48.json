@@ -1,0 +1,61 @@
+{
+    "meta": {
+        "steps": 5,
+        "reward": true,
+        "finished": true,
+        "success": true,
+        "terminate_reason": "success",
+        "error": "/workspace/ISAC/external/alfworld_data/json_2.1.1/valid_seen/pick_and_place_simple-SprayBottle-None-Toilet-415/trial_T20190909_075955_678702/game.tw-pddl",
+        "seed": 4,
+        "game_seed": 258323128,
+        "temperature": 0.3,
+        "variant": "none",
+        "cross_task": null
+    },
+    "conversations": [
+        {
+            "from": "human",
+            "value": "Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. \nFor each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:\"Thought: your thoughts.\\nAction: your next action\".\n\nThe available actions are:\n1. go to {recep}\n2. take {obj} from {recep}\n3. put {obj} in/on {recep}\n4. open {recep}\n5. close {recep}\n6. toggle {obj} {recep}\n7. clean {obj} with {recep}\n8. heat {obj} with {recep}\n9. cool {obj} with {recep}\nwhere {obj} and {recep} correspond to objects and receptacles.\nAfter your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output \"Nothing happened\", that means the previous action is invalid and you should try more options.\n\nYour response should use the following format:\n\nThought: <your thoughts>\nAction: <your next action>\nYou are in the middle of a room. Looking quickly around you, you see a bathtubbasin 1, a countertop 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a handtowelholder 2, a handtowelholder 1, a shelf 2, a shelf 1, a sinkbasin 1, a toilet 1, a toiletpaperhanger 1, and a towelholder 1.\nYour task is to: put some spraybottle on toilet."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: The task is to put a spray bottle on the toilet. I should first locate the toilet to determine where I will place the spray bottle.\nAction: go to toilet 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at toilet 1. On the toilet 1, you see a candle 1, a toiletpaper 2, and a toiletpaper 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I see the toilet has a candle, toiletpaper 2, and toiletpaper 1 on it. I need to find a spray bottle to place on the toilet. I should look around the room to see if there's a spray bottle already on the toilet or elsewhere.\nAction: go to garbagecan 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at garbagecan 1. On the garbagecan 1, you see a spraybottle 3."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I've arrived at the garbage can. I should check if there's a spray bottle here that I can use to complete the task. I'll look for the spray bottle on the garbage can.\nAction: take spraybottle 3 from garbagecan 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You pick up the spraybottle 3 from the garbagecan 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: Now that I have the spray bottle, I need to return to the toilet to place the spray bottle there as instructed.\nAction: go to toilet 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You arrive at toilet 1. On the toilet 1, you see a candle 1, a toiletpaper 2, and a toiletpaper 1."
+        },
+        {
+            "from": "gpt",
+            "value": "Thought: I'm back at the toilet with the spray bottle. It's time to place the spray bottle on the toilet to complete the task.\nAction: put spraybottle 3 in/on toilet 1"
+        },
+        {
+            "from": "human",
+            "value": "Observation: You put the spraybottle 3 in/on the toilet 1."
+        }
+    ]
+}

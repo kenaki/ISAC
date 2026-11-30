@@ -82,6 +82,14 @@ class ModelArguments:
         default=0.5,
         metadata={"help": "ISAC, sep_mode=ce_margin: fixed weight of the separation term."}
     )
+    mix_order: str = field(
+        default="released",
+        metadata={"help": "ISAC token-to-latent curriculum. 'released' = the released code: latent states first, "
+                          "plan-token tail after, latent share 0.1-0.9 (plus pure_*_prob if set). 'paper' = paper "
+                          "Sec. 3.2: r uniform over {0, 0.1, ..., 1.0}, plan tokens e_1..e_floor(rL) first, latent "
+                          "states after; all-text and all-latent slots each 1 in 11. Do not combine 'paper' with "
+                          "pure_channel_prob / pure_text_prob / pure_latent_prob."}
+    )
     PE_fuse: bool = field(
         default=False,
     )
