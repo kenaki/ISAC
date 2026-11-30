@@ -253,6 +253,10 @@ def train():
         torch_dtype=torch.bfloat16
     )
 
+    ## this part is added
+    base_model.gradient_checkpointing_enable()
+    base_model.config.use_cache = False
+
     # 🔧 Safe dtype conversion
     def safe_to_bfloat16(model):
         print("🔧 [Safe Convert] Converting model to bfloat16...")
