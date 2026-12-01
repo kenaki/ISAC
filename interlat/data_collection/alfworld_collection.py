@@ -266,7 +266,7 @@ def agent_generate(model, tokenizer, text, device, args):
         top_k=args.top_k,
         repetition_penalty=args.repetition_penalty,
         return_dict_in_generate=True,
-        output_hidden_states=True
+        output_hidden_states=False
     )
 
     generated_text = tokenizer.decode(
@@ -274,27 +274,51 @@ def agent_generate(model, tokenizer, text, device, args):
     )
 
     # Collect hidden states
-    hidden_state_list = []
-    start_index = max(1, len(outputs.hidden_states) - args.max_hidden_states)
-    for i in range(start_index, len(outputs.hidden_states)):
-        hidden_state_list.append(outputs.hidden_states[i][-1])
+    # hidden_state_list = []
+    # start_index = max(1, len(outputs.hidden_states) - args.max_hidden_states)
+    # for i in range(start_index, len(outputs.hidden_states)):
+    #     hidden_state_list.append(outputs.hidden_states[i][-1])
 
-    hidden_state = torch.cat(hidden_state_list, dim=1)
+    # hidden_state = torch.cat(hidden_state_list, dim=1)
 
-    # Correct extraction: last layer, last position at each step
-    step_hiddens = []
-    steps = outputs.hidden_states
-    start_index = max(0, len(steps) - args.max_hidden_states)
-    for i in range(start_index, len(steps)):
-        last_layer = steps[i][-1]          # [B, S_i, H]
-        h_last = last_layer[:, -1, :]      # [B, H]
-        step_hiddens.append(h_last)
+    # Re-run the completed sequence to extract the exact
+    # last-layer representations of all generated tokens.
 
-    hidden_seq = torch.stack(step_hiddens, dim=1)
+    #### this part is added
+    with torch.inference_mode():
+        backbone_outputs = model.model(
+            input_ids=outputs.sequences,
+            attention_mask=torch.ones_like(outputs.sequences),
+            use_cache=False,
+            return_dict=True
+        )
 
-    # Single-sample case: remove batch dimension
-    if hidden_seq.size(0) == 1:
-        hidden_seq = hidden_seq.squeeze(0)
+    # Only retain generated tokens, excluding the original prompt.
+    hidden_state = backbone_outputs.last_hidden_state[
+        :, input_length:, :
+    ]
+
+    # Keep at most max_hidden_states tokens.
+    if args.max_hidden_states > 0:
+        hidden_state = hidden_state[:, -args.max_hidden_states:, :]
+
+    hidden_seq = hidden_state.squeeze(0)
+    ####
+
+    # # Correct extraction: last layer, last position at each step
+    # step_hiddens = []
+    # steps = outputs.hidden_states
+    # start_index = max(0, len(steps) - args.max_hidden_states)
+    # for i in range(start_index, len(steps)):
+    #     last_layer = steps[i][-1]          # [B, S_i, H]
+    #     h_last = last_layer[:, -1, :]      # [B, H]
+    #     step_hiddens.append(h_last)
+
+    # hidden_seq = torch.stack(step_hiddens, dim=1)
+
+    # # Single-sample case: remove batch dimension
+    # if hidden_seq.size(0) == 1:
+    #     hidden_seq = hidden_seq.squeeze(0)
 
     return generated_text, hidden_state, hidden_seq
 

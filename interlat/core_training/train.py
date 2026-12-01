@@ -253,8 +253,18 @@ def train():
         torch_dtype=torch.bfloat16
     )
 
+    #####this part is added - Freeze pretrained actor weights
+    for param in base_model.parameters():
+        param.requires_grad = False
+
+    print("Frozen all pretrained actor parameters")
+    ########
+
     ## this part is added
-    base_model.gradient_checkpointing_enable()
+    # base_model.gradient_checkpointing_enable()
+    base_model.gradient_checkpointing_enable(
+        gradient_checkpointing_kwargs={"use_reentrant": False}
+    )
     base_model.config.use_cache = False
 
     # 🔧 Safe dtype conversion
@@ -312,6 +322,55 @@ def train():
         rank0_print("Using hidden states from dataset, not random initialization")
     else:
         model = base_model
+
+    ############# this part added
+    # Check which parameters will be trained
+    base_trainable = sum(
+        p.numel() for p in model.base_model.parameters() if p.requires_grad
+    )
+    adapter_trainable = sum(
+        p.numel() for name, p in model.named_parameters()
+        if not name.startswith("base_model.") and p.requires_grad
+    )
+
+    print(f"Base model trainable parameters: {base_trainable:,}")
+    print(f"Adapter trainable parameters: {adapter_trainable:,}")
+    ############
+
+    ########### this part added 
+    # Save initial ISAC adapter weights before training
+    if hasattr(model, "hidden_mha"):
+
+        os.makedirs(training_args.output_dir, exist_ok=True)
+
+        initial_adapter_state = {
+            "hidden_mha": {
+                k: v.detach().cpu().clone()
+                for k, v in model.hidden_mha.state_dict().items()
+            },
+            "pre_ln": {
+                k: v.detach().cpu().clone()
+                for k, v in model.pre_ln.state_dict().items()
+            },
+            "post_ln": {
+                k: v.detach().cpu().clone()
+                for k, v in model.post_ln.state_dict().items()
+            },
+            "adaptive_proj": {
+                k: v.detach().cpu().clone()
+                for k, v in model.adaptive_proj.state_dict().items()
+            },
+            "scale": model.scale.detach().cpu().clone(),
+            "output_scale": model.output_scale.detach().cpu().clone(),
+        }
+
+        initial_path = os.path.join(
+            training_args.output_dir,
+            "initial_hidden_mha_state.pt"
+        )
+        torch.save(initial_adapter_state, initial_path)
+        print(f"[INITIAL ADAPTER SAVED] {initial_path}")
+        ################
 
     # Load tokenizer
     tokenizer = transformers.AutoTokenizer.from_pretrained(

@@ -88,6 +88,10 @@ parse_args() {
                 MODEL_PATH="$2"
                 shift 2
                 ;;
+            --stop-at-step)
+                STOP_AT_STEP="$2"
+                shift 2
+                ;;
             -d|--data)
                 DATA_PATH="$2"
                 shift 2
@@ -260,6 +264,7 @@ build_train_command() {
         "--lazy_preprocess" "false"
         "--run_name" "$run_name"
         "--report_to" "none"
+        "--stop_at_step" "${STOP_AT_STEP:-0}"
     )
 
     # Add hidden data if available
