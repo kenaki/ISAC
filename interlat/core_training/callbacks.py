@@ -225,6 +225,13 @@ class ParameterChangeCallback(TrainerCallback):
         if state.global_step % 50 != 0:
             return control
 
+        # ISAC: the dump below copies every parameter to the CPU and takes six statistics of it, in every
+        # process. With Qwen3-4B that is about a minute each time (BIRD pod run, 2026-12-01: 60 dumps = 38% of
+        # the latent actor's 2.4 h and 54% of the text actor's). ISAC_NO_PARAM_DUMP=1 skips it; it only prints,
+        # so training is unchanged. Unset = the released behaviour.
+        if os.environ.get("ISAC_NO_PARAM_DUMP") == "1":
+            return control
+
         model = kwargs['model']
         # get all model parameters
         print(f"{'=' * 100}")

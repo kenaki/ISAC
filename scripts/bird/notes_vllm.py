@@ -45,7 +45,7 @@ def main():
               enable_prefix_caching=True, seed=s["seed"])
 
     def params(n, seed):
-        return SamplingParams(n=n, temperature=s["temperature"], top_p=s["top_p"], top_k=-1,
+        return SamplingParams(n=n, temperature=s["temperature"], top_p=s["top_p"], top_k=s.get("top_k") or -1,
                               max_tokens=s["max_new_tokens"], seed=seed)
 
     def unpack(c):

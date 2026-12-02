@@ -21,9 +21,17 @@ print("torch", torch.__version__, "| cuda", torch.version.cuda, "| transformers"
       "| deepspeed", deepspeed.__version__, "| datasets", datasets.__version__)
 n = torch.cuda.device_count()
 print("GPUs:", n, [f"{torch.cuda.get_device_properties(i).name} {torch.cuda.get_device_properties(i).total_memory / 2**30:.0f} GiB" for i in range(n)])
-ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
+ram, whose = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30, "the whole machine"
+# a pod may use less than its machine has (2026-12-01: this line said 2016 GiB, the machine's); its own limit:
+for p in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+    try:
+        v = open(p).read().strip()
+        if v != "max" and int(v) / 2**30 < ram:
+            ram, whose = int(v) / 2**30, "this pod's limit"
+    except (OSError, ValueError):
+        pass
 free = shutil.disk_usage("/workspace").free / 2**30
-print(f"RAM: {ram:.0f} GiB (need about 40 GiB per GPU process) | free on /workspace: {free:.0f} GiB")
+print(f"RAM: {ram:.0f} GiB ({whose}; need about 40 GiB per GPU process) | free on /workspace: {free:.0f} GiB")
 if 16 % (2 * max(n, 1)) != 0:
     print("WARNING: the trainer uses 2 examples per GPU; a global batch of 16 needs 1, 2, 4 or 8 GPUs")
 if ram < 40 * n:
@@ -32,11 +40,15 @@ PY
 python -c "from huggingface_hub import snapshot_download; print(snapshot_download('Qwen/Qwen3-4B-Base'))"
 # Build the message set's on-disk cache once, here, so the 8 training processes do not all build it at launch.
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-if [ -f "$ROOT/interlat/data/bird/train/full/hidden/data.parquet" ]; then
-  (cd "$ROOT/interlat/core_training" && python -c "
+BENCH=${BENCH:-bird}
+if [ -f "$ROOT/interlat/data/$BENCH/train/full/hidden/data.parquet" ]; then
+  # same folder and same relative path as training uses, so training finds this cache
+  (cd "$ROOT/interlat" && python -c "
+import sys; sys.path.insert(0, 'core_training')
 from hidden_state_loader import HiddenStateLoader
-L = HiddenStateLoader('../data/bird/train/full/hidden'); print('message set ready:', len(L.id_to_data), 'questions')" 2>&1 | tail -1)
+L = HiddenStateLoader('data/$BENCH/train/full/hidden'); print('message set ready:', len(L.id_to_data), 'questions')" 2>&1 | tail -1)
 else
-  echo "NOTE: interlat/data/bird/train/full is not uploaded yet; rerun this script after the upload"
+  echo "NOTE: interlat/data/$BENCH/train/full is not uploaded yet; rerun this script after the upload"
 fi
-echo "setup done; on the 8-GPU pod next: STEPS=5 RUN=check-latent bash scripts/bird/pod_train.sh latent"
+if [ "$BENCH" = bird ]; then echo "setup done; on the training pod next: PRICE=8.76 bash scripts/bird/pod_check.sh"
+else echo "setup done; on the training pod next: GOAL=<visible|hidden> PRICE=8.76 bash scripts/$BENCH/pod.sh check"; fi

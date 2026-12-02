@@ -454,6 +454,11 @@ def set_model(MODEL: str, cross_family=False):
         gc.collect()
         torch.cuda.empty_cache()
 
+        # ISAC fix: the wrapper is a new nn.Module, so it starts in training mode and the adapter's attention
+        # dropout (0.1) stays on during rollouts: the same message gives different vectors on every game
+        # (about 1% of their norm). Training's own validation runs in eval mode.
+        model.eval()
+
         return model, tokenizer
 
 # =========================
@@ -764,6 +769,8 @@ class HiddenAgent(LMAgent):
             }
         else:
             gen_kwargs = {"max_new_tokens": self.max_new_tokens, "do_sample": False}
+        # ISAC: the trainer saves config.use_cache = False; ask for the cache so a step is not quadratic
+        gen_kwargs["use_cache"] = True
 
         with torch.no_grad():
             outputs = self.model.generate(

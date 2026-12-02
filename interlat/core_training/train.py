@@ -400,7 +400,11 @@ def train():
 
     training_args.save_safetensors = False
     training_args.remove_unused_columns = False
-    training_args.per_device_train_batch_size = 2
+    # ISAC: the released code forces 2 examples per GPU (8 GPUs x 2 = the paper's global batch of 16). Env
+    # ISAC_PER_DEVICE_BATCH overrides it, e.g. 4 on 4 GPUs: the same global batch of 16 in one pass, so each
+    # example still draws its mismatched latent from 15 others. Unset = released behaviour.
+    training_args.per_device_train_batch_size = int(os.environ.get("ISAC_PER_DEVICE_BATCH", "2"))
+    rank0_print(f"ISAC per-device train batch: {training_args.per_device_train_batch_size}")
 
     # Disable wandb by default; users can override via --report_to
     if not hasattr(training_args, 'report_to') or training_args.report_to == ['none']:

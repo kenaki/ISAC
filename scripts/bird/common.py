@@ -38,7 +38,43 @@ ACTOR_PROMPT = (
     "Write one SQLite query that answers the question. Reply with only the query in a ```sql block."
     "\n\nQuestion: {question}"
 )
+# The schema run (2026-12-02): the actor also sees its database's table and column names (names only: no
+# types, keys or example rows). The first actors recalled the 69 training schemas instead of reading names
+# from the message (rename test: 40.5 -> 0.1 on renamed validation). With the names in the prompt, recall
+# buys nothing; the message still carries the hint, the value formats, the joins and the plan.
+ACTOR_PROMPT_NAMES = (
+    "Write one SQLite query that answers the question. Reply with only the query in a ```sql block."
+    "\n\nDatabase tables and columns:\n{schema}\n\nQuestion: {question}"
+)
+ACTOR_PROMPTS = {"blind": ACTOR_PROMPT, "names": ACTOR_PROMPT_NAMES}
 ACTOR_REPLY = "```sql\n{sql}\n```"
+
+
+def schema_names(db_path):
+    """One line per table: table(col1, col2, ...). Names that are not plain identifiers get backticks,
+    as the sender's notes write them."""
+    def q(name):
+        return name if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) else f"`{name}`"
+    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    out = []
+    for (t,) in con.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall():
+        cols = [r[1] for r in con.execute(f'PRAGMA table_info("{t}")').fetchall()]
+        out.append(f"{q(t)}({', '.join(q(c) for c in cols)})")
+    con.close()
+    return "\n".join(out)
+
+
+_SCHEMA_NAMES = {}
+
+
+def actor_prompt(q, kind="blind"):
+    """The actor's text prompt for question row `q` (needs question, and db_path for kind 'names')."""
+    if kind == "blind":
+        return ACTOR_PROMPT.format(question=q["question"])
+    if q["db_path"] not in _SCHEMA_NAMES:
+        _SCHEMA_NAMES[q["db_path"]] = schema_names(q["db_path"])
+    return ACTOR_PROMPTS[kind].format(schema=_SCHEMA_NAMES[q["db_path"]], question=q["question"])
 # The line the trainer appends to the first human turn (core_training/data_processor.py, released wording).
 TRAINER_INTRO = "\n" + "Now, you are given a step-by-step plan to complete this task as follow: "
 

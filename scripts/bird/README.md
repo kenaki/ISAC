@@ -15,7 +15,11 @@ The sender (Qwen3-4B, frozen, thinking off) sees the schema, the evidence hint a
 | `export_train.py` | stage 4: the trainer's inputs (`data.json`, `hidden/data.parquet`) from a finished collection |
 | `eval_actor.py` | scores a trained actor on BIRD: one row per question × note × arm (`latent`, `wrong`, `text`, `none`); these rows are the gate's labels |
 | `smoke_train.sh`, `log_to_tb.py`, `bin_to_hf.py` | short training test on the Spark; trainer log → TensorBoard; rebuild a checkpoint whose save was cut short |
-| `pod_setup.sh`, `pod_train.sh`, `pod_score.sh`, `pod_all.sh`, `POD.md` | the multi-GPU run on a rented pod; runbook in `POD.md` |
+| `pod_setup.sh`, `pod_check.sh`, `pod_train.sh`, `pod_all.sh`, `pod_score.sh`, `POD.md` | the multi-GPU run on a rented pod: setup, the check before the long run, one actor, the whole sequence, scoring; runbook in `POD.md` |
+| `gate_features.py` | the switch gate's inputs, one row per question × note (scalars to `results/bird-4b-gate/features_<set>.csv`, vectors to `interlat/data/bird/gate/features_<set>.npz`) |
+| `decode_notes.py` | the decode check: each latent message turned back into tokens with the sender's output head; the `decoded` arm of `eval_actor.py` reads them as words |
+| `pod_fetch.sh` | Spark side of a pod run: pulls each finished run, verifies it, optionally stops the pod |
+| `prune_ckpts.py`, `best_step.py` | keep only a run's best checkpoint while it trains; name the best saved checkpoint |
 | `pilot.py`, `bench_hf.py`, `bench_vllm.py`, `check_precision.py` | the 2026-11-30 pilot and measurements (pilot and benches use prompt v1) |
 
 ## Running
@@ -78,7 +82,7 @@ Where the paper is explicit we follow it; where the paper and the released code 
 | Optimizer | AdamW 1e-5, global batch 16, 3% linear warmup, bf16, DeepSpeed | paper §5 |
 | Length | about 3,000 steps (~6 epochs), best checkpoint on a 5% validation split | paper selects on a 5% split; its Fig. 3 shows the separation loss flat until ~2.2k steps |
 | Actor prompt | the released template line, unchanged | released code |
-| Text actors | same notes, `--baseline_mode cot`, two seeds | our baseline |
+| Text actor | same notes, `--baseline_mode cot`, one seed (a second seed, the same-channel control, was dropped on 2026-11-30 to save cost) | our baseline |
 
 Not yet confirmed: gate cross-fitted on dev by database (actors train on all usable train questions); dropping the 353 train questions whose gold query fails and the 283 whose gold returns no rows; one note per training question (j = 0, or the first unflagged note).
 
@@ -101,8 +105,40 @@ What the test taught us:
 - **Set `--model_max_length` just above the longest example.** Every example is padded to it. Train conversations are at most 379 tokens (median 142; dev up to 646). 448 instead of 1,024 took the latent actor from 42.5 to 25.4 s per step with the same losses.
 - **A checkpoint is 26 GB**, three copies of the weights (`pytorch_model.bin`, `hidden_mha_state.pt`, safetensors).
 - **Each training process needs about 30 GiB of RAM** while it loads the full message set (18 GiB afterwards), so 8 processes need about 240 GiB.
-- The trainer forces 2 examples per GPU, so the paper's global batch of 16 is 8 GPUs with no accumulation.
+- The released trainer forces 2 examples per GPU, so the paper's global batch of 16 is 8 GPUs with no accumulation. `ISAC_PER_DEVICE_BATCH` (set by `pod_train.sh` as `BS`) changes it: 4 GPUs × 4 examples gives the same batch in one pass. Checked on a 2-layer stand-in model (`interlat/runs/_tiny/qwen3-2560-2layer`), since the Spark cannot hold the full model at 4 examples.
+
+## Switch gate features (2026-12-01)
+
+`gate_features.py` writes what the gate may look at. All of it is known at the sender before anything is sent; nothing uses the gold SQL or an actor's output. Built for dev (1,534 questions, 6,136 notes) and for the 439 validation questions (held out from training, same databases).
+
+| When | Feature | What |
+|---|---|---|
+| before the note | `prompt_tokens`, `question_words`, `hint_chars`, `n_tables`, `n_columns` | size of the question, the hint and the schema |
+| before the note | `h1_entropy` | the sender's uncertainty about its first word (the proposal's entropy gate) |
+| before the note | `h1_layers` [37 × 2560] | the sender's state at the last prompt token, every layer |
+| after the note | `note_tokens` | note length |
+| after the note | `ent_mean`, `ent_max`, `ent_std`, `ent_first8`, `ent_frac_gt1` | the sender's uncertainty along the note |
+| after the note | `note_mean`, `note_last` [2560] | pooled and final state of the note |
+| after the note | `state_norm`, `mentions_hint`, `attempts` | note statistics and flags |
+
+The labels come from `eval_actor.py`'s rows (was the SQL right, per question × note × arm) and are joined on `qid` and `j`.
 
 ## Full run `full` (2026-11-30)
 
 10,962 questions × 4 notes = 43,848 notes; 5.95 M note rows; 61 GB. Notes took 3 h 08 min, 82 min of it for the 474 `works_cycles` questions; states took 3 h 23 min. Still flagged after resampling: 54 notes with SQL, 53 capped (48 of them `works_cycles`), 0 with thinking; 4,471 (10%) mention "the hint". Gold check: 354 queries fail, 283 return no rows. Recomputing 4 questions without the prefix cache (including a database switch and a `works_cycles` prompt) matched the stored states to 1.4e-5 relative or better.
+
+## Decode check (2026-12-01)
+
+Does the latent arm lose to text because the vectors lose the note, or because the actor reads them badly? `decode_notes.py` takes the most likely token of every message row under the sender's output head; `eval_actor.py --arms decoded --decoded_file ...` gives those tokens to an actor as words.
+
+| | val (439 questions) | dev (1,534) |
+|---|---|---|
+| Note tokens given back by the head | 97.2% | 97.2% |
+| Schema names in the note that survive | 98.9% | 98.7% |
+
+| Val accuracy | vectors (`latent`) | decoded words | real note (`text`) | no message |
+|---|---|---|---|---|
+| Latent actor, checkpoint 2000 | 40.5 | 60.5 | 62.3 | 16.2 |
+| Text actor, checkpoint 1000 | n/a | 57.9 | 60.7 | 2.0 |
+
+The vectors hold the note: decoding costs 2–3 points (paired, ± 0.6), while the same actor loses 20 ± 1.8 reading the vectors directly. The loss is in the actor's reading of the vectors. The decoded arm was not run on dev. Summaries: `results/bird-4b-gate/decode_<set>.json`; decoded notes: `interlat/data/bird/gate/decoded_<set>.jsonl`.

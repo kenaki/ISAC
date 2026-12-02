@@ -275,6 +275,18 @@ def random_rot_hidden(hidden_state: torch.Tensor) -> torch.Tensor:
 
     return H_prime.to(orig_dtype)
 
+# ISAC: the hidden-goal setup (scripts/alfworld). The task line is cut from the actor's first turn with the
+# split scripts/alfworld/prep.py uses; its `room` field is the actor's task turn in the training file
+# data_nogoal.json, so the rollout prompt is the training prompt. The message is then the only source of the goal.
+_TASK_LINE = re.compile(r"\n+Your task is to: ")
+
+def actor_task_text(task_text: str, hide_goal: bool) -> str:
+    if not hide_goal:
+        return task_text
+    parts = _TASK_LINE.split(task_text)
+    assert len(parts) == 2, f"expected one task line in: {task_text[-200:]!r}"
+    return parts[0]
+
 # ==================== Main Logic ====================
 def interactive_loop(
     task: tasks.Task,
@@ -331,6 +343,10 @@ def interactive_loop(
         current_task_id = state.history[2]['content']
         all_task_ids = list(loader.id_to_data.keys())
         other_task_ids = [tid for tid in all_task_ids if tid != current_task_id]
+        if args.hide_goal or args.wrong_other_goal:
+            # ISAC: with the goal hidden a message for the same goal in another room is not a wrong message
+            goal_of = lambda t: _TASK_LINE.split(str(t))[-1].strip()
+            other_task_ids = [tid for tid in other_task_ids if goal_of(tid) != goal_of(current_task_id)]
         if other_task_ids:
             random_task_id = np.random.choice(other_task_ids)
             hidden_state = loader.id_to_data[random_task_id]['hidden_state']
@@ -374,9 +390,15 @@ def interactive_loop(
         state.history[0]['content'] = merged_content + plan
     else:
         # ISAC fix 7: match the training prompt (instruction + task); the agent appends "Now, you are given ... <bop>"
-        state.history[0]['content'] = state.history[0]['content'] + "\n" + task_text + "\n"
+        state.history[0]['content'] = state.history[0]['content'] + "\n" + actor_task_text(task_text, args.hide_goal) + "\n"
     del state.history[1]
     del state.history[1]
+
+    # ISAC fix: the agent keeps the embedded prompt between calls and drops it only when the history gets
+    # shorter. A game that ended after one agent call (an agent error at step 1) left a one-message cache,
+    # and the next game then played with that game's prompt and message. Start every game empty.
+    if hasattr(agent, "embedded_messages"):
+        agent.embedded_messages = []
 
     init_msg = observation
     logger.info(f"\n{Fore.YELLOW}{init_msg}{Fore.RESET}")
@@ -678,6 +700,8 @@ def run_single_iteration(args: argparse.Namespace, iteration: int):
                 "game_seed": game_seed,
                 "temperature": agent_config["config"].get("temperature"),
                 "variant": args.variants,
+                "hide_goal": args.hide_goal,
+                "wrong_other_goal": args.hide_goal or args.wrong_other_goal,
                 "cross_task": getattr(state, "isac_cross_task", None),
             })
             json.dump(out, open(os.path.join(output_path, f"{task.task_id}.json"), 'w'), indent=4)
@@ -948,6 +972,18 @@ if __name__ == "__main__":
              "Omit to keep the old unseeded behaviour."
     )
     parser.add_argument(
+        "--hide_goal",
+        action="store_true",
+        help="ISAC: remove the 'Your task is to: ...' line from the actor's first turn (actors trained on "
+             "data_nogoal.json). The message is looked up with the full task text as before."
+    )
+    parser.add_argument(
+        "--wrong_other_goal",
+        action="store_true",
+        help="ISAC: cross_task draws only games with another goal sentence (always on with --hide_goal). With the "
+             "same --seed the partner is then the same game whether the goal is hidden or not."
+    )
+    parser.add_argument(
         "--plan_only_mode",
         action="store_true",
         help="Use plan-only mode (no hidden states)."
@@ -960,7 +996,9 @@ if __name__ == "__main__":
     )
 
     args = parser.parse_args()
-    
+    if args.hide_goal and args.variants == "cot_full":
+        parser.error("--hide_goal does not cover cot_full (it writes the task into the prompt); use --variants text")
+
     if args.verbose:
         logger.setLevel(logging.INFO)
     elif args.debug:

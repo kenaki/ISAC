@@ -1,4 +1,5 @@
 import json
+import os
 import copy
 import re
 import random
@@ -489,6 +490,14 @@ class DataCollatorForSupervisedDataset(object):
         )
         labels = torch.nn.utils.rnn.pad_sequence(labels, batch_first=True, padding_value=IGNORE_TOKEN_ID)
 
+        # ISAC: every example arrives padded to model_max_length. With ISAC_TRIM_PAD=1 the batch is cut to its
+        # longest example. The padding is on the right, masked and unlabeled, so no real position changes;
+        # only the time and memory spent on padding go away. Off when unset (the released behaviour).
+        if os.environ.get("ISAC_TRIM_PAD") == "1":
+            used = input_ids.ne(self.tokenizer.pad_token_id).any(dim=0).nonzero()
+            keep = int(used.max()) + 1 if used.numel() else 1
+            input_ids, labels = input_ids[:, :keep], labels[:, :keep]
+
         attention_mask = input_ids.ne(self.tokenizer.pad_token_id)
 
         # Process human_end_positions
@@ -565,7 +574,19 @@ def make_supervised_data_module(
                 del conversations[1:3]
 
     # === New: split validation set from training set if eval_data_path not provided ===
-    if data_args.eval_data_path is None:
+    # ISAC: ISAC_EVAL_ID_FILE names a file of example ids (one per line); those examples are the validation
+    # set and everything else trains. Used to validate on whole held-out databases: the random split below
+    # shares its databases with training. Off when unset (the released behaviour).
+    eval_id_file = os.environ.get("ISAC_EVAL_ID_FILE") if data_args.eval_data_path is None else None
+    if eval_id_file:
+        eval_ids = set(open(eval_id_file).read().split())
+        rng = random.Random(42)
+        rng.shuffle(train_json)
+        eval_json = [x for x in train_json if x['id'] in eval_ids]
+        train_json = [x for x in train_json if x['id'] not in eval_ids]
+        assert eval_json and train_json, f"{eval_id_file}: {len(eval_json)} validation, {len(train_json)} training examples"
+        rank0_print(f"ISAC validation set from {eval_id_file}: {len(eval_json)} examples, {len(train_json)} train")
+    elif data_args.eval_data_path is None:
         rng = random.Random(42)
         rng.shuffle(train_json)
         n_total = len(train_json)

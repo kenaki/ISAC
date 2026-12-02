@@ -1,17 +1,17 @@
 # Running the BIRD actors on a RunPod pod
 
-Three actors (latent, text seed 1, text seed 2) with the recipe in `README.md`. Only training runs on the pod; scoring on BIRD dev is done on the Spark afterwards (section 7). Everything below was dry-run on the Spark on 2026-11-30 except the parts marked **not yet tested**.
+Two actors, the latent actor and the text actor, with the recipe in `README.md`. Only training runs on the pod; scoring on BIRD dev is done on the Spark afterwards (section 7). Everything below was dry-run on the Spark on 2026-11-30 except the parts marked **not yet tested**.
 
 ## 1. What to rent
 
 | Item | Choice | Why |
 |---|---|---|
 | Cloud | RunPod Secure Cloud | network volumes need it |
-| Volume | 350 GB network volume, mounted at `/workspace` | upload 11 GB, its cache 12 GB, model 8 GB, three actors at about 70 GB each after pruning (107 GB while one trains) |
-| Pod A (setup) | any single cheap GPU, "Runpod PyTorch" template | upload and setup at a few cents an hour |
-| Pod B (the run) | **8 × A40 48 GB** (or 8 × RTX A6000), at least 384 GB RAM, same template, same volume | the trainer forces 2 examples per GPU, so 8 GPUs give the paper's global batch of 16 with no accumulation |
+| Volume | 120 GB network volume, mounted at `/workspace`, **created in a datacenter that shows 4 × A100 SXM available** | a volume is tied to its datacenter, and both pods must be deployed there. Space: data 11 GB, its cache 12 GB, model 8 GB, environment 5 GB; a run keeps only its best checkpoint (9 GB) and needs about 45 GB while it trains |
+| Pod A (setup) | 1 × A40 (or any single GPU with 40+ GB RAM), newest "Runpod PyTorch" template, the volume attached | upload and setup at about $0.60 an hour; setup needs 30 GiB of RAM once |
+| Pod B (the run) | **4 × A100 SXM 80 GB**, same template, same volume | 4 cards × 4 examples = the paper's global batch of 16 in one pass, so each example draws its mismatched message from the 15 others; fast links between the cards; 468 GB RAM |
 
-One process on one GPU needs 91 GiB (measured on the Spark), so a single 48 GB card cannot train. With 8 processes the optimizer state is split 8 ways; the estimate is about 30 GB per GPU. **Not yet tested**: step 4 measures it.
+Memory per card, calculated from the Spark's measured single-GPU peak (91.3 GiB = 82.9 GiB of model and optimizer state + 8.4 GiB of working memory at 2 examples): with 4 processes the state is 27–33 GiB per card, and at 4 examples the working memory about doubles, so the text actor needs about 44–50 GiB and the latent actor at most 56–63 GiB of the card's 80. **Not yet tested**: step 4 measures it.
 
 ## 2. Upload (pod A)
 
@@ -38,25 +38,23 @@ To score on the pod as well (`SCORE=1`), also upload the collection's `questions
 cd /workspace/ISAC && bash scripts/bird/pod_setup.sh
 ```
 
-It builds `/workspace/venv`, downloads Qwen3-4B-Base to `/workspace/hf`, prints GPUs, RAM and disk, and builds the message set's cache. Then stop pod A.
+It builds `/workspace/venv`, downloads Qwen3-4B-Base to `/workspace/hf`, prints GPUs, RAM and disk, and builds the message set's cache (about 10 minutes). Then stop pod A.
 
-## 4. Five-step check (pod B), before any long run
+## 4. The check (pod B), before any long run
 
 ```bash
-cd /workspace/ISAC && STEPS=5 RUN=check-latent bash scripts/bird/pod_train.sh latent
-tail -3 interlat/logs/bird/train_check-latent_mem.log        # MiB per GPU, RAM
-grep -oE "[0-9]+/5 \[[^]]*\]" interlat/logs/bird/train_check-latent.log | tail -1
+cd /workspace/ISAC && PRICE=8.76 bash scripts/bird/pod_check.sh
 ```
 
-This is the first run on more than one GPU. It checks three things the Spark could not:
+It trains each actor for 10 real steps on all 4 cards (about 10 minutes, $1.50), then prints one table: whether each ran, the peak memory of every card, the lowest free RAM, seconds per step, and what 3,000 steps will take and cost. It ends with `RESULT: PASS` or `NOT PASSED`, and removes its two test runs.
+
+This is the first run on more than one GPU. What it settles, which the Spark could not:
 
 | Check | Pass | If it fails |
 |---|---|---|
-| GPU memory per card | under about 44 GB of 48 | rent 80 GB cards, or ask for a ZeRO-3 config |
-| RAM | does not run out while the 8 processes load the messages | a pod with more RAM |
-| Seconds per step | 3,000 × that fits the budget (the guess is 4–5 s) | fewer steps or faster cards |
-
-Also look for `[loss terms]` and `[mix ratios]` lines and no Traceback. Delete `interlat/runs/check-latent` afterwards.
+| GPU memory per card | every card's peak under 92% of its memory | `BS=2 PRICE=8.76 bash scripts/bird/pod_check.sh`: 2 examples per card with 2 accumulation steps (same global batch of 16, 7 mismatched candidates per example, not 15). If that passes, put `BS=2` in front of the command in step 5 |
+| RAM | more than 8 GB free at the lowest point | a pod with more RAM |
+| Seconds per step | the projected hours and cost are acceptable | stop here; nothing but the check has been spent |
 
 ## 5. The run
 
@@ -66,13 +64,13 @@ cd /workspace/ISAC && STOP_POD=1 setsid nohup bash scripts/bird/pod_all.sh > /wo
 
 | Stage | Output | Estimate |
 |---|---|---|
-| `pod_train.sh latent 1` | `interlat/runs/bird-4b-latent-s1` | 3.5 h |
-| `pod_train.sh text 1`, `text 2` | `bird-4b-text-s1`, `-s2` | 2.8 h each |
+| `pod_train.sh latent 1` | `interlat/runs/bird-4b-latent-s1` | 2.4–3.4 h |
+| `pod_train.sh text 1` | `interlat/runs/bird-4b-text-s1` | 2.0–2.8 h |
 | names each run's best checkpoint | end of `/workspace/pod_all.log` | — |
 
-Estimates assume one A40 is as fast per example as the Spark's GPU (25.4 s per 16 examples for the latent actor, 19 s for text); step 4 replaces them with a measurement. At $3.50–4.70 per hour for 8 × A40 the three actors are about 9 hours, $32–45. `STOP_POD=1` stops the pod at the end and when a stage fails. Rerunning `pod_all.sh` skips finished stages.
+Estimates: each A100 handles 4 examples per step, which took the Spark's GPU 6.0 s (latent) or 4.6 s (text); an A100 is taken as 2–3 times that speed, plus up to half a second per step for the cards to exchange gradients and half an hour per actor for start-up, validation and saves. Step 4 replaces all of this with a measurement. At $8.76 per hour for 4 × A100 SXM (2026-11-30) the two actors are 4.5–6 hours, about $39–54. `STOP_POD=1` stops the pod at the end and when a stage fails. Rerunning `pod_all.sh` skips finished stages.
 
-Each actor trains 3,000 steps, is validated every 250 on a 5% split and saved every 500; the best checkpoint is the saved one with the lowest validation loss.
+Each actor trains 3,000 steps, is validated every 250 on a 5% split and saved every 500. While it trains, `prune_ckpts.py` keeps only the saved checkpoint with the lowest validation loss so far, in one 9 GB copy (`KEEP_ALL=1` keeps everything, 18 GB per checkpoint). A second text seed, the control for how much two actors differ by seed alone, was dropped to save cost; `bash scripts/bird/pod_train.sh text 2` adds it later.
 
 ## 6. Watching it
 
@@ -86,11 +84,11 @@ What a healthy latent run looks like, from the Spark's first 50 steps: loss 2.70
 
 ## 7. Scoring on the Spark
 
-Pod B stopped itself. Start pod A again on the volume (cheap) and pull each run's best checkpoint, 9 GB each, plus the small logs. From the Spark, in `~/ISAC`:
+Pod B stopped itself. Start pod A again on the volume (cheap) and pull each run's one remaining checkpoint, 9 GB each, plus the small logs. The step number is at the end of `/workspace/pod_all.log`. From the Spark, in `~/ISAC`:
 
 ```bash
 P=<port>; H=root@<ip>
-for r in bird-4b-latent-s1:<step> bird-4b-text-s1:<step> bird-4b-text-s2:<step>; do
+for r in bird-4b-latent-s1:<step> bird-4b-text-s1:<step>; do
   rsync -avP -e "ssh -p $P" --mkpath $H:/workspace/ISAC/interlat/runs/${r%%:*}/checkpoint-${r##*:}/ \
     interlat/runs/${r%%:*}/checkpoint-${r##*:}/
 done
@@ -103,10 +101,9 @@ Then score, one actor after the other (the Spark has one GPU):
 ```bash
 docker exec interlat bash -c "cd /work/ISAC && bash scripts/bird/pod_score.sh bird-4b-latent-s1 <step> latent,wrong,text,none"
 docker exec interlat bash -c "cd /work/ISAC && bash scripts/bird/pod_score.sh bird-4b-text-s1 <step> text,none"
-docker exec interlat bash -c "cd /work/ISAC && bash scripts/bird/pod_score.sh bird-4b-text-s2 <step> text,none"
 ```
 
-That is 35,282 generations (1,534 dev questions × 4 notes × the arms; `none` once per question). At the 1.2 generations per second measured on the Spark it is about 8 hours in total; rerunning a command resumes. Results: `interlat/results_bird/<run>-<step>/rows.jsonl` and `summary.json`.
+That is 27,612 generations (1,534 dev questions × 4 notes × the arms; `none` once per question). At the 1.2 generations per second measured on the Spark it is about 6.5 hours in total; rerunning a command resumes. Results: `interlat/results_bird/<run>-<step>/rows.jsonl` and `summary.json`.
 
 Delete the volume when nothing on it is needed: it bills by the month.
 
