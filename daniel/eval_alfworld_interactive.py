@@ -5,7 +5,7 @@ This is intentionally separate from the offline trajectory evaluator. It uses
 the ALFWorld installation/cache and reports actual game success.
 """
 
-import argparse, json, os, sys
+import argparse, json, os, re, sys
 from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -71,6 +71,14 @@ def action_only(text):
     return text.splitlines()[0].strip().strip("` ")
 
 
+def normalize_alfworld_action(action):
+    """Translate paper/demo put syntax to ALFWorld 0.4.x TextWorld syntax."""
+    action = action.strip()
+    # Demonstrations commonly use: put <object> in/on <receptacle>.
+    # AlfredTWEnv's grammar uses: move <object> to <receptacle>.
+    return re.sub(r"^put (.+?) (?:in|on) (.+)$", r"move \1 to \2", action, flags=re.IGNORECASE)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reasoning", required=True)
@@ -125,7 +133,7 @@ def main():
                 generated = generate(actor, atok, [{"role": "user", "content": prompt}], args.action_tokens)
             else:
                 generated = latent_action(actor, atok, adapter, hidden, observation, args.action_tokens)
-            action = action_only(generated)
+            action = normalize_alfworld_action(action_only(generated))
             raw_obs, reward, done, info = task.env.step([action])
             observation = str(raw_obs[0])
             won = bool(info.get("won", [False])[0]) if isinstance(info, dict) else bool(reward[0])
