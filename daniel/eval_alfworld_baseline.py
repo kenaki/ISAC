@@ -2,6 +2,7 @@
 """Offline ALFWorld-trajectory evaluation for text and latent actor modes."""
 
 import argparse, json
+import re
 from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -31,7 +32,7 @@ def main() -> None:
     if args.mode == "latent":
         cfg = json.loads((Path(args.adapter) / "config.json").read_text())
         adapter = LatentAdapter(cfg["sender_dim"], cfg["actor_dim"], cfg["heads"]).to(device, dtype=dtype)
-        adapter.load_state_dict(torch.load(Path(args.adapter) / "adapter.pt", map_location=device)); adapter.eval()
+        adapter.load_state_dict(torch.load(Path(args.adapter) / "adapter.pt", map_location=device, weights_only=True)); adapter.eval()
     b_id, e_id = tok.convert_tokens_to_ids("<latent_begin>"), tok.convert_tokens_to_ids("<latent_end>")
     rows = []
     for i, row in enumerate(read_records(args.data)):
@@ -42,12 +43,20 @@ def main() -> None:
             hs = torch.tensor(hidden[row_id(row, i)]["hidden_state"], device=device, dtype=dtype)
             z = adapter(hs.unsqueeze(0)).squeeze(0)
             x = torch.cat([x[:, :], actor.get_input_embeddings()(torch.tensor([[b_id]], device=device)).to(dtype), z.unsqueeze(0), actor.get_input_embeddings()(torch.tensor([[e_id]], device=device)).to(dtype)], dim=1)
-        out = actor.generate(inputs_embeds=x, max_new_tokens=args.max_new_tokens, do_sample=False, pad_token_id=tok.pad_token_id, eos_token_id=tok.eos_token_id)
+        mask = torch.ones(x.shape[:2], dtype=torch.long, device=device)
+        out = actor.generate(inputs_embeds=x, attention_mask=mask, max_new_tokens=args.max_new_tokens,
+                             do_sample=False, pad_token_id=tok.pad_token_id, eos_token_id=tok.eos_token_id)
         pred = tok.decode(out[0], skip_special_tokens=True).strip()
         gold = actor_target(row).strip()
-        rows.append({"id": row_id(row, i), "mode": args.mode, "prediction": pred, "target": gold, "exact": pred == gold})
+        norm = lambda s: re.sub(r"\s+", " ", s.lower().strip())
+        exact = norm(pred) == norm(gold)
+        contains = norm(gold) in norm(pred) or norm(pred) in norm(gold)
+        rows.append({"id": row_id(row, i), "mode": args.mode, "prediction": pred, "target": gold,
+                     "exact": exact, "normalized_match": contains})
     Path(args.output).parent.mkdir(parents=True, exist_ok=True); Path(args.output).write_text("\n".join(json.dumps(r) for r in rows) + "\n")
-    print(json.dumps({"mode": args.mode, "n": len(rows), "exact": sum(r["exact"] for r in rows) / max(len(rows), 1)}))
+    print(json.dumps({"mode": args.mode, "n": len(rows),
+                      "exact": sum(r["exact"] for r in rows) / max(len(rows), 1),
+                      "normalized_match": sum(r["normalized_match"] for r in rows) / max(len(rows), 1)}))
 
 
 if __name__ == "__main__": main()

@@ -96,6 +96,57 @@ python daniel/train_latent_adapter.py \
 
 The current evaluator is an offline trajectory evaluator. It uses the demonstration records and does not yet step the live ALFWorld environment. The `/root/.cache/alfworld` path is reserved for the next interactive rollout stage.
 
+## Correct the completed offline evaluation
+
+The first run's `exact: 0.0` should not be treated as a model score. Re-run the evaluator after the mask/scoring fix:
+
+```bash
+python daniel/eval_alfworld_baseline.py \
+  --actor /workspace/checkpoints/alfworld_llama_baseline/actor \
+  --data /workspace/datasets/hidden_states/alfworld_llama_baseline/actor.jsonl \
+  --mode text \
+  --output /workspace/checkpoints/alfworld_llama_baseline/eval_text_fixed.jsonl
+
+python daniel/eval_alfworld_baseline.py \
+  --actor /workspace/checkpoints/alfworld_llama_baseline/actor \
+  --data /workspace/datasets/hidden_states/alfworld_llama_baseline/actor.jsonl \
+  --mode latent \
+  --hidden-data /workspace/datasets/hidden_states/alfworld_llama_baseline/hidden.jsonl \
+  --adapter /workspace/checkpoints/alfworld_llama_baseline/adapter \
+  --output /workspace/checkpoints/alfworld_llama_baseline/eval_latent_fixed.jsonl
+
+python daniel/inspect_baseline_outputs.py \
+  /workspace/checkpoints/alfworld_llama_baseline/eval_text_fixed.jsonl \
+  /workspace/checkpoints/alfworld_llama_baseline/eval_latent_fixed.jsonl
+```
+
+## Next objective: real ALFWorld rollout
+
+After the offline outputs look sensible, run actual environment evaluation on the development split:
+
+```bash
+python daniel/eval_alfworld_interactive.py \
+  --reasoning /workspace/checkpoints/alfworld_llama_baseline/reasoning \
+  --actor /workspace/checkpoints/alfworld_llama_baseline/actor \
+  --mode text --split dev --max-games 20 --max-steps 20 \
+  --alfworld-cache /root/.cache/alfworld \
+  --output /workspace/checkpoints/alfworld_llama_baseline/interactive_text_dev.jsonl
+
+python daniel/eval_alfworld_interactive.py \
+  --reasoning /workspace/checkpoints/alfworld_llama_baseline/reasoning \
+  --actor /workspace/checkpoints/alfworld_llama_baseline/actor \
+  --adapter /workspace/checkpoints/alfworld_llama_baseline/adapter \
+  --mode latent --split dev --max-games 20 --max-steps 20 \
+  --alfworld-cache /root/.cache/alfworld \
+  --output /workspace/checkpoints/alfworld_llama_baseline/interactive_latent_dev.jsonl
+```
+
+If the evaluator cannot find `base_config.yaml`, pass the directory containing it explicitly:
+
+```bash
+--alfworld-data /path/to/directory/containing/base_config.yaml
+```
+
 The input records may be JSON, JSONL, or an object containing `data`/`records`. Each record should contain `task` plus either `conversations`/`messages`, or explicit `plan` and `action`/`target` fields. The normalized actor target is the final assistant message; the normalized reasoning target is the first assistant message.
 
 This baseline is offline trajectory evaluation. A true interactive ALFWorld score still needs a rollout adapter that connects the generated action to the ALFWorld environment; it should reuse the same actor/adapter loading code rather than the legacy Qwen-specific `hidden_agent.py`.
