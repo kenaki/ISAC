@@ -1,0 +1,202 @@
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+ISAC: GPU memory capped at 0.60 of 122 GiB
+[Before overrides]
+save_total_limit = 20
+save_steps       = 2
+load_best_model_at_end = False
+[After overrides]
+save_total_limit = 20
+save_steps       = 2
+load_best_model_at_end = False
+Output_dir: runs/check-text
+GPU NVIDIA GB10 supports bfloat16, using bf16 mixed precision
+model_path: runs/_tiny/qwen3-2560-2layer
+Loading model from Hugging Face or local path...
+Model_path: runs/_tiny/qwen3-2560-2layer
+Loading model from runs/_tiny/qwen3-2560-2layer
+`torch_dtype` is deprecated! Use `dtype` instead!
+🔧 [Safe Convert] Converting model to bfloat16...
+🔧 [Safe Convert] Converted 0 parameters to bfloat16
+ISAC mix_order: released
+ISAC pure_channel_prob: 0.0
+ISAC slot shares: all_text=0.0 all_latent=0.0
+ISAC sep_mode: js margin=0.05 weight=0.5
+ISAC baseline_mode: cot
+Created model with 1024 prepended hidden states
+Prepended states learnable: False
+Prepend position: first_human
+Using hidden states from dataset, not random initialization
+use_position_tracking is: True
+DEBUG: Added 3 special tokens.
+DEBUG: Tokenizer vocab size after adding special tokens: 151672
+DEBUG: ID for <bop>: 151670, type: <class 'int'>
+DEBUG: ID for <eop>: 151671, type: <class 'int'>
+DEBUG: Model embedding layer resized.
+Loading tensor data from data/alfworld/train/smoke64/hidden
+Loaded 64 records.
+Converting Dataset to Pandas:   0%|          | 0/1 [00:00<?, ?it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  9.06it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  9.04it/s]
+Optimized converting 64 nested arrays with plan text...
+Successfully converted: 64/64 arrays
+Building id_to_data:   0%|          | 0/64 [00:00<?, ?it/s]Building id_to_data: 100%|██████████| 64/64 [00:00<00:00, 64776.90it/s]
+Optimized conversion completed in 0.06 seconds
+Sample tensor shape: torch.Size([572, 2560])
+Sample tensor dtype: torch.bfloat16
+Sample plan: Sure! Here's a general plan to solve the task of **"putting a toiletpaper in toiletpaperhanger"** in...
+data_args.data_path: data/alfworld/train/smoke64/data_nogoal.json
+🔧 [Safe Move] Moving model to device cuda...
+  🔧 Moved param: .scale
+  🔧 Moved param: .output_scale
+  🔧 Moved param: base_model.model.embed_tokens.weight
+  🔧 Moved param: base_model.model.layers.0.self_attn.q_proj.weight
+  🔧 Moved param: base_model.model.layers.0.self_attn.k_proj.weight
+🔧 [Safe Move] Moved 43 parameters to cuda
+ISAC per-device train batch: 2
+🔧 Safely converting model to bfloat16...
+🔧 [Safe Convert] Converting model to bfloat16...
+  🔧 Converted param: .scale
+  🔧 Converted param: .output_scale
+  🔧 Converted param: hidden_mha.in_proj_weight
+  🔧 Converted param: hidden_mha.in_proj_bias
+  🔧 Converted param: hidden_mha.out_proj.weight
+🔧 [Safe Convert] Converted 18 parameters to bfloat16
+✅ Model dtype conversion completed, parameter types preserved
+evaluation_strategy = steps
+eval_strategy = steps
+save_strategy = steps
+eval_steps    = 2
+save_steps    = 2
+/work/ISAC/interlat/core_training/train.py:428: FutureWarning: `tokenizer` is deprecated and will be removed in version 5.0.0 for `Trainer.__init__`. Use `processing_class` instead.
+  trainer = Trainer(
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': None, 'pad_token_id': 151643}.
+[RANK 0] Gradient accumulation steps mismatch: GradientAccumulationPlugin has 1, DeepSpeed config has 8. Using DeepSpeed's value.
+[2026-12-01 21:52:13,283] [WARNING] [lr_schedules.py:759:get_lr] Attempting to get learning rate from scheduler before it has started
+🔍 [Optimizer Debug] on_train_begin called
+🔍 [Debug] kwargs keys: ['model', 'processing_class', 'optimizer', 'lr_scheduler', 'train_dataloader', 'eval_dataloader']
+🔍 [Debug] trainer exists: False
+🔍 [Debug] got model: False
+❗️ [Force Fix] Cannot access model
+❗️ Optimizer not created yet or not accessible
+Training starting with model: ModelWithInsertedHiddenState
+  0%|          | 0/4 [00:00<?, ?it/s]🔍 [Optimizer Debug] Checking at the beginning of step 0...
+❗️ Optimizer still not created at step 0
+====================================================================================================
+Parameter Name                           | Shape           | Mean         | Std         
+--------------------------------------------------------------------------------
+/work/ISAC/interlat/core_training/callbacks.py:240: UserWarning: std(): degrees of freedom is <= 0. Correction should be strictly less than the reduction factor (input numel divided by output numel). (Triggered internally at /opt/pytorch/pytorch/aten/src/ATen/native/ReduceOps.cpp:1855.)
+  std = param_data.std().item()
+scale                                    | []              | 2.0020e-01   | nan         
+    → min=2.0020e-01, max=2.0020e-01, NaN=False, Inf=False
+output_scale                             | []              | 1.0010e-01   | nan         
+    → min=1.0010e-01, max=1.0010e-01, NaN=False, Inf=False
+base_model.model.embed_tokens.weight     | [151672, 2560]  | 7.0095e-05   | 2.2583e-02  
+    → min=-2.2461e-01, max=2.4512e-01, NaN=False, Inf=False
+base_model.model.layers.0.self_attn.q_proj.weight | [4096, 2560]    | 5.7817e-06   | 2.3560e-02  
+    → min=-5.9766e-01, max=4.3945e-01, NaN=False, Inf=False
+base_model.model.layers.0.self_attn.k_proj.weight | [1024, 2560]    | 1.3947e-05   | 2.4902e-02  
+    → min=-2.8320e-01, max=2.5586e-01, NaN=False, Inf=False
+base_model.model.layers.0.self_attn.v_proj.weight | [1024, 2560]    | -9.4771e-06  | 2.3193e-02  
+    → min=-1.7383e-01, max=1.4551e-01, NaN=False, Inf=False
+base_model.model.layers.0.self_attn.o_proj.weight | [2560, 4096]    | -5.5432e-06  | 2.1973e-02  
+    → min=-5.2344e-01, max=5.1953e-01, NaN=False, Inf=False
+base_model.model.layers.0.self_attn.q_norm.weight | [128]           | 1.7891e+00   | 6.0156e-01  
+    → min=-1.2512e-02, max=3.7500e+00, NaN=False, Inf=False
+base_model.model.layers.0.self_attn.k_norm.weight | [128]           | 2.3438e+00   | 3.9219e+00  
+    → min=-1.5747e-02, max=4.4000e+01, NaN=False, Inf=False
+base_model.model.layers.0.mlp.gate_proj.weight | [9728, 2560]    | 7.3016e-06   | 2.3926e-02  
+    → min=-4.4531e-01, max=5.3516e-01, NaN=False, Inf=False
+base_model.model.layers.0.mlp.up_proj.weight | [9728, 2560]    | -3.1441e-06  | 2.2339e-02  
+    → min=-3.5156e-01, max=3.1250e-01, NaN=False, Inf=False
+base_model.model.layers.0.mlp.down_proj.weight | [2560, 9728]    | -8.5235e-06  | 2.3560e-02  
+    → min=-5.5859e-01, max=5.8594e-01, NaN=False, Inf=False
+base_model.model.layers.0.input_layernorm.weight | [2560]          | 2.3560e-02   | 9.5825e-03  
+    → min=-8.2031e-02, max=1.9238e-01, NaN=False, Inf=False
+base_model.model.layers.0.post_attention_layernorm.weight | [2560]          | 2.0703e-01   | 3.8574e-02  
+    → min=-1.2988e-01, max=3.6328e-01, NaN=False, Inf=False
+base_model.model.layers.1.self_attn.q_proj.weight | [4096, 2560]    | 6.5938e-07   | 2.1851e-02  
+    → min=-3.8281e-01, max=3.9648e-01, NaN=False, Inf=False
+base_model.model.layers.1.self_attn.k_proj.weight | [1024, 2560]    | 4.0531e-06   | 2.2705e-02  
+    → min=-2.3340e-01, max=2.1387e-01, NaN=False, Inf=False
+base_model.model.layers.1.self_attn.v_proj.weight | [1024, 2560]    | 2.6077e-06   | 2.3560e-02  
+    → min=-1.5039e-01, max=1.5723e-01, NaN=False, Inf=False
+base_model.model.layers.1.self_attn.o_proj.weight | [2560, 4096]    | -2.6077e-06  | 2.2217e-02  
+    → min=-4.1406e-01, max=4.1406e-01, NaN=False, Inf=False
+base_model.model.layers.1.self_attn.q_norm.weight | [128]           | 1.5703e+00   | 5.0000e-01  
+    → min=4.4922e-02, max=4.3125e+00, NaN=False, Inf=False
+base_model.model.layers.1.self_attn.k_norm.weight | [128]           | 1.7500e+00   | 1.1484e+00  
+    → min=-1.0000e+00, max=1.2000e+01, NaN=False, Inf=False
+base_model.model.layers.1.mlp.gate_proj.weight | [9728, 2560]    | -4.3154e-05  | 2.2949e-02  
+    → min=-4.0039e-01, max=2.7539e-01, NaN=False, Inf=False
+base_model.model.layers.1.mlp.up_proj.weight | [9728, 2560]    | -2.2799e-06  | 1.5625e-02  
+    → min=-3.0273e-01, max=3.0469e-01, NaN=False, Inf=False
+base_model.model.layers.1.mlp.down_proj.weight | [2560, 9728]    | -2.6673e-06  | 1.6602e-02  
+    → min=-7.0312e-01, max=7.3047e-01, NaN=False, Inf=False
+base_model.model.layers.1.input_layernorm.weight | [2560]          | 3.9062e-02   | 1.7456e-02  
+    → min=-5.8838e-02, max=2.0703e-01, NaN=False, Inf=False
+base_model.model.layers.1.post_attention_layernorm.weight | [2560]          | 6.2109e-01   | 1.9629e-01  
+    → min=-5.7422e-01, max=4.0938e+00, NaN=False, Inf=False
+base_model.model.norm.weight             | [2560]          | 2.7500e+00   | 4.5508e-01  
+    → min=-2.2949e-02, max=9.7500e+00, NaN=False, Inf=False
+base_model.lm_head.weight                | [151672, 2560]  | 7.0095e-05   | 2.2583e-02  
+    → min=-2.2461e-01, max=2.4512e-01, NaN=False, Inf=False
+hidden_mha.in_proj_weight                | [7680, 2560]    | -7.5251e-07  | 8.0566e-03  
+    → min=-1.3977e-02, max=1.3977e-02, NaN=False, Inf=False
+hidden_mha.in_proj_bias                  | [7680]          | 0.0000e+00   | 0.0000e+00  
+    → min=0.0000e+00, max=0.0000e+00, NaN=False, Inf=False
+hidden_mha.out_proj.weight               | [2560, 2560]    | 2.4587e-06   | 1.9775e-02  
+    → min=-3.4180e-02, max=3.4180e-02, NaN=False, Inf=False
+hidden_mha.out_proj.bias                 | [2560]          | 0.0000e+00   | 0.0000e+00  
+    → min=0.0000e+00, max=0.0000e+00, NaN=False, Inf=False
+pre_ln.weight                            | [2560]          | 1.0000e+00   | 0.0000e+00  
+    → min=1.0000e+00, max=1.0000e+00, NaN=False, Inf=False
+pre_ln.bias                              | [2560]          | 0.0000e+00   | 0.0000e+00  
+    → min=0.0000e+00, max=0.0000e+00, NaN=False, Inf=False
+post_ln.weight                           | [2560]          | 1.0000e+00   | 0.0000e+00  
+    → min=1.0000e+00, max=1.0000e+00, NaN=False, Inf=False
+post_ln.bias                             | [2560]          | 0.0000e+00   | 0.0000e+00  
+    → min=0.0000e+00, max=0.0000e+00, NaN=False, Inf=False
+adaptive_proj.scale                      | []              | 2.0020e-01   | nan         
+    → min=2.0020e-01, max=2.0020e-01, NaN=False, Inf=False
+adaptive_proj.output_scale               | []              | 1.0010e-01   | nan         
+    → min=1.0010e-01, max=1.0010e-01, NaN=False, Inf=False
+adaptive_proj.proj.0.weight              | [2560, 2560]    | 1.0908e-05   | 2.0020e-02  
+    → min=-1.0156e-01, max=9.9121e-02, NaN=False, Inf=False
+adaptive_proj.proj.0.bias                | [2560]          | 0.0000e+00   | 0.0000e+00  
+    → min=0.0000e+00, max=0.0000e+00, NaN=False, Inf=False
+adaptive_proj.proj.2.weight              | [2560]          | 1.0000e+00   | 0.0000e+00  
+    → min=1.0000e+00, max=1.0000e+00, NaN=False, Inf=False
+adaptive_proj.proj.2.bias                | [2560]          | 0.0000e+00   | 0.0000e+00  
+    → min=0.0000e+00, max=0.0000e+00, NaN=False, Inf=False
+adaptive_proj.proj.3.weight              | [2560, 2560]    | 1.1409e-07   | 1.9741e-04  
+    → min=-3.4142e-04, max=3.4142e-04, NaN=False, Inf=False
+adaptive_proj.proj.3.bias                | [2560]          | 0.0000e+00   | 0.0000e+00  
+    → min=0.0000e+00, max=0.0000e+00, NaN=False, Inf=False
+================================================================================
+ 25%|██▌       | 1/4 [00:09<00:27,  9.25s/it] 50%|█████     | 2/4 [00:15<00:14,  7.31s/it]
+  0%|          | 0/2 [00:00<?, ?it/s][A                                             
+                                     [A{'eval_loss': 19.74219512939453, 'eval_runtime': 0.4072, 'eval_samples_per_second': 7.367, 'eval_steps_per_second': 4.911, 'epoch': 0.52}
+ 50%|█████     | 2/4 [00:15<00:14,  7.31s/it]
+100%|██████████| 2/2 [00:00<00:00, 27.20it/s][A
+===== Eval Loss Breakdown =====
+eval_ce_loss: 19.827480
+eval_total_loss: 19.827480
+
+                                             [A/usr/local/lib/python3.12/dist-packages/torch/distributed/distributed_c10d.py:4814: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+ 75%|███████▌  | 3/4 [00:27<00:09,  9.45s/it]100%|██████████| 4/4 [00:32<00:00,  7.69s/it]
+  0%|          | 0/2 [00:00<?, ?it/s][A                                             
+                                     [A{'eval_loss': 19.0322208404541, 'eval_runtime': 0.3698, 'eval_samples_per_second': 8.114, 'eval_steps_per_second': 5.409, 'epoch': 1.0}
+100%|██████████| 4/4 [00:32<00:00,  7.69s/it]
+100%|██████████| 2/2 [00:00<00:00, 27.85it/s][A
+===== Eval Loss Breakdown =====
+eval_ce_loss: 19.136925
+eval_total_loss: 19.136925
+
+                                             [A                                             {'train_runtime': 38.1094, 'train_samples_per_second': 1.679, 'train_steps_per_second': 0.105, 'train_loss': 19.550689697265625, 'epoch': 1.0}
+100%|██████████| 4/4 [00:38<00:00,  7.69s/it]Loss curve saved to runs/check-text/loss_curve.png
+Training completed. Gradient log saved to gradient_log.txt
+100%|██████████| 4/4 [00:38<00:00,  9.54s/it]
+ISAC peak GPU memory: allocated 25.6 GiB, reserved 31.5 GiB
+[rank0]:[W1201 21:53:05.784860323 ProcessGroupNCCL.cpp:1534] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())

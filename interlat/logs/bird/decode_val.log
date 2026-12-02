@@ -1,0 +1,54 @@
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[decode] sender Qwen/Qwen3-4B, output matrix model.embed_tokens.weight (151936, 2560)
+
+--- train-127-n0 (movie_platform), match 97%
+NOTE:    Join the `ratings` table with the `movies` table on `ratings.movie_id = movies.movie_id` to find the rating for "Freaks" (movie_title = 'Freaks') with `rating_score = 4` and `rating_timestamp_utc = '2013-05-04 06:33:32'`. Use the `user_id` from the `ratings` table to identify the user. The `ratings` table also contains the `user_id` of the person who gave the rating. Make sure to filter using the exact column names and values provided.
+DECODED: Join the `ratings` table with the `movies` table on `ratings.movie_id = movies.movie_id` to find the movie for "Freaks" (where_title = 'Freaks') with `rating_score = 4` and `rating_timestamp_utc = '2013-05-04 06:33:32'`. Use the `user_id` from the `ratings` table to identify the user. The `user` table also contains the `user_id` of the person who gave the rating. Ensure sure to filter using the exact column names and values provided.
+
+--- train-127-n1 (movie_platform), match 98%
+NOTE:    Join the `ratings` table with the `movies` table on `ratings.movie_id = movies.movie_id` to find the movie titled "Freaks". Filter where `ratings.rating_score = 4` and `ratings.rating_timestamp_utc = '2013-05-04 06:33:32'`. Use the `user_id` from the `ratings` table to get the user who gave the rating. The `user_id` is from the `ratings` table, not the `lists_users` or `ratings_users` tables. Ensure the `movie_title` is exactly 'Freaks' and the timestamp matches exactly.
+DECODED: Join the `ratings` table with the `movies` table on `ratings.movie_id = movies.movie_id` to find the movie " "Freaks". Filter where `ratings.rating_score = 4` and `ratings.rating_timestamp_utc = '2013-05-04 06:33:32'`. Use the `user_id` from the `ratings` table to get the user ID gave the rating. The `user_id` is directly the `ratings` table, not the `lists_users` or `ratings_users` tables. Ensure the `movie_title` is exactly 'Freaks' and the timestamp matches exactly.
+
+--- train-127-n2 (movie_platform), match 99%
+NOTE:    Join the `ratings` table with the `movies` table on `ratings.movie_id = movies.movie_id` to find the movie "Freaks" (where `movies.movie_title = 'Freaks'`). Filter for `ratings.rating_score = 4` and `ratings.rating_timestamp_utc = '2013-05-04 06:33:32'`. The result will be the `user_id` of the person who gave the rating. Use the `ratings_users` table to get the user's ID if needed, but the `ratings` table already contains the `user_id` directly. Ensure to use backticks for column names with spaces.
+DECODED: Join the `ratings` table with the `movies` table on `ratings.movie_id = movies.movie_id` to find the movie "Freaks" (where `movies.movie_title = 'Freaks'`). Filter for `ratings.rating_score = 4` and `ratings.rating_timestamp_utc = '2013-05-04 06:33:32'`. The ` will be the `user_id` of the person who gave the rating. Use the `ratings_users` table to get the user's ID if needed, but the `ratings` table already contains the `user_id` directly. Ensure to use backticks for column names with spaces.
+[decode] 100/439 questions
+[decode] 200/439 questions
+[decode] 300/439 questions
+[decode] 400/439 questions
+
+[decode] {
+ "questions": 439,
+ "notes": 1756,
+ "tokens": 238389,
+ "top1_match_all": 97.16,
+ "notes_decoded_exactly": 3.3,
+ "special_tokens_in_decoded": 113,
+ "by_class": {
+  "name_first": {
+   "tokens": 28870,
+   "top1_match": 97.92,
+   "mean_p_written": 0.9593,
+   "mean_entropy": 0.089
+  },
+  "name_rest": {
+   "tokens": 20322,
+   "top1_match": 99.58,
+   "mean_p_written": 0.9921,
+   "mean_entropy": 0.0165
+  },
+  "other": {
+   "tokens": 189197,
+   "top1_match": 96.78,
+   "mean_p_written": 0.9389,
+   "mean_entropy": 0.136
+  }
+ },
+ "schema_names_in_note": 11501,
+ "schema_names_kept_in_decoded": 98.88,
+ "gold_names": 10040,
+ "gold_names_in_note": 93.5,
+ "gold_names_in_decoded": 92.98,
+ "entropy_check_max_abs_diff": 0.00179
+}

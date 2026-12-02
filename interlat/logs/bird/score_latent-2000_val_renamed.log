@@ -1,0 +1,73 @@
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[eval] part 0/1: 439 questions, 5707 generations to do, 0 already done
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  7.66it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  8.65it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  8.47it/s]
+[eval] prompt check passed (72 tokens, slot at 66); tail: ': <|endoftext|><|im_end|>\n<|im_start|>assistant\n'
+[eval] 16/5707 in 10s, ETA 56.9 min
+[eval] 176/5707 in 378s, ETA 198.0 min
+[eval] 336/5707 in 524s, ETA 139.5 min
+/work/ISAC/scripts/bird/../../interlat/core_training/hidden_model/custom_model.py:210: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+[eval] 496/5707 in 781s, ETA 136.8 min
+[eval] 656/5707 in 944s, ETA 121.1 min
+[eval] 816/5707 in 1113s, ETA 111.1 min
+[eval] 976/5707 in 1280s, ETA 103.4 min
+[eval] 1136/5707 in 1447s, ETA 97.1 min
+[eval] 1296/5707 in 1644s, ETA 93.3 min
+[eval] 1456/5707 in 1822s, ETA 88.7 min
+[eval] 1616/5707 in 2298s, ETA 96.9 min
+[eval] 1776/5707 in 2638s, ETA 97.3 min
+[eval] 1936/5707 in 2877s, ETA 93.4 min
+[eval] 2096/5707 in 3105s, ETA 89.2 min
+[eval] 2256/5707 in 3297s, ETA 84.1 min
+[eval] 2416/5707 in 3480s, ETA 79.0 min
+[eval] 2576/5707 in 3677s, ETA 74.5 min
+Traceback (most recent call last):
+  File "/work/ISAC/scripts/bird/eval_actor.py", line 384, in <module>
+    main()
+  File "/work/ISAC/scripts/bird/eval_actor.py", line 334, in main
+    built = [build(*w) for w in chunk]
+             ^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/utils/_contextlib.py", line 120, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/work/ISAC/scripts/bird/eval_actor.py", line 303, in build
+    h = rows_of(other, j)
+        ^^^^^^^^^^^^^^^^^
+  File "/work/ISAC/scripts/bird/eval_actor.py", line 185, in rows_of
+    n = notes[qid][j]
+        ~~~~~~~~~~^^^
+KeyError: 1
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+[eval] part 0/1: 439 questions, 3059 generations to do, 2640 already done
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 83.69it/s]
+[eval] prompt check passed (72 tokens, slot at 66); tail: ': <|endoftext|><|im_end|>\n<|im_start|>assistant\n'
+/work/ISAC/scripts/bird/../../interlat/core_training/hidden_model/custom_model.py:210: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+[eval] 16/3059 in 53s, ETA 168.4 min
+[eval] 176/3059 in 232s, ETA 63.3 min
+[eval] 336/3059 in 431s, ETA 58.2 min
+[eval] 496/3059 in 667s, ETA 57.5 min
+[eval] 656/3059 in 868s, ETA 53.0 min
+[eval] 816/3059 in 1091s, ETA 50.0 min
+[eval] 976/3059 in 1278s, ETA 45.5 min
+[eval] 1136/3059 in 1475s, ETA 41.6 min
+[eval] 1296/3059 in 1667s, ETA 37.8 min
+[eval] 1456/3059 in 1888s, ETA 34.7 min
+[eval] 1616/3059 in 2091s, ETA 31.1 min
+[eval] 1776/3059 in 2331s, ETA 28.1 min
+[eval] 1936/3059 in 2545s, ETA 24.6 min
+[eval] 2096/3059 in 2820s, ETA 21.6 min
+[eval] 2256/3059 in 3446s, ETA 20.4 min
+[eval] 2416/3059 in 3661s, ETA 16.2 min
+[eval] 2576/3059 in 3851s, ETA 12.0 min
+[eval] 2736/3059 in 4155s, ETA 8.2 min
+[eval] 2896/3059 in 4375s, ETA 4.1 min
+[eval] 3056/3059 in 4635s, ETA 0.1 min
+[eval] part 0/1 done: 3059 generations in 4646s
+[eval] 5699 rows in results_bird/bird-4b-latent-s1-2000-val-renamed
+  latent  accuracy   0.1%  runs   0.1%  (439 questions, 1756 rows)  {'all': 0.06}
+  wrong   accuracy   0.0%  runs   0.0%  (437 questions, 1748 rows)  {'all': 0.0}
+  text    accuracy   8.8%  runs  11.2%  (439 questions, 1756 rows)  {'all': 8.77}
+  none    accuracy   0.0%  runs   0.0%  (439 questions, 439 rows)  {'all': 0.0}

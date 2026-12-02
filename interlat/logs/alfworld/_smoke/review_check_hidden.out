@@ -1,0 +1,22 @@
+worst-case set: the 64 longest of 64 examples -> data/alfworld/train/smoke64/worst_data_nogoal.json
+check worst case (latent, the longest examples): exit 0  ([2026-12-01T23:09:11Z] train check-worst finished; checkpoints: 1, size 2.0G)
+check latent: exit 0  ([2026-12-01T23:10:40Z] train check-latent finished; checkpoints: 1, size 2.0G)
+check text: exit 0  ([2026-12-01T23:11:58Z] train check-text finished; checkpoints: 1, size 2.0G)
+
+worst case (latent actor on the longest examples only, padded to the full length):
+  largest memory allocated in a process: 31.7 GiB = 40% of the card (must stay under 92%); 1 process(es) reported
+  ran: yes; sampled GPU peak MiB: n/a; lowest free RAM 60827 MiB
+
+actor    ran   GPU peak MiB (per card)            RAM free min  s/step  3,000 steps  cost   
+latent   yes   n/a                                68654 MiB     10.0    8.4 h        $73    
+         of which validation, saves: 3 min
+         largest memory allocated in a process: 28.8 GiB
+text     yes   n/a                                70024 MiB     5.0     4.2 h        $37    
+         of which validation, saves: 3 min
+         largest memory allocated in a process: 25.6 GiB
+card memory: 81920 MiB each; these two runs pass with every card's sampled peak under 92% of it
+RAM: no container limit found, so 'RAM free min' is the whole machine's free memory
+s/step is the mean of the last few steps and their batches differ in length: read the hours as +-25%
+
+RESULT: PASS: start the run (POD.md step 5)
+CHECK-EXIT 0

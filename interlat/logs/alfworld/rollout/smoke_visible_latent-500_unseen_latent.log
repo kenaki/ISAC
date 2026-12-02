@@ -1,0 +1,368 @@
+[rollout] alfworld-4b-nogoal-latent-s1 step 500 | unseen (134 games) | arm latent | goal visible | hidden_greedy seed 0 -> results_alfworld/_smoke/alfworld-4b-nogoal-latent-s1-500-goalvisible/unseen/latent
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+
+Starting iteration 1 at 2026-12-02 07:44:48
+{'agent_class': 'HiddenAgent', 'config': {'model_name': 'hidden/qwen3-1796197488', 'temperature': 0.0, 'max_new_tokens': 100, 'top_p': 1.0}}
+alfworld-4b-nogoal-latent-s1/checkpoint-500
+Initializing AlfredTWEnv...
+  0%|          | 0/341 [00:00<?, ?it/s]100%|██████████| 341/341 [00:00<00:00, 3767.15it/s]
+Overall we have 134 games in split=train
+Training with 134 games
+Loading tensor data from data/alfworld/rollout/full
+Loaded 134 records.
+Converting Dataset to Pandas:   0%|          | 0/1 [00:00<?, ?it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  2.45it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  2.45it/s]
+Optimized converting 134 nested arrays with plan text...
+Successfully converted: 134/134 arrays
+Building id_to_data:   0%|          | 0/134 [00:00<?, ?it/s]Building id_to_data: 100%|██████████| 134/134 [00:00<00:00, 48016.81it/s]
+Optimized conversion completed in 0.37 seconds
+Sample tensor shape: torch.Size([539, 2560])
+Sample tensor dtype: torch.float32
+Sample plan: To solve the task **"look at bowl under the desklamp"**, you need to follow a logical plan that invo...
+[set_model] source_type=hf_export, device=cuda, dtype=torch.bfloat16
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 26.28it/s]
+不存在 hidden_mha_state_small.pt，回退到 hidden_mha_state.pt
+[hf_export] Found adaptive_proj in hidden_mha_state, loading directly.
+[hf_export] model has no attribute 'input_projector', skip loading it.
+MHA层参数量: 26,224,640 (50.0MB)
+AdaptiveProjection参数量: 13,117,442 (25.0MB)
+LayerNorm层参数量: 10,240 (0.0MB)
+InputProjector层参数量: 9,177,600 (17.5MB)
+Tracing agent input/output to results_alfworld/_smoke/alfworld-4b-nogoal-latent-s1-500-goalvisible/unseen/latent/part0-27/trace.txt
+  0%|          | 0/5 [00:00<?, ?it/s]Processed hidden_state shape: torch.Size([539, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task is to look at the bowl under the desklamp. First, I need to locate the desklamp to find the bowl.
+Action: go to shelf 1
+Attempting action: 'go to shelf 1'
+Observation: Observation: You arrive at shelf 1. On the shelf 1, you see a pencil 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The desklamp is not on shelf 1, but I should check all shelves systematically to find it.
+Action: go to shelf 2
+Attempting action: 'go to shelf 2'
+Observation: Observation: You arrive at shelf 2. On the shelf 2, you see a pen 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Shelf 2 also does not have the desklamp. I must continue searching the shelves.
+Action: go to shelf 3
+Attempting action: 'go to shelf 3'
+Observation: Observation: You arrive at shelf 3. On the shelf 3, you see a desklamp 1, and a pencil 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I have found the desklamp on shelf 3. However, the bowl is not here. I need to find the bowl, which is likely to be on a desk.
+Action: go to shelf 4
+Attempting action: 'go to shelf 4'
+Observation: Observation: You arrive at shelf 4. On the shelf 4, you see a alarmclock 2, and a pencil 3.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Shelf 4 does not have the bowl either. I should keep looking.
+Action: go to shelf 5
+Attempting action: 'go to shelf 5'
+Observation: Observation: You arrive at shelf 5. On the shelf 5, you see a creditcard 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: No bowl on shelf 5. I need to check the last shelf.
+Action: go to shelf 6
+Attempting action: 'go to shelf 6'
+Observation: Observation: You arrive at shelf 6. On the shelf 6, you see nothing.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Shelf 6 is empty. The bowl is not on any of the shelves. I should check the garbagecan, as sometimes items are mistakenly placed there.
+Action: go to garbagecan 1
+Attempting action: 'go to garbagecan 1'
+Observation: Observation: You arrive at garbagecan 1. On the garbagecan 1, you see nothing.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The garbagecan is empty. The next logical place to look for the bowl would be the drawers, starting with the closest one.
+Action: go to drawer 1
+Attempting action: 'go to drawer 1'
+Observation: Observation: You arrive at drawer 1. The drawer 1 is closed.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Drawer 1 is closed. I need to open it to check for the bowl.
+Action: open drawer 1
+Attempting action: 'open drawer 1'
+Observation: Observation: You open the drawer 1. The drawer 1 is open. In it, you see a cellphone 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The bowl is not in drawer 1. I should close it and continue searching.
+Action: close drawer 1
+Attempting action: 'close drawer 1'
+Observation: Observation: You close the drawer 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Moving on to the next drawer to continue the search.
+Action: go to drawer 2
+Attempting action: 'go to drawer 2'
+Observation: Observation: You arrive at drawer 2. On the drawer 2, you see a keychain 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Drawer 2 has a keychain but no bowl. I'll close it and keep looking.
+Action: go to drawer 3
+Attempting action: 'go to drawer 3'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There is nothing in drawer 3. I need to check the next one.
+Action: go to drawer 4
+Attempting action: 'go to drawer 4'
+Observation: Observation: You arrive at drawer 4. The drawer 4 is closed.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Drawer 4 is closed. Let's open it to see if the bowl is inside.
+Action: open drawer 4
+Attempting action: 'open drawer 4'
+Observation: Observation: You open the drawer 4. The drawer 4 is open. In it, you see nothing.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The bowl is not in drawer 4. I'll close it and move on.
+Action: close drawer 4
+Attempting action: 'close drawer 4'
+Observation: Observation: You close the drawer 4.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I'll check drawer 5 next.
+Action: go to drawer 5
+Attempting action: 'go to drawer 5'
+Observation: Observation: You arrive at drawer 5. On the drawer 5, you see nothing.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Drawer 5 is empty. I'll close it and continue the search.
+Action: go to drawer 6
+Attempting action: 'go to drawer 6'
+Observation: Observation: You arrive at drawer 6. The drawer 6 is closed.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Drawer 6 is closed. I need to open it to look for the bowl.
+Action: open drawer 6
+Attempting action: 'open drawer 6'
+Observation: Observation: You open the drawer 6. The drawer 6 is open. In it, you see a book 2, and a pen 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The bowl is not in drawer 6. I'll close it and keep searching.
+Action: close drawer 6
+Attempting action: 'close drawer 6'
+Observation: Observation: You close the drawer 6.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The desk is another place where the bowl might be. I'll start with desk 1.
+Action: go to desk 1
+Attempting action: 'go to desk 1'
+Observation: Observation: You arrive at desk 1. On the desk 1, you see a alarmclock 1, a desklamp 1, a mug 1, and a pencil 1.
+ 20%|██        | 1/5 [02:03<08:14, 123.67s/it]Processed hidden_state shape: torch.Size([642, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to examine the CD with the desklamp. First, I need to locate the desklamp to see if the CD is nearby.
+Action: go to bed 1
+Attempting action: 'go to bed 1'
+Observation: Observation: You arrive at bed 1. On the bed 1, you see a book 2, a book 1, a laptop 2, a laptop 1, a pillow 3, a pillow 2, and a pillow 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The desklamp is not on bed 1. I should continue searching the room for the desklamp.
+Action: go to desk 1
+Attempting action: 'go to desk 1'
+Observation: Observation: You arrive at desk 1. On the desk 1, you see a cd 2, a creditcard 2, and a desklamp 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I have found the desklamp on desk 1. However, the CD I need to examine is not here. I should look for the CD on the other desk.
+Action: go to desk 2
+Attempting action: 'go to desk 2'
+Observation: Observation: You arrive at desk 2. On the desk 2, you see a alarmclock 2, a bowl 1, a mug 3, and a mug 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The CD is not on desk 2. I should continue searching other areas of the room.
+Action: go to drawer 1
+Attempting action: 'go to drawer 1'
+Observation: Observation: You arrive at drawer 1. The drawer 1 is closed.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The drawer is closed. I need to open it to check for the CD.
+Action: open drawer 1
+Attempting action: 'open drawer 1'
+Observation: Observation: You open the drawer 1. The drawer 1 is open. In it, you see a creditcard 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The CD is not in drawer 1. I should close this drawer and keep looking.
+Action: close drawer 1
+Attempting action: 'close drawer 1'
+Observation: Observation: You close the drawer 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I should check the next drawer for the CD.
+Action: go to drawer 2
+Attempting action: 'go to drawer 2'
+Observation: Observation: You arrive at drawer 2. On the drawer 2, you see a pen 1, and a pencil 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The CD is not in drawer 2. I'll move on to the next one.
+Action: go to drawer 3
+Attempting action: 'go to drawer 3'
+Observation: Observation: Nothing happens.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Drawer 3 is empty. I need to continue searching the room.
+Action: go to drawer 4
+Attempting action: 'go to drawer 4'
+Observation: Observation: You arrive at drawer 4. The drawer 4 is closed.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The drawer is closed. I'll open it to search for the CD.
+Action: open drawer 4
+Attempting action: 'open drawer 4'
+Observation: Observation: You open the drawer 4. The drawer 4 is open. In it, you see nothing.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The CD is not in drawer 4. I should close it and keep looking.
+Action: close drawer 4
+Attempting action: 'close drawer 4'
+Observation: Observation: You close the drawer 4.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I'll check the next drawer for the CD.
+Action: go to drawer 5
+Attempting action: 'go to drawer 5'
+Observation: Observation: You arrive at drawer 5. On the drawer 5, you see a cellphone 2, and a pen 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The CD is not in drawer 5. I'll move on to the last drawer.
+Action: go to drawer 6
+Attempting action: 'go to drawer 6'
+Observation: Observation: You arrive at drawer 6. The drawer 6 is closed.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The drawer is closed. I need to open it to check for the CD.
+Action: open drawer 6
+Attempting action: 'open drawer 6'
+Observation: Observation: You open the drawer 6. The drawer 6 is open. In it, you see a cellphone 1, and a keychain 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The CD is not in drawer 6. I should close this drawer and continue searching.
+Action: close drawer 6
+Attempting action: 'close drawer 6'
+Observation: Observation: You close the drawer 6.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I should check the shelf 1 for the CD.
+Action: go to shelf 1
+Attempting action: 'go to shelf 1'
+Observation: Observation: You arrive at shelf 1. On the shelf 1, you see a mug 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The CD is not on shelf 1. I'll check the next shelf.
+Action: go to shelf 2
+Attempting action: 'go to shelf 2'
+Observation: Observation: You arrive at shelf 2. On the shelf 2, you see nothing.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Shelf 2 is empty. I need to keep looking.
+Action: go to shelf 3
+Attempting action: 'go to shelf 3'
+Observation: Observation: You arrive at shelf 3. On the shelf 3, you see a desklamp 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I have found the desklamp again, but the CD is not here. I should continue searching.
+Action: go to shelf 4
+Attempting action: 'go to shelf 4'
+Observation: Observation: You arrive at shelf 4. On the shelf 4, you see a alarmclock 1, and a pencil 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The CD is not on shelf 4. I'll move on to the next shelf.
+Action: go to shelf 5
+Attempting action: 'go to shelf 5'
+Observation: Observation: You arrive at shelf 5. On the shelf 5, you see a creditcard 3.
+ 40%|████      | 2/5 [04:03<06:04, 121.65s/it]Processed hidden_state shape: torch.Size([588, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find two pillows to complete the task. The first place to check for a pillow is the armchair, as it is a common place where pillows might be found in a living room.
+Action: go to armchair 1
+Attempting action: 'go to armchair 1'
+Observation: Observation: You arrive at armchair 1. On the armchair 1, you see a pillow 2, a pillow 1, and a remotecontrol 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There are two pillows on the armchair. I will take one of them to start fulfilling the task.
+Action: take pillow 1 from armchair 1
+Attempting action: 'take pillow 1 from armchair 1'
+Observation: Observation: You pick up the pillow 1 from the armchair 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: With one pillow in hand, I need to place it on the sofa as instructed. I will navigate to the sofa to do so.
+Action: go to sofa 1
+Attempting action: 'go to sofa 1'
+Observation: Observation: You arrive at sofa 1. On the sofa 1, you see nothing.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The sofa is empty, which is perfect for placing the pillow without having to move anything else.
+Action: put pillow 1 in/on sofa 1
+Attempting action: 'put pillow 1 in/on sofa 1'
+Observation: Observation: You put the pillow 1 in/on the sofa 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I have placed one pillow on the sofa. I need to return to the armchair to retrieve the second pillow.
+Action: go to armchair 1
+Attempting action: 'go to armchair 1'
+Observation: Observation: You arrive at armchair 1. On the armchair 1, you see a pillow 2, and a remotecontrol 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The second pillow is still here. I will take it to complete the task.
+Action: take pillow 2 from armchair 1
+Attempting action: 'take pillow 2 from armchair 1'
+Observation: Observation: You pick up the pillow 2 from the armchair 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Now that I have the second pillow, I need to go back to the sofa to place it there as well.
+Action: go to sofa 1
+Attempting action: 'go to sofa 1'
+Observation: Observation: You arrive at sofa 1. On the sofa 1, you see a pillow 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The first pillow is already on the sofa. I will place the second pillow next to it to finish the task.
+Action: put pillow 2 in/on sofa 1
+Attempting action: 'put pillow 2 in/on sofa 1'
+Observation: Observation: You put the pillow 2 in/on the sofa 1.
+ 60%|██████    | 3/5 [05:03<03:06, 93.14s/it] Processed hidden_state shape: torch.Size([482, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the pan that I am supposed to cool. I should look around the room to find it.
+Action: go to toaster 1
+Attempting action: 'go to toaster 1'
+Observation: Observation: You arrive at toaster 1. On the toaster 1, you see nothing.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The toaster is not where the pan is located, but I checked it to make sure nothing was on it that I might need later.
+Action: go to stoveburner 1
+Attempting action: 'go to stoveburner 1'
+Observation: Observation: You arrive at stoveburner 1. On the stoveburner 1, you see a pot 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There is a pot on stoveburner 1, not the pan I'm looking for. I should continue searching the other burners.
+Action: go to stoveburner 2
+Attempting action: 'go to stoveburner 2'
+Observation: Observation: You arrive at stoveburner 2. On the stoveburner 2, you see a pan 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I found the pan on stoveburner 2. I need to take it so I can proceed to cool it.
+Action: take pan 1 from stoveburner 2
+Attempting action: 'take pan 1 from stoveburner 2'
+Observation: Observation: You pick up the pan 1 from the stoveburner 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: To cool the pan, I should use the fridge. I need to go to the fridge to do this.
+Action: go to fridge 1
+Attempting action: 'go to fridge 1'
+Observation: Observation: You arrive at fridge 1. The fridge 1 is closed.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The fridge is closed. I need to open it to cool the pan inside.
+Action: cool pan 1 with fridge 1
+Attempting action: 'cool pan 1 with fridge 1'
+Observation: Observation: You cool the pan 1 using the fridge 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Now that the pan is cooled, I need to place it on a countertop. I should find a clear space to put the pan down.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a mug 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: There is a mug on countertop 1, but there seems to be enough space to place the pan down without disturbing the mug.
+Action: put pan 1 in/on countertop 1
+Attempting action: 'put pan 1 in/on countertop 1'
+Observation: Observation: You put the pan 1 in/on the countertop 1.
+ 80%|████████  | 4/5 [06:03<01:20, 80.32s/it]Processed hidden_state shape: torch.Size([514, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the spatula to clean it. I will start by checking the nearest countertop for the spatula.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a bowl 1, a cup 1, a egg 2, a mug 2, and a peppershaker 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The spatula is not on countertop 1, but there are other items here. I should check the next countertop for the spatula.
+Action: go to countertop 2
+Attempting action: 'go to countertop 2'
+Observation: Observation: You arrive at countertop 2. On the countertop 2, you see a creditcard 2, a dishsponge 1, a glassbottle 1, a knife 1, a lettuce 1, and a statue 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Countertop 2 also does not have the spatula. I need to continue searching the countertops.
+Action: go to countertop 3
+Attempting action: 'go to countertop 3'
+Observation: Observation: You arrive at countertop 3. On the countertop 3, you see a bowl 2, a bread 1, a butterknife 2, a cellphone 1, a houseplant 1, a knife 2, a soapbottle 2, a spatula 1, a tomato 2, a vase 3, and a vase 2.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I have found the spatula on countertop 3. I need to pick it up to clean it.
+Action: take spatula 1 from countertop 3
+Attempting action: 'take spatula 1 from countertop 3'
+Observation: Observation: You pick up the spatula 1 from the countertop 3.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: Now that I have the spatula, I need to clean it. The sink is the best place to wash utensils.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a spoon 1, and a tomato 3.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I'm at the sink. I will use it to clean the spatula thoroughly.
+Action: clean spatula 1 with sinkbasin 1
+Attempting action: 'clean spatula 1 with sinkbasin 1'
+Observation: Observation: You clean the spatula 1 using the sinkbasin 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The spatula is clean now. I need to store it in a drawer. I will start with the first drawer.
+Action: go to drawer 1
+Attempting action: 'go to drawer 1'
+Observation: Observation: You arrive at drawer 1. The drawer 1 is closed.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The drawer is closed. I need to open it to put the spatula inside.
+Action: open drawer 1
+Attempting action: 'open drawer 1'
+Observation: Observation: You open the drawer 1. The drawer 1 is open. In it, you see a fork 1.
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The drawer is open and I see there is space for the spatula. I will place the spatula inside neatly.
+Action: put spatula 1 in/on drawer 1
+Attempting action: 'put spatula 1 in/on drawer 1'
+Observation: Observation: You put the spatula 1 in/on the drawer 1.
+100%|██████████| 5/5 [07:09<00:00, 75.03s/it]100%|██████████| 5/5 [07:09<00:00, 85.89s/it]
+Iteration 1 completed.
+Output saved to results_alfworld/_smoke/alfworld-4b-nogoal-latent-s1-500-goalvisible/unseen/latent/part0-27
+Average reward: 0.6000
+Success rate: 0.6000
+latent                                     3/  5 won =  60.0%  (partial)  ended {'success': 3, 'max_steps': 2}  steps when won 8.3  84.2 s/game

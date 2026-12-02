@@ -1,0 +1,353 @@
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+ISAC: GPU memory capped at 0.60 of 122 GiB
+[Before overrides]
+save_total_limit = 20
+save_steps       = 3
+load_best_model_at_end = False
+[After overrides]
+save_total_limit = 20
+save_steps       = 3
+load_best_model_at_end = False
+Output_dir: runs/check-worst
+GPU NVIDIA GB10 supports bfloat16, using bf16 mixed precision
+model_path: runs/_tiny/qwen3-2560-2layer
+Loading model from Hugging Face or local path...
+Model_path: runs/_tiny/qwen3-2560-2layer
+Loading model from runs/_tiny/qwen3-2560-2layer
+`torch_dtype` is deprecated! Use `dtype` instead!
+🔧 [Safe Convert] Converting model to bfloat16...
+🔧 [Safe Convert] Converted 0 parameters to bfloat16
+ISAC mix_order: paper
+ISAC pure_channel_prob: 0.0
+ISAC slot shares: all_text=0.09090909090909091 all_latent=0.09090909090909091
+ISAC sep_mode: js margin=0.05 weight=0.5
+ISAC baseline_mode: none
+Created model with 1024 prepended hidden states
+Prepended states learnable: False
+Prepend position: first_human
+Using hidden states from dataset, not random initialization
+use_position_tracking is: True
+DEBUG: Added 3 special tokens.
+DEBUG: Tokenizer vocab size after adding special tokens: 151672
+DEBUG: ID for <bop>: 151670, type: <class 'int'>
+DEBUG: ID for <eop>: 151671, type: <class 'int'>
+DEBUG: Model embedding layer resized.
+Loading tensor data from data/alfworld/train/smoke64/hidden
+Loaded 64 records.
+Converting Dataset to Pandas:   0%|          | 0/1 [00:00<?, ?it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  9.04it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  9.02it/s]
+Optimized converting 64 nested arrays with plan text...
+Successfully converted: 64/64 arrays
+Building id_to_data:   0%|          | 0/64 [00:00<?, ?it/s]Building id_to_data: 100%|██████████| 64/64 [00:00<00:00, 65296.88it/s]
+Optimized conversion completed in 0.06 seconds
+Sample tensor shape: torch.Size([572, 2560])
+Sample tensor dtype: torch.bfloat16
+Sample plan: Sure! Here's a general plan to solve the task of **"putting a toiletpaper in toiletpaperhanger"** in...
+data_args.data_path: data/alfworld/train/smoke64/worst_data.json
+🔧 [Safe Move] Moving model to device cuda...
+  🔧 Moved param: .scale
+  🔧 Moved param: .output_scale
+  🔧 Moved param: base_model.model.embed_tokens.weight
+  🔧 Moved param: base_model.model.layers.0.self_attn.q_proj.weight
+  🔧 Moved param: base_model.model.layers.0.self_attn.k_proj.weight
+🔧 [Safe Move] Moved 43 parameters to cuda
+ISAC per-device train batch: 2
+🔧 Safely converting model to bfloat16...
+🔧 [Safe Convert] Converting model to bfloat16...
+  🔧 Converted param: .scale
+  🔧 Converted param: .output_scale
+  🔧 Converted param: hidden_mha.in_proj_weight
+  🔧 Converted param: hidden_mha.in_proj_bias
+  🔧 Converted param: hidden_mha.out_proj.weight
+🔧 [Safe Convert] Converted 18 parameters to bfloat16
+✅ Model dtype conversion completed, parameter types preserved
+evaluation_strategy = steps
+eval_strategy = steps
+save_strategy = steps
+eval_steps    = 3
+save_steps    = 3
+/work/ISAC/interlat/core_training/train.py:428: FutureWarning: `tokenizer` is deprecated and will be removed in version 5.0.0 for `Trainer.__init__`. Use `processing_class` instead.
+  trainer = Trainer(
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': None, 'pad_token_id': 151643}.
+[RANK 0] Gradient accumulation steps mismatch: GradientAccumulationPlugin has 1, DeepSpeed config has 8. Using DeepSpeed's value.
+[2026-12-01 23:12:12,907] [WARNING] [lr_schedules.py:759:get_lr] Attempting to get learning rate from scheduler before it has started
+🔍 [Optimizer Debug] on_train_begin called
+🔍 [Debug] kwargs keys: ['model', 'processing_class', 'optimizer', 'lr_scheduler', 'train_dataloader', 'eval_dataloader']
+🔍 [Debug] trainer exists: False
+🔍 [Debug] got model: False
+❗️ [Force Fix] Cannot access model
+❗️ Optimizer not created yet or not accessible
+Training starting with model: ModelWithInsertedHiddenState
+  0%|          | 0/3 [00:00<?, ?it/s]🔍 [Optimizer Debug] Checking at the beginning of step 0...
+❗️ Optimizer still not created at step 0
+/usr/local/lib/python3.12/dist-packages/torch/utils/checkpoint.py:85: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/work/ISAC/interlat/core_training/hidden_model/custom_model.py:210: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/work/ISAC/interlat/core_training/hidden_model/custom_model.py:786: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /opt/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  self._isac_terms.append((float(random_contrast_loss.detach()), float(self.random_contrast_weight),
+ 33%|███▎      | 1/3 [00:20<00:41, 20.50s/it] 67%|██████▋   | 2/3 [00:40<00:20, 20.30s/it]100%|██████████| 3/3 [01:00<00:00, 20.28s/it]
+  0%|          | 0/8 [00:00<?, ?it/s][A
+ 25%|██▌       | 2/8 [00:01<00:03,  1.81it/s][A
+ 38%|███▊      | 3/8 [00:02<00:03,  1.32it/s][A
+ 50%|█████     | 4/8 [00:03<00:03,  1.13it/s][A
+ 62%|██████▎   | 5/8 [00:04<00:02,  1.06it/s][A
+ 75%|███████▌  | 6/8 [00:05<00:01,  1.01it/s][A
+ 88%|████████▊ | 7/8 [00:06<00:01,  1.02s/it][A
+100%|██████████| 8/8 [00:07<00:00,  1.04s/it][A                                             
+                                             [A{'eval_loss': 18.47513198852539, 'eval_runtime': 8.6778, 'eval_samples_per_second': 1.844, 'eval_steps_per_second': 0.922, 'epoch': 1.0}
+100%|██████████| 3/3 [01:09<00:00, 20.28s/it]
+100%|██████████| 8/8 [00:07<00:00,  1.04s/it][A
+===== Eval Loss Breakdown =====
+eval_ce_loss: 18.228075
+eval_plan_similarity: 3.781250
+eval_random_contrast: 0.328125
+eval_total_loss: 18.488329
+plan_w: 0.047852
+random_w: 0.242188
+
+===== Eval Sample Teacher-Forcing Outputs =====
+
+--- Eval Sample #2 ---
+Loss(total): 18.238783
+[INPUT]
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. 
+For each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:"Thought: your thoughts.\nAction: your next action".
+
+The available actions are:
+1. go to {recep}
+2. task {obj} from {recep}
+3. put {obj} in/on {recep}
+4. open {recep}
+5. close {recep}
+6. toggle {obj} {recep}
+7. clean {obj} with {recep}
+8. heat {obj} with {recep}
+9. cool {obj} with {recep}
+where {obj} and {recep} correspond to objects and receptacles.
+After your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output "Nothing happened", that means the previous action is invalid and you should try more options.
+
+Your response should use the following format:
+
+Thought: <your thoughts>
+Action: <your next action>
+You are in the middle of a room. Looking quickly around you, you see a cabinet 15, a cabinet 14, a cabinet 13, a cabinet 12, a cabinet 11, a cabinet 10, a cabinet 9, a cabinet 8, a cabinet 7, a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 4, a countertop 3, a countertop 2, a countertop 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1.
+Your task is to: put a clean cup in microwave.
+Now, you are given a step-by-step plan to complete this task as follow: <|im_end|>
+<...
+[GOLD]
+<|im_start|><|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I need to find a clean cup to put in the microwave. I'll start by scanning the immediate area for any cups.
+Action: go to toaster 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: There's no cup on the toaster. I'll continue searching the kitchen appliances and surfaces nearby.
+Action: go to stoveburner 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: No cup here either. I'll check the next stoveburner.
+Action: go to stoveburner 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: There's a pan on this stoveburner, but no cup. I'll keep looking.
+Action: go to stoveburner 3<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I found a kettle here, but still no cup. Next stoveburner might have it.
+Action: go to stoveburner 4<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: A pot is here, but not what I'm looking for. I'll check the sink area next, as cups are often left there after being used.
+Action: go to sinkbasin 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The sink is empty. I'll now check the microwave, as sometimes cups are placed inside to dry or be stored temporarily.
+Action: go to microwave 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The microwave is closed. I need to open it to see if there's a cup inside.
+Action: open microwave 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: There's a cup inside the microwave. I'll take it out to check if it's clean.
+Action: take cup 1 from microwave 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I have the cup, but I don't know if it's clean. I should wash it to be sure it's clean before putting it back in the microwave.
+Action: go to sinkbasin 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Now at the sink, I'll clean the cup to ensure it's ready for use.
+Action: clean cup 1 with sinkbasin 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The cup is now clean. I'll return to the ...
+[PRED]
+ываетner本场比赛ner Left背后的 LeftThoughtAnythingellanuffmanverständ残。
+清洁 cup后排orsch背后的öneorschAnythingellanaska的地方verständ后排aska的地方askaorschAnythingaskanerorschährgosorsch后代ähraudi Possaskauturautura绛uturaThoughtellanaskaellanigner cup后排öne后代askaaskaaska	continueSEARCHellanorschnée后排aska附近的AnythingnéeAnythinggos临ildernéeortsellanaudi火花绛挨 getStateaska PossThoughtaska后排 cup临后排ähraskaaskaverständellan后排gosnée后排irmedọngAnythinggosnéegosorscharton albeitsemanticurreAnything火花ategoAnything齐ThoughtAnything矫后排后排gos后排后排ilderorscharton后排ellanrett杯Anythingellanarton前者-lookingAnythingorschAnythingilder后排orschartonartonellan后排火花AnythingategouturaneruturaThoughtaskaaskaaska后排ilderaska紋askaaskaaska cupaskaellanellanburn后排aska臨uesdayaskaellanaskaellanaskaaskaburnaskaellan后排utura albeitutura火花aska火花Thought nodrettpot后排askaaskaaskaellanaskaellanaska-lookingellanaskaaskaaskaverständ后排née后排后排orschellan cups后排ellan左uesday后排aska后排/bl精准 nod后排aska sinksbasrett勺后排ORBpiteheim DatingAnything **ThoughtAnythinguckles sinks后排后排-servingellanaskaellan的同时 albeitnéeellanellan后排 cupsellan的地方née albeit后排ellanellanaska临时 albeit后排邸ellanellan后排 albeitellan火花 albeitutura火花origuturaaskaellan紋ellanaskaaska邸ellanellanaskaellanaskaaskaaskaellanaskaaskaellan cupaska.caraskaaskaellanaska albeitellan火花邸火花 Harbor邸 Harboraska邸askaaskaaska cupaska紋aska邸aska過去askaaskaaskaaskaaskaaskaaskaellanellan邸askaaskaaska cup albeitonyaskaaska albeit臨 mom邸죽火花邸 Possaska zweaskaaskaellan cupellanaskaaskaellanaskaaskaellanaskaaska清洁 zweaskaaskaaskaaskaaskaaska akaaskaaskaaskaaskaaskaellan_BACKellanaskaaska邸ellanaskaaskaaska sinksorsch后排 albeitellan火花origutura火花askauturaaska zweaskaaskaellan sinksellanellanaska清洁ellan cupaskaaskaellanaskaaska束ellan zweellan邸清洁 cupellanellanaska sinksaska后排 albeit臨火花orig火花火花Anything火花askaaskaellan cup后排后排清洁 zweellanaskaellanellan后排orschaska后排 albeitellanAnythingAnythingAnythinggosaskanéeẫ后排okia pressure火花 görüşAnything火花ThoughtAnythingellanrett后排仍旧orschaska earlier albeitellan束后排aska清洁 cupellanellanaska...
+[DEBUG] Original input_ids shape: torch.Size([1, 2880])
+[DEBUG] Original labels shape: torch.Size([1, 2880])
+[DEBUG] Processed labels shape: torch.Size([1, 3466])
+[DEBUG] Processed logits shape: torch.Size([1, 3466, 151672])
+[DEBUG] Label mask shape: torch.Size([3466])
+[DEBUG] Label mask sum: 507
+[DEBUG] Gold text length: 2275
+[DEBUG] Pred text length: 2081
+
+--- Eval Sample #12 ---
+Loss(total): 19.320065
+[INPUT]
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. 
+For each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:"Thought: your thoughts.\nAction: your next action".
+
+The available actions are:
+1. go to {recep}
+2. task {obj} from {recep}
+3. put {obj} in/on {recep}
+4. open {recep}
+5. close {recep}
+6. toggle {obj} {recep}
+7. clean {obj} with {recep}
+8. heat {obj} with {recep}
+9. cool {obj} with {recep}
+where {obj} and {recep} correspond to objects and receptacles.
+After your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output "Nothing happened", that means the previous action is invalid and you should try more options.
+
+Your response should use the following format:
+
+Thought: <your thoughts>
+Action: <your next action>
+You are in the middle of a room. Looking quickly around you, you see a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a countertop 1, a garbagecan 1, a handtowelholder 2, a handtowelholder 1, a sinkbasin 2, a sinkbasin 1, a toilet 1, a toiletpaperhanger 1, and a towelholder 1.
+Your task is to: find two candle and put them in cabinet.
+Now, you are given a step-by-step plan to complete this task as follow: <|im_end|>
+<|im_start|>assistant
+Thought: The task requires me to find two candles and place them in a cabinet. I should start by looking around the room for any visible candles.
+Action: go to toilet 1<|im_end|>
+<|im_start|>user
+Observation: On the toilet 1, you s...
+[GOLD]
+<|im_start|><|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The task requires me to find two candles and place them in a cabinet. I should start by looking around the room for any visible candles.
+Action: go to toilet 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I see candle 2 here on the toilet. I should take it as it is one of the two candles I need to find for the task.
+Action: take candle 2 from toilet 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The next logical step is to search another location where a candle might be placed. The countertop is a common place for such items.
+Action: go to countertop 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: There is candle 1. I will take this one as it is the second candle required for the task.
+Action: take candle 1 from countertop 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Cabinet 1 is the first cabinet I noticed, so I will go there to place the candles inside.
+Action: go to cabinet 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: There is already a candle 2 here, which means this cabinet is used for storing candles. It's appropriate to place the candles I am holding here as well.
+Action: put candle 2 in/on cabinet 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: With candle 2 in place, I will now put candle 1 in the same cabinet to keep them together.
+Action: put candle 1 in/on cabinet 1<|im_end|>
+
+[PRED]
+ываетner本场比赛nerutura应有的utura。
+ellan。
+任务orsch后排uesday后排ลาด后排后排的地方aska后排。
+ilderAnything舐评级verständ右侧LookingAroundöneorschorschAnything可见orsch绛née转移到ลาดucklesorschbuffers后排火花绛 getState FireAnything getStateThoughtellanaskaellan右侧ellannéeaska后排öneorschAnythingellanッシュ后排remainingaska后排后排后排后排öneลาดorschellanuffman后排找ellanöneellanirmednée两张ilderilder后排née后排ilderbuffers后排ightedAnythingighted火花后排ightedThoughtAnything后排下一后排后排后排后排orsch另一orschaska后排ilder后排后排的地方ellan后排 countertnéeellan后排后排的地方ellanaskaaskairmedorschAnythingilderaska countertorschellan后排火花origutura火花aska火花Thoughtellanaskaaskailder albeit后排ellanellanellanaskaellan右侧后排ellanellanellan(second的同时askaellanellanorschirmedorsch邸orsch的同时ellan后排aska countert后排 albeitellan火花orig火花火花orig火花ThoughtAnything后排 albeit后排后排ellanellanorschaska noticed albeitellanaska.easingellanuesdayellan的地方后排orschilder绛后排EMPLellanellanilder albeit albeit Bondsorig水面火花orig WarsawThought邸askaellanuesdayellanellanellan albeitaska albeitaskaaskaellan的同时ellan用于镫aska albeitaskaaskaaska visaaskaaskaellan akaaskaaskaaskaellanaskaaskaaskaellanellanellanaskaellan albeitaskaaskaaskaellanellan火花邸 mom火花aska花开askaaskaaskaaskaellan albeitpite的地方紋askaaskaaskaellan转移到转移到ellanaskaaskaaskaellanaskaiefsaska leftover邸orsch邸ellan转移到转移到ellanaska后代aska albeit albeit水面邸
+[DEBUG] Original input_ids shape: torch.Size([1, 2880])
+[DEBUG] Original labels shape: torch.Size([1, 2880])
+[DEBUG] Processed labels shape: torch.Size([1, 3487])
+[DEBUG] Processed logits shape: torch.Size([1, 3487, 151672])
+[DEBUG] Label mask shape: torch.Size([3487])
+[DEBUG] Label mask sum: 308
+[DEBUG] Gold text length: 1432
+[DEBUG] Pred text length: 1286
+
+--- Eval Sample #8 ---
+Loss(total): 19.226257
+[INPUT]
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. 
+For each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:"Thought: your thoughts.\nAction: your next action".
+
+The available actions are:
+1. go to {recep}
+2. task {obj} from {recep}
+3. put {obj} in/on {recep}
+4. open {recep}
+5. close {recep}
+6. toggle {obj} {recep}
+7. clean {obj} with {recep}
+8. heat {obj} with {recep}
+9. cool {obj} with {recep}
+where {obj} and {recep} correspond to objects and receptacles.
+After your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output "Nothing happened", that means the previous action is invalid and you should try more options.
+
+Your response should use the following format:
+
+Thought: <your thoughts>
+Action: <your next action>
+You are in the middle of a room. Looking quickly around you, you see a bed 2, a bed 1, a desk 1, a drawer 11, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a safe 1, a sidetable 2, and a sidetable 1.
+Your task is to: put a cd in safe.
+Now, you are given a step-by-step plan to complete this task as follow: <|im_end|>
+<|im_start|>assistant
+Thought: I need to locate a CD to put in the safe. I'll start by checking the nearby surfaces for any items that match the description of a CD.
+Action: go to sidetable 1<|im_end|>
+<|im_start|>user
+Observation: On the sidetable 1, y...
+[GOLD]
+<|im_start|><|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I need to locate a CD to put in the safe. I'll start by checking the nearby surfaces for any items that match the description of a CD.
+Action: go to sidetable 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: There's no CD on sidetable 1, just some cellphones, a credit card, and a pencil. I should check the other surfaces in the room.
+Action: go to sidetable 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Sidetable 2 also doesn't have a CD, only a cellphone and a desklamp. I'll continue searching the room.
+Action: go to dresser 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I've found a CD on dresser 1. This is the item I need to put in the safe.
+Action: take cd 1 from dresser 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Now that I have the CD, I need to locate the safe to place the CD inside it.
+Action: go to safe 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The safe is closed. I need to open it before I can put the CD inside.
+Action: open safe 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The safe is now open and empty, which is perfect for placing the CD inside securely.
+Action: put cd 1 in/on safe 1<|im_end|>
+
+[PRED]
+ываетner本场比赛neruturaAnything DebtThoughtAnythingellan。
+残 locate。
+SelectorsAnythingputorschöneortsAnythingellan预料的地方Anything的同时!";
+附近的 surfacesAnythingAnythingorschaska-match!";
+DESCRIPTIONnée。
+Selectors锦标orschAnythinggosuckles sidetableigailaudiuturaAnything getState gazAnythingجموعThoughtAnything。
+-eraanssonorts右侧 sidetableAnythingaudi后排anssonellan(cellphonesAnything后排orsch(cardaudi salopes。
+ pencilAnythingellan.should检查后排'autres surfacesลาดöneorschAnythingnéeAnythinggosuckles sidetable albeitaudichartedAnythingeria-confAnythinguturaThought.carSidorschẫвиз也在。
+鲛评级后排后排orsch后排ebra cellphone后排后排后排klortsAnythingellan预料	continueSearching!";
+室irmedellanEMPLgos最后一 dresser albeitAnythingairroAnything火花火花Anything momaskaellanellanaska(found。
+后排的人 dresserellanellanellanaskaaskaathamaskaaskagreg albeitput这一öneellanirmedorschellanaskaaskaellan后排ellan dresser albeitAnything花开邸uturauturaAnythinguturaThoughtAnythingрабатaskaaskaorsch后排后排 albeitellanellanaska后排!";
+orsch后排的地方!";
+后排InsideellanirmednéeAnythinggos.easingellan albeit后排جموعAnythingجموعuturaAnythinguturaThoughtAnythingellanellanellanellanirmedellanellanaskaellanellan紋askaellanputellanellanInside(&:ellan邸ellanellanellanilder火花Anything Poss PossAnythingightedaskaellan紋ellanellanilderellanellanorsch albeitaskaellanaskaellan邸ellanellanellanSBATCHirmedorschAnythingellanaska albeit albeitellan后排oufl albeitony momAnything
+[DEBUG] Original input_ids shape: torch.Size([1, 2880])
+[DEBUG] Original labels shape: torch.Size([1, 2880])
+[DEBUG] Processed labels shape: torch.Size([1, 3318])
+[DEBUG] Processed logits shape: torch.Size([1, 3318, 151672])
+[DEBUG] Label mask shape: torch.Size([3318])
+[DEBUG] Label mask sum: 285
+[DEBUG] Gold text length: 1253
+[DEBUG] Pred text length: 1393
+
+                                             [A/usr/local/lib/python3.12/dist-packages/torch/distributed/distributed_c10d.py:4814: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+                                             {'train_runtime': 83.493, 'train_samples_per_second': 0.575, 'train_steps_per_second': 0.036, 'train_loss': 20.233575185139973, 'epoch': 1.0}
+100%|██████████| 3/3 [01:23<00:00, 20.28s/it]Loss curve saved to runs/check-worst/loss_curve.png
+Training completed. Gradient log saved to gradient_log.txt
+100%|██████████| 3/3 [01:23<00:00, 27.84s/it]
+ISAC peak GPU memory: allocated 31.7 GiB, reserved 41.2 GiB
+[rank0]:[W1201 23:13:49.427447851 ProcessGroupNCCL.cpp:1534] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())

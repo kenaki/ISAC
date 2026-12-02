@@ -1,0 +1,642 @@
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+ISAC: GPU memory capped at 0.60 of 122 GiB
+[Before overrides]
+save_total_limit = 20
+save_steps       = 2
+load_best_model_at_end = False
+[After overrides]
+save_total_limit = 20
+save_steps       = 2
+load_best_model_at_end = False
+Output_dir: runs/check-latent
+GPU NVIDIA GB10 supports bfloat16, using bf16 mixed precision
+model_path: runs/_tiny/qwen3-2560-2layer
+Loading model from Hugging Face or local path...
+Model_path: runs/_tiny/qwen3-2560-2layer
+Loading model from runs/_tiny/qwen3-2560-2layer
+`torch_dtype` is deprecated! Use `dtype` instead!
+🔧 [Safe Convert] Converting model to bfloat16...
+🔧 [Safe Convert] Converted 0 parameters to bfloat16
+ISAC mix_order: paper
+ISAC pure_channel_prob: 0.0
+ISAC slot shares: all_text=0.09090909090909091 all_latent=0.09090909090909091
+ISAC sep_mode: js margin=0.05 weight=0.5
+ISAC baseline_mode: none
+Created model with 1024 prepended hidden states
+Prepended states learnable: False
+Prepend position: first_human
+Using hidden states from dataset, not random initialization
+use_position_tracking is: True
+DEBUG: Added 3 special tokens.
+DEBUG: Tokenizer vocab size after adding special tokens: 151672
+DEBUG: ID for <bop>: 151670, type: <class 'int'>
+DEBUG: ID for <eop>: 151671, type: <class 'int'>
+DEBUG: Model embedding layer resized.
+Loading tensor data from data/alfworld/train/smoke64/hidden
+Loaded 64 records.
+Converting Dataset to Pandas:   0%|          | 0/1 [00:00<?, ?it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  9.21it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  9.18it/s]
+Optimized converting 64 nested arrays with plan text...
+Successfully converted: 64/64 arrays
+Building id_to_data:   0%|          | 0/64 [00:00<?, ?it/s]Building id_to_data: 100%|██████████| 64/64 [00:00<00:00, 28466.11it/s]
+Optimized conversion completed in 0.07 seconds
+Sample tensor shape: torch.Size([572, 2560])
+Sample tensor dtype: torch.bfloat16
+Sample plan: Sure! Here's a general plan to solve the task of **"putting a toiletpaper in toiletpaperhanger"** in...
+data_args.data_path: data/alfworld/train/smoke64/data_nogoal.json
+🔧 [Safe Move] Moving model to device cuda...
+  🔧 Moved param: .scale
+  🔧 Moved param: .output_scale
+  🔧 Moved param: base_model.model.embed_tokens.weight
+  🔧 Moved param: base_model.model.layers.0.self_attn.q_proj.weight
+  🔧 Moved param: base_model.model.layers.0.self_attn.k_proj.weight
+🔧 [Safe Move] Moved 43 parameters to cuda
+ISAC per-device train batch: 2
+🔧 Safely converting model to bfloat16...
+🔧 [Safe Convert] Converting model to bfloat16...
+  🔧 Converted param: .scale
+  🔧 Converted param: .output_scale
+  🔧 Converted param: hidden_mha.in_proj_weight
+  🔧 Converted param: hidden_mha.in_proj_bias
+  🔧 Converted param: hidden_mha.out_proj.weight
+🔧 [Safe Convert] Converted 18 parameters to bfloat16
+✅ Model dtype conversion completed, parameter types preserved
+evaluation_strategy = steps
+eval_strategy = steps
+save_strategy = steps
+eval_steps    = 2
+save_steps    = 2
+/work/ISAC/interlat/core_training/train.py:428: FutureWarning: `tokenizer` is deprecated and will be removed in version 5.0.0 for `Trainer.__init__`. Use `processing_class` instead.
+  trainer = Trainer(
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': None, 'pad_token_id': 151643}.
+[RANK 0] Gradient accumulation steps mismatch: GradientAccumulationPlugin has 1, DeepSpeed config has 8. Using DeepSpeed's value.
+[2026-12-01 23:09:25,666] [WARNING] [lr_schedules.py:759:get_lr] Attempting to get learning rate from scheduler before it has started
+🔍 [Optimizer Debug] on_train_begin called
+🔍 [Debug] kwargs keys: ['model', 'processing_class', 'optimizer', 'lr_scheduler', 'train_dataloader', 'eval_dataloader']
+🔍 [Debug] trainer exists: False
+🔍 [Debug] got model: False
+❗️ [Force Fix] Cannot access model
+❗️ Optimizer not created yet or not accessible
+Training starting with model: ModelWithInsertedHiddenState
+  0%|          | 0/4 [00:00<?, ?it/s]🔍 [Optimizer Debug] Checking at the beginning of step 0...
+❗️ Optimizer still not created at step 0
+/usr/local/lib/python3.12/dist-packages/torch/utils/checkpoint.py:85: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/work/ISAC/interlat/core_training/hidden_model/custom_model.py:210: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/work/ISAC/interlat/core_training/hidden_model/custom_model.py:786: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /opt/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  self._isac_terms.append((float(random_contrast_loss.detach()), float(self.random_contrast_weight),
+ 25%|██▌       | 1/4 [00:11<00:35, 11.83s/it] 50%|█████     | 2/4 [00:23<00:23, 11.94s/it]
+  0%|          | 0/2 [00:00<?, ?it/s][A
+100%|██████████| 2/2 [00:00<00:00,  7.52it/s][A                                             
+                                             [A{'eval_loss': 19.697940826416016, 'eval_runtime': 1.467, 'eval_samples_per_second': 2.045, 'eval_steps_per_second': 1.363, 'epoch': 0.52}
+ 50%|█████     | 2/4 [00:25<00:23, 11.94s/it]
+100%|██████████| 2/2 [00:00<00:00,  7.52it/s][A
+===== Eval Loss Breakdown =====
+eval_ce_loss: 19.906433
+eval_plan_similarity: 3.078125
+eval_random_contrast: 0.691406
+eval_total_loss: 20.378113
+plan_w: 0.040771
+random_w: 0.500000
+
+===== Eval Sample Teacher-Forcing Outputs =====
+
+--- Eval Sample #1 ---
+Loss(total): 19.604643
+[INPUT]
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. 
+For each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:"Thought: your thoughts.\nAction: your next action".
+
+The available actions are:
+1. go to {recep}
+2. task {obj} from {recep}
+3. put {obj} in/on {recep}
+4. open {recep}
+5. close {recep}
+6. toggle {obj} {recep}
+7. clean {obj} with {recep}
+8. heat {obj} with {recep}
+9. cool {obj} with {recep}
+where {obj} and {recep} correspond to objects and receptacles.
+After your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output "Nothing happened", that means the previous action is invalid and you should try more options.
+
+Your response should use the following format:
+
+Thought: <your thoughts>
+Action: <your next action>
+You are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 1, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a shelf 12, a shelf 11, a shelf 10, a shelf 9, a shelf 8, a shelf 7, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, a shelf 1, and a sidetable 1.
+Now, you are given a step-by-step plan to complete this task as follow: <|im_end|>
+<|im_start|>assistant
+Thought: I need to find two CDs. I'll start by checking the sidetable, as it's a common place for small items like CDs.
+Action: go to sidetable 1<|im_end|>
+<|im_start|>user
+Observation: On the sidetable 1, you see an alarm clock 1 and a ke...
+[GOLD]
+<|im_start|><|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I need to find two CDs. I'll start by checking the sidetable, as it's a common place for small items like CDs.
+Action: go to sidetable 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: There are no CDs on the sidetable, just an alarm clock and a keychain. I'll move on to the next possible location.
+Action: go to shelf 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 1 is empty. I'll continue searching the shelves systematically.
+Action: go to shelf 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 2 is also empty. I'll keep looking through the shelves for CDs.
+Action: go to shelf 3<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: No CDs on shelf 3. I'll skip a few shelves and check shelf 8, to randomize my search pattern a bit.
+Action: go to shelf 8<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 8 is empty. I'll go back and check shelf 4 now.
+Action: go to shelf 4<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I found a CD on shelf 4. I'll take it and then look for the second CD.
+Action: take CD 2 from shelf 4<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: With one CD in hand, I should place it in the dresser before I forget.
+Action: go to dresser 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Now I'll put the CD in the dresser as instructed.
+Action: put CD 2 in/on dresser 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I still need to find one more CD. I'll recheck the sidetable in case I missed something.
+Action: go to sidetable 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The sidetable still has no CDs. I'll resume checking the shelves.
+Action: go to shelf 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 1 is still empty. I'll continue with the shelves.
+Action: go to shelf 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: No change on shelf 2. Moving on.
+Action: go to shelf 3<|im_end|>
+<|i...
+[PRED]
+ываетner本场比赛ner)NULL背后的)NULLThoughtAnything舐残rett-queryลาด CDsAnything唤的有效attleverständ检查勺 sidetableaudiuffmanọng后代afia_COMMON的地方orschnéeartonefs CDs锦标néeAnythinggosọng sidetableñasaudi铺Anything журORBAnythingcomaThoughtñe矫verständ相关信息обор后排öne sidetablearton锦标artonorsch-clockuffmanpiteuffman锦标Anythingaudi的儿子后排后排uffmanöne下一的可能性posiçãoAnythingọngAnythinggosọng shelfbuildersaudi谁知Anything deep cool后排 optionThought后排 ShelfpiteaudiverständortsAnythingellan日后continueSearching茅 shelvesortsAnythingọngEMPLgosverständ shelf精准née getStateAnything挨抗pite deepThoughtAnything Shelf临néeverständ也在ortsAnythingaska预料ilder-looking_throughöne shelvesorsch CDsAnythingọng Springsgos后排gypt后排née moveToAnything legalize-confAnythingchartedThoughtAnythingverständ CDsartonnéebuffers后排kartellanilderadar后排few shelvesanssonDeferredgyptbuffersschließenartonuffman后排orts后排rettPatterns后排后排AnythingọngAnything后排后排 shelfbuffers后排uturaAnythingightedightedAnythingategoThoughtAnything Shelf后排rett后排后排Anythingellanellan后排_BACK后排DeferrednéebuffersDeferreduffmanAnything后排Anythinggosọngeteor后排后排جموعAnythinguturaights albeit JoiThoughtAnything albeit(found后排后排后排 shelf執schließenenglengl Trọng取后者之上SBATCHlookorschäng(secondessonAnything行动 Springs取esson albeitprotobuf后者verständ albeitrett转向Anything相对较相对较Anything momThought两张的因素uffman后排uffmanverständ albeit束ッシュ的地方后排的同时öne dresser的同时AnythingforgotAnything前者Anythinggosuffman dresserAnythingnée widow第二天 widow山村Anything山村ThoughtAnythingigner束-eraput!";
+rettrett!";
+ dresseralte://%Anything后排Anythingputrettẫnéeuffman的儿子后排 albeit后排转向Anything有色utiveAnything LightsThoughtAnythingellan仍旧ilderilder=findrettuffman后排Anythingellan出した后排检查stab sidSBATCHDeferredcaseAnything TrọngAnythingAnythingnéeAnything后排后排 sidessonAnything后排 momAnything分彩ightedAnythingightedThoughtAnythinguffman sidrett仍旧后排后排essonAnythingellanartonuffman检查后排 shelvesAnything评级Anythinggos后排rettAnything albeit **AnythingightedвизAnythingightedThoughtAnything Shelf albeit残后排仍旧后排(&:束评级	continue albeitöne shelves(&:...
+[DEBUG] Original input_ids shape: torch.Size([1, 2362])
+[DEBUG] Original labels shape: torch.Size([1, 2362])
+[DEBUG] Processed labels shape: torch.Size([1, 2848])
+[DEBUG] Processed logits shape: torch.Size([1, 2848, 151672])
+[DEBUG] Label mask shape: torch.Size([2848])
+[DEBUG] Label mask sum: 1177
+[DEBUG] Gold text length: 5138
+[DEBUG] Pred text length: 5542
+
+--- Eval Sample #2 ---
+Loss(total): 20.196590
+[INPUT]
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. 
+For each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:"Thought: your thoughts.\nAction: your next action".
+
+The available actions are:
+1. go to {recep}
+2. task {obj} from {recep}
+3. put {obj} in/on {recep}
+4. open {recep}
+5. close {recep}
+6. toggle {obj} {recep}
+7. clean {obj} with {recep}
+8. heat {obj} with {recep}
+9. cool {obj} with {recep}
+where {obj} and {recep} correspond to objects and receptacles.
+After your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output "Nothing happened", that means the previous action is invalid and you should try more options.
+
+Your response should use the following format:
+
+Thought: <your thoughts>
+Action: <your next action>
+You are in the middle of a room. Looking quickly around you, you see a bed 1, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a shelf 9, a shelf 8, a shelf 7, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, and a shelf 1.
+Now, you are given a step-by-step plan to complete this task as follow: <|im_end|>
+<|im_start|>assistant
+Thought: The task is to put a statue in the dresser. I should start by looking for the statue. It could be on any of the shelves, so I'll begin with shelf 1 and proceed methodically from there.
+Action: go to shelf 1<|im_end|>
+<|im_start|>u...
+[GOLD]
+<|im_start|><|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The task is to put a statue in the dresser. I should start by looking for the statue. It could be on any of the shelves, so I'll begin with shelf 1 and proceed methodically from there.
+Action: go to shelf 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: There's nothing on shelf 1. I need to continue searching the shelves in sequence until I find the statue.
+Action: go to shelf 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 2 is also empty. I must keep looking. The next shelf to check is shelf 3.
+Action: go to shelf 3<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: On shelf 3, there is a pen, but that's not what I'm looking for. I'll move on to shelf 4.
+Action: go to shelf 4<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 4 has a houseplant. No statue here. I need to continue the search and proceed to shelf 5.
+Action: go to shelf 5<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 5 is empty. The statue must be on one of the remaining shelves. I'll check shelf 6 next.
+Action: go to shelf 6<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Nothing on shelf 6 either. I'm getting closer. Let's see if shelf 7 has the statue.
+Action: go to shelf 7<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: There it is! I've found the statue on shelf 7. Now I need to take it so I can place it in the dresser.
+Action: take statue 1 from shelf 7<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: With the statue in hand, I need to locate the dresser to complete the task. It's time to go to dresser 1.
+Action: go to dresser 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I'm at dresser 1, which has several items on it. I need to carefully place the statue in or on the dresser without disturbing the other items.
+Action: put statue 1 in/on dresser 1<|im_end|>
+
+[PRED]
+ываетner本场比赛ner淘pite夹Thoughtpitepite任务uffmanuffmanputpitemethodVisitorDeferred Shelby dresserAnythingengl.shouldọngverständ-lookingquerquepitefühlAnythingọngcould后者的儿子ANYuforiaöne shelves albeituffman解'll beginọng shelf albeitaudi salopesgosmethodNameicallyDeferredaidapite动作Anythinggosuckles shelfbuffersaudi mompite額数额Anything滴Thought两张矫-era nothingony shelfbuffersschließenenglaudi代谢后排continueSearching!";
+ shelvespector(sequenceuntilalteuffmanpite statueAnything动作Anythingefsobuf shelfbuffersaudiactivateAnythingORBORBpiteORBThoughtauc Shelfurbaudiverständ也在.EmptyAnything解acherkeep-lookingacherarton下一 shelfDeferred检查kus shelfurbaudi后排ọngAnythinggosuckles shelfurbaudi发出AnythingORB-confAnythingchartedThoughtAnythingphon shelfurbaudiartonuffmanAnything后排gyptAnythingellanpite后排igner.easingellanerset-lookingquerqueAnythingenglartoneteor的因素 albeit shelfbuffersprotobufAnythingnéeAnythinggosuckles shelfurbschließen-confAnything Mutual拒不Anything拒不ThoughtAnything Shelfbuffersschließen后排piteFormerplantarton后代-fieldsuffmanartonengl后代后排continue后排SEARCHNICgos albeit shelfurbrettAnythingọngAnythinggos舐 shelfbuffers后排掛Anything齐neauurbneauThoughtAnything Shelfbuffersalleeverständ.EmptyAnything后排methodVisitoracher后者后者iefsessonaudiremaining shelvesAnythingelasticORB检查orschbuffersaudi下一Anything-actionAnythinggosuartretturbrett嫁给AnythingometimesairedAnythingightedThoughtAnything Nothing右侧 shelfurb后排eitherAnything唤后排前者 closerAnything后排后排 видorsch shelves后排rett前者buffers后者AnythingAnythingAnythingrett后排 shelfbuffers后排光线Anything嫁给 ** albeit HarborThoughtAnything贲后者前者englellaniefs=findöneenglivering Shelfbuffers唤englphericAnything舐acher-taking舐(retvalAnythingrete的地方应有的rettöne dresserpiteposição两张取кажurbengliefs shelf albeit albeit mom两张Magnitude嫁给两张转向Thought两张phonöneAnythingpiteiefs albeit邸englacher概念buffers dresseraska-servingellan的任务(&:engl邸-servingiefs后排后排 dresserurb albeit邸 Больш两张后排-serving dresser albeit albeit转向邸转向 Harbor邸串↘邸ellanaskaaska dresserurb albeit albeit束askaoufl-servingouflell...
+[DEBUG] Original input_ids shape: torch.Size([1, 1094])
+[DEBUG] Original labels shape: torch.Size([1, 1094])
+[DEBUG] Processed labels shape: torch.Size([1, 1527])
+[DEBUG] Processed logits shape: torch.Size([1, 1527, 151672])
+[DEBUG] Label mask shape: torch.Size([1527])
+[DEBUG] Label mask sum: 439
+[DEBUG] Gold text length: 1901
+[DEBUG] Pred text length: 2133
+
+--- Eval Sample #0 ---
+Loss(total): 19.961483
+[INPUT]
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. 
+For each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:"Thought: your thoughts.\nAction: your next action".
+
+The available actions are:
+1. go to {recep}
+2. task {obj} from {recep}
+3. put {obj} in/on {recep}
+4. open {recep}
+5. close {recep}
+6. toggle {obj} {recep}
+7. clean {obj} with {recep}
+8. heat {obj} with {recep}
+9. cool {obj} with {recep}
+where {obj} and {recep} correspond to objects and receptacles.
+After your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output "Nothing happened", that means the previous action is invalid and you should try more options.
+
+Your response should use the following format:
+
+Thought: <your thoughts>
+Action: <your next action>
+You are in the middle of a room. Looking quickly around you, you see a armchair 2, a armchair 1, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeetable 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a sidetable 1, and a sofa 1.
+Now, you are given a step-by-step plan to complete this task as follow: <|im_end|>
+<|im_start|>assistant
+Thought: I need to find two remote controls. The sofa is a common place where remote controls might be found, so I will check there first.
+Action: go to sofa 1<|im_end|>
+<|im_start|>user
+Observation: On the sofa 1, you see a box 2, a keychain 3, and a pillow 1.<|im_end|>
+<|im_start|>assistant
+Thou...
+[GOLD]
+<|im_start|><|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I need to find two remote controls. The sofa is a common place where remote controls might be found, so I will check there first.
+Action: go to sofa 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: No remote controls are on the sofa. I should check another location. The side table is another common place for remote controls.
+Action: go to sidetable 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The side table doesn't have any remote controls either. I'll continue searching. Dressers sometimes have electronics and associated items like remote controls on or in them.
+Action: go to dresser 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The dresser only has a few items, but no remote controls. Drawers are also a place where remote controls can be kept. I'll start with drawer 1.
+Action: go to drawer 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The drawer is closed. I need to open it to see if there are any remote controls inside.
+Action: open drawer 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Drawer 1 is empty. I'll close it and check the next drawer to keep the room tidy.
+Action: close drawer 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Now I'll check drawer 2 for a remote control.
+Action: go to drawer 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: This drawer is also closed. I need to open it to check for remote controls.
+Action: open drawer 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Drawer 2 is empty as well. I should close it before moving on to the next drawer.
+Action: close drawer 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I'll continue the search by checking drawer 3 next.
+Action: go to drawer 3<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: As before, I need to open this closed drawer to look for a remote control.
+Action: open drawer 3<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: This draw...
+[PRED]
+ываетner本场比赛打着 getState背后的 getStateThoughtpite。
+uffmanuffman后者ลาดremoteortsAnythinguffman后者后者后排后代的地方uesdayremoteuffman相关信息后者后者orschuffmaniefs后代uffmanuffman前者后排née后排ลาดverständuffmanbuilders后排 getStatepite deeputuraAnything长寿ThoughtAnything后代remoteicontrol后排uffmanöneorschebraellan后排后者另一néeAnything后排侧néeposição其他人uffman的地方orschremoteortsAnythingọngilderลาด后排 sidnéebuildersaudiightedAnythingighted PossAnything MutualThoughtAnything后排侧后者后排后代评级Anythingremote后排eitherAnythingellanellan	continueSearchingellan后排ersFormer评级评级后排associated后排ellanremoteorts后代后排piteiefsirmed后排pite后排后排后代 albeit后排possner confess confesspite有限责任ThoughtAnythingrett后代后者后者piteFew后者后排后者而出remote后代(&:arton后者后代alsopite之处后者remoteessonrett后者keptartonrettessonartonrettartonpiteschließenpiteesson侦察gosartonarton精准arton好piteometimes无意agg有过ThoughtแกuffmanartonartonartonAnything舐artonrettopensrepidrett后排orsch后者uffmanAnythingremotecontrolsessonAnythingartonAnythingartoniauxpitearton getStateAnything折转向Anything拒不ThoughtAnythingCOPE精准artonuffmanartonAnythingiefsarton后者后者rettrettuckles下一后代uffmankeepöneartonartonAnythingartonpite后代arton albeitschließen拒不pite Fade_literalsAnything转向ThoughtpiteilderiefsiefsverständiauxpiteschließenverständpiteremoteuffmanpitenéeAnythinggos后排uffman albeitNIC **illusion deep deeppite **ThoughtAnythinguffmanarton后者also后代(&:iefsverständ后排iefs后者rett检查rettRemote后代piteilderpiteuffmanarton albeitNIC转向Anything转向转向邸 HarborThoughtAnythingCOPE albeit后排后排orschellanellan邸aska应有的(close应有的后排后排ellanaskaellanellanorsch邸orsch紋ellanorsch albeit albeit Harbororig转向 havingorig PossThought两张ellan Trọng	continue后排SEARCH albeitgettextarton albeitschließen后排邸iefsellanellanaskaarton albeit后排 mom邸拒不막邸 PossThoughtAnythinguffman后排 albeitellan评级后排née后排ellan后排aska_LOOKellanellanremoteorschAnything后排Anythingorsch后排 albeit后排火花orig Harbor火花邸火花Thoughtellanaskaorsch后排也在后排 zwe束aska后排后排后排ellanaskaellan最后一ilderpiteilder邸ilderorsch albeit后排 Poss邸 mom Poss邸火花Thoughtaska后排最后一后排后排检查后排后排 albeit后排ellan后代 albeit束askaellanellanremote...
+[DEBUG] Original input_ids shape: torch.Size([1, 2620])
+[DEBUG] Original labels shape: torch.Size([1, 2620])
+[DEBUG] Processed labels shape: torch.Size([1, 3280])
+[DEBUG] Processed logits shape: torch.Size([1, 3280, 151672])
+[DEBUG] Label mask shape: torch.Size([3280])
+[DEBUG] Label mask sum: 1383
+[DEBUG] Gold text length: 6595
+[DEBUG] Pred text length: 5912
+
+                                             [A/usr/local/lib/python3.12/dist-packages/torch/distributed/distributed_c10d.py:4814: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+ 75%|███████▌  | 3/4 [00:49<00:18, 18.36s/it]100%|██████████| 4/4 [00:59<00:00, 15.02s/it]
+  0%|          | 0/2 [00:00<?, ?it/s][A
+100%|██████████| 2/2 [00:00<00:00,  7.65it/s][A                                             
+                                             [A{'eval_loss': 17.654434204101562, 'eval_runtime': 1.3859, 'eval_samples_per_second': 2.165, 'eval_steps_per_second': 1.443, 'epoch': 1.0}
+100%|██████████| 4/4 [01:01<00:00, 15.02s/it]
+100%|██████████| 2/2 [00:00<00:00,  7.65it/s][A
+===== Eval Loss Breakdown =====
+eval_ce_loss: 17.400320
+eval_plan_similarity: 3.890625
+eval_random_contrast: 0.691406
+eval_total_loss: 17.936453
+plan_w: 0.048828
+random_w: 0.500000
+
+===== Eval Sample Teacher-Forcing Outputs =====
+
+--- Eval Sample #0 ---
+Loss(total): 15.876169
+[INPUT]
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. 
+For each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:"Thought: your thoughts.\nAction: your next action".
+
+The available actions are:
+1. go to {recep}
+2. task {obj} from {recep}
+3. put {obj} in/on {recep}
+4. open {recep}
+5. close {recep}
+6. toggle {obj} {recep}
+7. clean {obj} with {recep}
+8. heat {obj} with {recep}
+9. cool {obj} with {recep}
+where {obj} and {recep} correspond to objects and receptacles.
+After your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output "Nothing happened", that means the previous action is invalid and you should try more options.
+
+Your response should use the following format:
+
+Thought: <your thoughts>
+Action: <your next action>
+You are in the middle of a room. Looking quickly around you, you see a armchair 2, a armchair 1, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeetable 1, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a sidetable 1, and a sofa 1.
+Now, you are given a step-by-step plan to complete this task as follow: <|im_end|>
+<|im_start|>assistant
+Thought: I need to find two remote controls. The sofa is a common place where remote controls might be found, so I will check there first.
+Action: go to sofa 1<|im_end|>
+<|im_start|>user
+Observation: On the sofa 1, you see a box 2, a keychain 3, and a pillow 1.<|im_end|>
+<|im_start|>assistant
+Thou...
+[GOLD]
+<|im_start|><|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I need to find two remote controls. The sofa is a common place where remote controls might be found, so I will check there first.
+Action: go to sofa 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: No remote controls are on the sofa. I should check another location. The side table is another common place for remote controls.
+Action: go to sidetable 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The side table doesn't have any remote controls either. I'll continue searching. Dressers sometimes have electronics and associated items like remote controls on or in them.
+Action: go to dresser 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The dresser only has a few items, but no remote controls. Drawers are also a place where remote controls can be kept. I'll start with drawer 1.
+Action: go to drawer 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The drawer is closed. I need to open it to see if there are any remote controls inside.
+Action: open drawer 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Drawer 1 is empty. I'll close it and check the next drawer to keep the room tidy.
+Action: close drawer 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Now I'll check drawer 2 for a remote control.
+Action: go to drawer 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: This drawer is also closed. I need to open it to check for remote controls.
+Action: open drawer 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Drawer 2 is empty as well. I should close it before moving on to the next drawer.
+Action: close drawer 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I'll continue the search by checking drawer 3 next.
+Action: go to drawer 3<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: As before, I need to open this closed drawer to look for a remote control.
+Action: open drawer 3<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: This draw...
+[PRED]
+ываетner本场比赛neruturaaskautura。
+askaaska。
+askaellan两remoteorschaska绛orschellanaskagreg的地方askaremote。
+aska臨askaaskaaska leftoveraskaaskaaskaaskaaskaorschellan。
+最后一askaellanellan Possaskauturauturaaskauturaaskaellan。
+orschorschaskaellanaskaaskaaska leftoveraskaaskaaskaaskaellanaska侧orschellan另一ellan的地方askaellanaskaaskaellanaskaellanaska sidaskaellan后排uturaaskautura火花askauturaaskaellanellan侧ellanaskaaskaaskaaskaellanaskaaskaellanaska visaaskaaska邸askaaskaaskaaskaaskaellanaskaaskaaskaellanaskaaskaellanaska leftover邸askaaskaaskaaskaaskaellanellan火花orig火花火花aska Possaskaaskaaskaellanaskaaskaaskaaskaaskaellanellanaskaremoteaskaaskaellanaskaaskauesdayaska的地方askaremoteorschaskailder转移到ellanellanaskaellanaskaaska albeit后排ner评级Anything后排askaretturb后排ightednerighted ThirdAnything火花Thoughtellanuckles后排后排rettebraaskarett albeitopensellanaskaaskaellanaskaellan评级remoteControlsInside邸orsch nodorschorsch albeit后排火花 pressureutura mom邸 momThoughtellanilder albeitilderellanellan邸 offering visaellanaskaellanaskaellanellanorschaskaaskaaskaorschaska邸ellan邸askaaskaellanner-edit邸-editetection邸-editaska邸转移到 twins.liferayaskaouflellan albeitellanaskaaskaaska邸aska邸askaaskaaskaellanellan죽邸imals momorig momaska邸askaaskaaskaaskaaska邸 offeringaskaaskaaskaaskaaskaaskaaskaaskaaska邸aska邸askaaskaellanaska momaska Harbor Harbor邸 Harboraska邸askaellanellan akaaskaaskaaska邸 twins leftoveraskaaskaaskaaskaaskaaskaaskaaskaaska邸askalapaska Resortsellanellan Harbor邸 mom mom邸 mom visa邸 offering visaaskaaskaSEARCHaska Savingaskaellanellanaskaaskaaska akaaskaaskaaskaellanellan mom邸 mom mom邸 Possaskaaskaaskaaskaellan offeringaskaaskaaskaaskaaskaaskaaska lookaskaaskaaskaaskaaska akaaskaaskaaskaellanellanutura akauturauturaaskautura visa akaerturaaskaaskaaskaaska zweaskaaskaaskaaskaaskaaskaaskaellanaskaaskaaskaaska Springsaskaaska邸ellan Poss邸 Poss mom邸火花 visaaskaaska最后一askaaskaaskaaskaaskaellanellan邸askaellan offering Springsaskaellanaskaaskaaska邸aska邸askaaskaaskaellanellan火花邸utura火花邸uturaaska zweaskaaskaaskaaskaa...
+[DEBUG] Original input_ids shape: torch.Size([1, 2620])
+[DEBUG] Original labels shape: torch.Size([1, 2620])
+[DEBUG] Processed labels shape: torch.Size([1, 3280])
+[DEBUG] Processed logits shape: torch.Size([1, 3280, 151672])
+[DEBUG] Label mask shape: torch.Size([3280])
+[DEBUG] Label mask sum: 1383
+[DEBUG] Gold text length: 6595
+[DEBUG] Pred text length: 5486
+
+--- Eval Sample #2 ---
+Loss(total): 15.784212
+[INPUT]
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. 
+For each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:"Thought: your thoughts.\nAction: your next action".
+
+The available actions are:
+1. go to {recep}
+2. task {obj} from {recep}
+3. put {obj} in/on {recep}
+4. open {recep}
+5. close {recep}
+6. toggle {obj} {recep}
+7. clean {obj} with {recep}
+8. heat {obj} with {recep}
+9. cool {obj} with {recep}
+where {obj} and {recep} correspond to objects and receptacles.
+After your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output "Nothing happened", that means the previous action is invalid and you should try more options.
+
+Your response should use the following format:
+
+Thought: <your thoughts>
+Action: <your next action>
+You are in the middle of a room. Looking quickly around you, you see a bed 1, a drawer 10, a drawer 9, a drawer 8, a drawer 7, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a shelf 9, a shelf 8, a shelf 7, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, and a shelf 1.
+Now, you are given a step-by-step plan to complete this task as follow: <|im_end|>
+<|im_start|>assistant
+Thought: The task is to put a statue in the dresser. I should start by looking for the statue. It could be on any of the shelves, so I'll begin with shelf 1 and proceed methodically from there.
+Action: go to shelf 1<|im_end|>
+<|im_start|>u...
+[GOLD]
+<|im_start|><|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The task is to put a statue in the dresser. I should start by looking for the statue. It could be on any of the shelves, so I'll begin with shelf 1 and proceed methodically from there.
+Action: go to shelf 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: There's nothing on shelf 1. I need to continue searching the shelves in sequence until I find the statue.
+Action: go to shelf 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 2 is also empty. I must keep looking. The next shelf to check is shelf 3.
+Action: go to shelf 3<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: On shelf 3, there is a pen, but that's not what I'm looking for. I'll move on to shelf 4.
+Action: go to shelf 4<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 4 has a houseplant. No statue here. I need to continue the search and proceed to shelf 5.
+Action: go to shelf 5<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 5 is empty. The statue must be on one of the remaining shelves. I'll check shelf 6 next.
+Action: go to shelf 6<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Nothing on shelf 6 either. I'm getting closer. Let's see if shelf 7 has the statue.
+Action: go to shelf 7<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: There it is! I've found the statue on shelf 7. Now I need to take it so I can place it in the dresser.
+Action: take statue 1 from shelf 7<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: With the statue in hand, I need to locate the dresser to complete the task. It's time to go to dresser 1.
+Action: go to dresser 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I'm at dresser 1, which has several items on it. I need to carefully place the statue in or on the dresser without disturbing the other items.
+Action: put statue 1 in/on dresser 1<|im_end|>
+
+[PRED]
+ываетner本场比赛ner HarborAnything momThoughtAnything转移到任务ellan albeitöneaska statue的人öne dresserAnythingellan转移到的地方转移到-looking albeitöne的同时.caraskaaskauesday原任何piteöne shelvesellanellanellan��ellig albeit shelf albeit albeitellangos的方法ically Больш-than.carรณ邸edere.press shelf albeitue momorig mom momorig拒不Thought.caraska gaz nothingellan shelf albeit<S.carellan。
+ albeitcontinueSearching!";
+ shelves的人序列askaellan找何时 statueAnythingรณAnythinggosbia shelfAnythingaudi akaAnything lẫn挑Anything ThirdThoughtAnything Shelfurbaudi后排也在.EmptyAnythingellan albeit keep-lookingAnything阊下一 shelfAnything检查Anything shelfurb后排后排ellanAnything反 albeit shelfurb后排 confessAnything Michautura邸uturaaskaellanaskaorschAnything后排 albeitaskaellanaskaaska邸askaaskaaskaaska leftoverellanaska lookingaskaAnythingellanaskaaskaaskaaskaaskaAnythingellan邸 aka邸askaaska Shelfurb囊火花邸utura火花邸 Harboraskaellan Shelfellan comaskaaskaaskaaska邸aska转移到 visa邸askaaskaaskaaskaellanSEARCHellan。
+aska臨urb albeitAnythingellan邸ellan albeit shelfurb后排 Gest邸 Gest火花邸火花ThoughtAnything Shelfurb后排Anything空Anything后排 Statueellanilderellan右侧ellanいかremaining shelvesAnythingellanellanAnythingorschAnything后排 next邸ellanAnythingellan albeit shelfAnything后排 spos邸جموعutura邸火花aska邸askaaskaaska albeit后排aska邸askaaskaertura aka邸askaellan akaaskaaskaellanellanaskaaskaaska邸 aka akaaska akaaskaellanellan火花 albeit火花火花邸utura visaaskaaskaaskaaska albeit offering visa маяaska akaaskaaskaellanellan邸aska offeringaskaaska akaaska visa offeringaska akaaskaaskaaskaaska邸 aka邸 aka visa邸ellan leftoveraskaellanellan火花邸火花 mom邸 mom visa邸erturaaska akaaska aka邸erturaerturaaskaaskaellan转移到 мая akaellan aka邸askaerturaertura маяertura Springsaska邸ellanaska aka邸aska akaaska邸邸 mom邸 mom mom邸 momreak邸 twins Gest маяaska邸ellanellan akaaskaaska aka мая Springs邸 twinsertura Springs Springs Springs邸 Springsaskaellan邸邸aska的目光poss邸ellan aka邸 aka邸ellan的目光邸邸askaaskaaska邸ellan mom邸
+[DEBUG] Original input_ids shape: torch.Size([1, 1094])
+[DEBUG] Original labels shape: torch.Size([1, 1094])
+[DEBUG] Processed labels shape: torch.Size([1, 1527])
+[DEBUG] Processed logits shape: torch.Size([1, 1527, 151672])
+[DEBUG] Label mask shape: torch.Size([1527])
+[DEBUG] Label mask sum: 439
+[DEBUG] Gold text length: 1901
+[DEBUG] Pred text length: 1904
+
+--- Eval Sample #1 ---
+Loss(total): 15.602698
+[INPUT]
+<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Interact with a household to solve a task. Imagine you are an intelligent agent in a household environment and your target is to perform actions to complete the task goal. At the beginning of your interactions, you will be given the detailed description of the current environment and your goal to accomplish. 
+For each of your turn, you will be given the observation of the last turn. You should first think about the current condition and plan for your future actions, and then output your action in this turn. Your output must strictly follow this format:"Thought: your thoughts.\nAction: your next action".
+
+The available actions are:
+1. go to {recep}
+2. task {obj} from {recep}
+3. put {obj} in/on {recep}
+4. open {recep}
+5. close {recep}
+6. toggle {obj} {recep}
+7. clean {obj} with {recep}
+8. heat {obj} with {recep}
+9. cool {obj} with {recep}
+where {obj} and {recep} correspond to objects and receptacles.
+After your each turn, the environment will give you immediate feedback based on which you plan your next few steps. if the envrionment output "Nothing happened", that means the previous action is invalid and you should try more options.
+
+Your response should use the following format:
+
+Thought: <your thoughts>
+Action: <your next action>
+You are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 1, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a dresser 1, a garbagecan 1, a shelf 12, a shelf 11, a shelf 10, a shelf 9, a shelf 8, a shelf 7, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, a shelf 1, and a sidetable 1.
+Now, you are given a step-by-step plan to complete this task as follow: <|im_end|>
+<|im_start|>assistant
+Thought: I need to find two CDs. I'll start by checking the sidetable, as it's a common place for small items like CDs.
+Action: go to sidetable 1<|im_end|>
+<|im_start|>user
+Observation: On the sidetable 1, you see an alarm clock 1 and a ke...
+[GOLD]
+<|im_start|><|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I need to find two CDs. I'll start by checking the sidetable, as it's a common place for small items like CDs.
+Action: go to sidetable 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: There are no CDs on the sidetable, just an alarm clock and a keychain. I'll move on to the next possible location.
+Action: go to shelf 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 1 is empty. I'll continue searching the shelves systematically.
+Action: go to shelf 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 2 is also empty. I'll keep looking through the shelves for CDs.
+Action: go to shelf 3<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: No CDs on shelf 3. I'll skip a few shelves and check shelf 8, to randomize my search pattern a bit.
+Action: go to shelf 8<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 8 is empty. I'll go back and check shelf 4 now.
+Action: go to shelf 4<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I found a CD on shelf 4. I'll take it and then look for the second CD.
+Action: take CD 2 from shelf 4<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: With one CD in hand, I should place it in the dresser before I forget.
+Action: go to dresser 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Now I'll put the CD in the dresser as instructed.
+Action: put CD 2 in/on dresser 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: I still need to find one more CD. I'll recheck the sidetable in case I missed something.
+Action: go to sidetable 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: The sidetable still has no CDs. I'll resume checking the shelves.
+Action: go to shelf 1<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: Shelf 1 is still empty. I'll continue with the shelves.
+Action: go to shelf 2<|im_end|>
+<|im_start|><|im_end|>
+<|im_start|>Thought: No change on shelf 2. Moving on.
+Action: go to shelf 3<|im_end|>
+<|i...
+[PRED]
+ываетner本场比赛ner HarborAnything getStateThoughtAnythingellan。
+Anything。
+ลาด CDsAnythingellan预料的地方Anything的同时öne sid。
+öneellanöne-era后排(common的地方ellan。
+Anythingñas CDsAnythingorschAnythinggos albeit sidetableöneaudiuturaAnythingجموع lẫnAnythinguturaThoughtAnything。
+ellanidth CDsellanöne sid。
+Anythingellanellanaska-clockansson。
+临锦标 pressureaskaaskaellanellan albeitöneilderellan的地方Anythingorschellan臨 albeitorsch albeitilder火花nerutura火花邸 Possaskaaska臨ellanilderaskaorsch comaskaaskaaskaSEARCH-than aka的地方转移到askaellan臨askaorsch albeitnée火花邸 mom Poss pressure Possaskaaska臨 albeit comaskaaskaaska邸aska visaaska lookingaskaöne akaellanaska邸ellan邸臨askaaskaellan。
+火花 pressure火花火花邸uturaaskaellanaskaaskaaskaaskaellan后排 zweaskaaska。
+askaaskaaskaellanaska臨ellan后排 albeitellanellanaskaaskaSEARCHPatternsaskaaska转移到aska zwe臨常务副aska albeit后排utura邸火花جموع pressureجموعaskaaskaorschellan后排askaellan zweaskaaskaellan backaskaaskaorschellanellanaska邸ellan扑克ellanaskaaskaellanellanutura邸uturautura albeitutura visa邸askaaskaaskaaskaaskaaskaellan albeit邸aska額askaaskaellanaska lookaskaaskaaskaaska转移到aska邸askaaskaellanellanaskaaska邸ellan mom albeit火花火花邸火花ddit邸erturaaskaaskaaskaaska albeitaskaaskaaskaaskaaskaaskaaska akaaskaaska zweaska zweaskaaskaaskaellanaska火花邸 Harbor mom邸 Harboraskaaskaaskaaska visa leftoveraskaaskaellan紋转移到askaaska转移到aska邸 akaaska转移到 comaskaaskaaskaellanellan mom邸 Harbor火花邸火花 visaaska visa akaaskaaskaaskaaskaaskaaska zweaska visaaskaaskaaska aka akaaskaaskaaskaaska aka转移到askaaskaaskaaska Resortsaskaellan com火花邸utura火花邸火花aska zwe紋 sidaskaaskaaskaaskaaska邸askaaskaellan akaellan aka邸ellan邸ellanaskaaska邸ellan Poss邸火花火花邸 Harbor visa邸askaellan comaskaaskaaska邸askaaska akaaskaaska aka邸askaaskaellanaskaaska邸ellan火花邸火花utura邸utura visaaskaaskaaskaaskaaskaellanellanaskaaska akaaska akaaskaaskaaskaaskaellanellanuturaaskauturautura邸utura visaaskaaskaellanellanaskaaska akaaskaertura/metaaskaaskaaskaaska akaaskaaskaaskaaskaaska aka akaaska akaaskaaskaaskaaskaaska albeitaska火花邸utura火花.pres...
+[DEBUG] Original input_ids shape: torch.Size([1, 2362])
+[DEBUG] Original labels shape: torch.Size([1, 2362])
+[DEBUG] Processed labels shape: torch.Size([1, 2848])
+[DEBUG] Processed logits shape: torch.Size([1, 2848, 151672])
+[DEBUG] Label mask shape: torch.Size([2848])
+[DEBUG] Label mask sum: 1177
+[DEBUG] Gold text length: 5138
+[DEBUG] Pred text length: 4491
+
+                                             [A                                             {'train_runtime': 67.0419, 'train_samples_per_second': 0.955, 'train_steps_per_second': 0.06, 'train_loss': 19.81833267211914, 'epoch': 1.0}
+100%|██████████| 4/4 [01:07<00:00, 15.02s/it]Loss curve saved to runs/check-latent/loss_curve.png
+Training completed. Gradient log saved to gradient_log.txt
+100%|██████████| 4/4 [01:07<00:00, 16.77s/it]
+ISAC peak GPU memory: allocated 28.8 GiB, reserved 34.0 GiB
+[rank0]:[W1201 23:10:37.040322331 ProcessGroupNCCL.cpp:1534] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())

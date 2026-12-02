@@ -1,0 +1,34 @@
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+longest: [('alfworld_693', 2880, 649, 1494), ('alfworld_1217', 2880, 585, 1520), ('alfworld_374', 2880, 539, 1512), ('alfworld_2075', 2880, 566, 1486)]
+median : [('alfworld_1310', 1038, 596, 345), ('alfworld_2869', 1038, 565, 345), ('alfworld_1673', 1033, 541, 348), ('alfworld_1496', 1028, 455, 344)]
+`torch_dtype` is deprecated! Use `dtype` instead!
+/usr/local/lib/python3.12/dist-packages/torch/utils/checkpoint.py:85: UserWarning: None of the inputs have requires_grad=True. Gradients will be None
+  warnings.warn(
+/work/ISAC/interlat/core_training/hidden_model/custom_model.py:210: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+/work/ISAC/interlat/core_training/hidden_model/custom_model.py:786: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /opt/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  self._isac_terms.append((float(random_contrast_loss.detach()), float(self.random_contrast_weight),
+{"name": "4 median (cut to the longest of them)", "arm": "latent", "B": 4, "L": 1636, "n_sup": 1382, "fwd_GiB": 18.1, "peak_GiB": 18.1}
+{"name": "4 median padded to 2,880", "arm": "latent", "B": 4, "L": 3478, "n_sup": 1382, "fwd_GiB": 28.72, "peak_GiB": 32.09}
+{"name": "1 longest + 3 median", "arm": "latent", "B": 4, "L": 3531, "n_sup": 2532, "fwd_GiB": 35.55, "peak_GiB": 35.55}
+{"name": "2 longest + 2 median", "arm": "latent", "B": 4, "L": 3531, "n_sup": 3704, "fwd_GiB": 42.92, "peak_GiB": 42.92}
+{"name": "3 longest + 1 median", "arm": "latent", "B": 4, "L": 3531, "n_sup": 4871, "fwd_GiB": 50.45, "peak_GiB": 50.45}
+{"name": "4 longest", "arm": "latent", "B": 4, "L": 3531, "n_sup": 6012, "fwd_GiB": 57.73, "peak_GiB": 57.73}
+{"name": "2 median", "arm": "latent", "B": 2, "L": 1636, "n_sup": 690, "fwd_GiB": 9.41, "peak_GiB": 9.41}
+{"name": "1 longest + 1 median", "arm": "latent", "B": 2, "L": 3531, "n_sup": 1839, "fwd_GiB": 23.04, "peak_GiB": 23.04}
+{"name": "2 longest", "arm": "latent", "B": 2, "L": 3531, "n_sup": 3014, "fwd_GiB": 30.7, "peak_GiB": 30.7}
+{"name": "1 longest", "arm": "latent", "B": 1, "L": 3531, "n_sup": 1494, "fwd_GiB": 16.92, "peak_GiB": 16.92}
+{"name": "4 median (cut to the longest of them)", "arm": "text", "B": 4, "L": 1636, "n_sup": 1382, "fwd_GiB": 9.44, "peak_GiB": 13.14}
+{"name": "4 median padded to 2,880", "arm": "text", "B": 4, "L": 3478, "n_sup": 1382, "fwd_GiB": 20.1, "peak_GiB": 27.95}
+{"name": "1 longest + 3 median", "arm": "text", "B": 4, "L": 3531, "n_sup": 2532, "fwd_GiB": 20.4, "peak_GiB": 28.34}
+{"name": "2 longest + 2 median", "arm": "text", "B": 4, "L": 3531, "n_sup": 3704, "fwd_GiB": 20.4, "peak_GiB": 28.34}
+{"name": "3 longest + 1 median", "arm": "text", "B": 4, "L": 3531, "n_sup": 4871, "fwd_GiB": 20.4, "peak_GiB": 28.34}
+{"name": "4 longest", "arm": "text", "B": 4, "L": 3531, "n_sup": 6012, "fwd_GiB": 20.4, "peak_GiB": 28.34}
+{"name": "2 median", "arm": "text", "B": 2, "L": 1636, "n_sup": 690, "fwd_GiB": 4.72, "peak_GiB": 6.53}
+{"name": "1 longest + 1 median", "arm": "text", "B": 2, "L": 3531, "n_sup": 1839, "fwd_GiB": 10.2, "peak_GiB": 14.19}
+{"name": "2 longest", "arm": "text", "B": 2, "L": 3531, "n_sup": 3014, "fwd_GiB": 10.2, "peak_GiB": 14.17}
+{"name": "1 longest", "arm": "text", "B": 1, "L": 3531, "n_sup": 1494, "fwd_GiB": 5.1, "peak_GiB": 7.07}
+FIT latent: peak GiB = 1.88 + 1.472 MiB x (games x length) + 5.991 MiB x supervised tokens; largest error 2.14 GiB
+FIT text: peak GiB = -0.02 + 2.058 MiB x (games x length) + -0.006 MiB x supervised tokens; largest error 0.03 GiB

@@ -1,0 +1,16 @@
+check latent: exit 0  ([2026-12-01T23:18:58Z] train check-latent finished; checkpoints: 1, size 2.0G)
+check text: exit 0  ([2026-12-01T23:20:05Z] train check-text finished; checkpoints: 1, size 2.0G)
+
+actor    ran   GPU peak MiB (per card)            RAM free min  s/step  3,000 steps  cost   
+latent   yes   n/a                                72278 MiB     5.0     4.3 h        $37    
+         of which validation, saves and parameter prints: 6 min  (NO_DUMP=1 removes the parameter prints)
+         largest memory allocated in a process: 20.9 GiB
+text     yes   n/a                                69309 MiB     3.0     2.6 h        $23    
+         of which validation, saves and parameter prints: 7 min  (NO_DUMP=1 removes the parameter prints)
+         largest memory allocated in a process: 21.0 GiB
+card memory: 81920 MiB each; these two runs pass with every card's sampled peak under 92% of it
+RAM: no container limit found, so 'RAM free min' is the whole machine's free memory
+s/step is the mean of the last few steps and their batches differ in length: read the hours as +-25%
+
+RESULT: PASS: start the run (POD.md step 5)
+CHECK-EXIT 0

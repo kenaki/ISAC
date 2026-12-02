@@ -1,0 +1,110 @@
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+ISAC: GPU memory capped at 0.60 of 122 GiB
+[Before overrides]
+save_total_limit = 20
+save_steps       = 2
+load_best_model_at_end = False
+[After overrides]
+save_total_limit = 20
+save_steps       = 2
+load_best_model_at_end = False
+Output_dir: runs/check-text
+GPU NVIDIA GB10 supports bfloat16, using bf16 mixed precision
+model_path: runs/_tiny/qwen3-2560-2layer
+Loading model from Hugging Face or local path...
+Model_path: runs/_tiny/qwen3-2560-2layer
+Loading model from runs/_tiny/qwen3-2560-2layer
+`torch_dtype` is deprecated! Use `dtype` instead!
+🔧 [Safe Convert] Converting model to bfloat16...
+🔧 [Safe Convert] Converted 0 parameters to bfloat16
+ISAC mix_order: released
+ISAC pure_channel_prob: 0.0
+ISAC slot shares: all_text=0.0 all_latent=0.0
+ISAC sep_mode: js margin=0.05 weight=0.5
+ISAC baseline_mode: cot
+Created model with 1024 prepended hidden states
+Prepended states learnable: False
+Prepend position: first_human
+Using hidden states from dataset, not random initialization
+use_position_tracking is: True
+DEBUG: Added 3 special tokens.
+DEBUG: Tokenizer vocab size after adding special tokens: 151672
+DEBUG: ID for <bop>: 151670, type: <class 'int'>
+DEBUG: ID for <eop>: 151671, type: <class 'int'>
+DEBUG: Model embedding layer resized.
+Loading tensor data from data/alfworld/train/smoke64/hidden
+Loaded 64 records.
+Converting Dataset to Pandas:   0%|          | 0/1 [00:00<?, ?it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00, 10.89it/s]
+Optimized converting 64 nested arrays with plan text...
+Successfully converted: 64/64 arrays
+Building id_to_data:   0%|          | 0/64 [00:00<?, ?it/s]Building id_to_data: 100%|██████████| 64/64 [00:00<00:00, 63776.54it/s]
+Optimized conversion completed in 0.06 seconds
+Sample tensor shape: torch.Size([572, 2560])
+Sample tensor dtype: torch.bfloat16
+Sample plan: Sure! Here's a general plan to solve the task of **"putting a toiletpaper in toiletpaperhanger"** in...
+data_args.data_path: data/alfworld/train/smoke64/data.json
+🔧 [Safe Move] Moving model to device cuda...
+  🔧 Moved param: .scale
+  🔧 Moved param: .output_scale
+  🔧 Moved param: base_model.model.embed_tokens.weight
+  🔧 Moved param: base_model.model.layers.0.self_attn.q_proj.weight
+  🔧 Moved param: base_model.model.layers.0.self_attn.k_proj.weight
+🔧 [Safe Move] Moved 43 parameters to cuda
+ISAC per-device train batch: 2
+🔧 Safely converting model to bfloat16...
+🔧 [Safe Convert] Converting model to bfloat16...
+  🔧 Converted param: .scale
+  🔧 Converted param: .output_scale
+  🔧 Converted param: hidden_mha.in_proj_weight
+  🔧 Converted param: hidden_mha.in_proj_bias
+  🔧 Converted param: hidden_mha.out_proj.weight
+🔧 [Safe Convert] Converted 18 parameters to bfloat16
+✅ Model dtype conversion completed, parameter types preserved
+evaluation_strategy = steps
+eval_strategy = steps
+save_strategy = steps
+eval_steps    = 2
+save_steps    = 2
+/work/ISAC/interlat/core_training/train.py:428: FutureWarning: `tokenizer` is deprecated and will be removed in version 5.0.0 for `Trainer.__init__`. Use `processing_class` instead.
+  trainer = Trainer(
+The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': None, 'pad_token_id': 151643}.
+[RANK 0] Gradient accumulation steps mismatch: GradientAccumulationPlugin has 1, DeepSpeed config has 8. Using DeepSpeed's value.
+[2026-12-01 23:15:49,194] [WARNING] [lr_schedules.py:759:get_lr] Attempting to get learning rate from scheduler before it has started
+🔍 [Optimizer Debug] on_train_begin called
+🔍 [Debug] kwargs keys: ['model', 'processing_class', 'optimizer', 'lr_scheduler', 'train_dataloader', 'eval_dataloader']
+🔍 [Debug] trainer exists: False
+🔍 [Debug] got model: False
+❗️ [Force Fix] Cannot access model
+❗️ Optimizer not created yet or not accessible
+Training starting with model: ModelWithInsertedHiddenState
+  0%|          | 0/4 [00:00<?, ?it/s]🔍 [Optimizer Debug] Checking at the beginning of step 0...
+❗️ Optimizer still not created at step 0
+ 25%|██▌       | 1/4 [00:06<00:19,  6.36s/it] 50%|█████     | 2/4 [00:12<00:12,  6.10s/it]
+  0%|          | 0/2 [00:00<?, ?it/s][A                                             
+                                     [A{'eval_loss': 19.739606857299805, 'eval_runtime': 0.4127, 'eval_samples_per_second': 7.268, 'eval_steps_per_second': 4.846, 'epoch': 0.52}
+ 50%|█████     | 2/4 [00:12<00:12,  6.10s/it]
+100%|██████████| 2/2 [00:00<00:00, 26.27it/s][A
+===== Eval Loss Breakdown =====
+eval_ce_loss: 19.821617
+eval_total_loss: 19.821617
+
+                                             [A/usr/local/lib/python3.12/dist-packages/torch/distributed/distributed_c10d.py:4814: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+ 75%|███████▌  | 3/4 [00:31<00:11, 11.99s/it]100%|██████████| 4/4 [00:36<00:00,  9.22s/it]
+  0%|          | 0/2 [00:00<?, ?it/s][A                                             
+                                     [A{'eval_loss': 19.031047821044922, 'eval_runtime': 0.3746, 'eval_samples_per_second': 8.009, 'eval_steps_per_second': 5.339, 'epoch': 1.0}
+100%|██████████| 4/4 [00:36<00:00,  9.22s/it]
+100%|██████████| 2/2 [00:00<00:00, 26.26it/s][A
+===== Eval Loss Breakdown =====
+eval_ce_loss: 19.135738
+eval_total_loss: 19.135738
+
+                                             [A                                             {'train_runtime': 56.6362, 'train_samples_per_second': 1.13, 'train_steps_per_second': 0.071, 'train_loss': 19.550308227539062, 'epoch': 1.0}
+100%|██████████| 4/4 [00:56<00:00,  9.22s/it]Loss curve saved to runs/check-text/loss_curve.png
+Training completed. Gradient log saved to gradient_log.txt
+100%|██████████| 4/4 [00:56<00:00, 14.17s/it]
+ISAC peak GPU memory: allocated 25.7 GiB, reserved 31.5 GiB
+[rank0]:[W1201 23:17:04.555889705 ProcessGroupNCCL.cpp:1534] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())

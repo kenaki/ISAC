@@ -5,11 +5,11 @@
 ISAC: GPU memory capped at 0.80 of 122 GiB
 [Before overrides]
 save_total_limit = 20
-save_steps       = 3
+save_steps       = 2
 load_best_model_at_end = False
 [After overrides]
 save_total_limit = 20
-save_steps       = 3
+save_steps       = 2
 load_best_model_at_end = False
 Output_dir: runs/dry-text
 GPU NVIDIA GB10 supports bfloat16, using bf16 mixed precision
@@ -18,7 +18,7 @@ Loading model from Hugging Face or local path...
 Model_path: Qwen/Qwen3-4B-Base
 Loading model from Qwen/Qwen3-4B-Base
 `torch_dtype` is deprecated! Use `dtype` instead!
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 143.34it/s]
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 30.36it/s]
 🔧 [Safe Convert] Converting model to bfloat16...
 🔧 [Safe Convert] Converted 0 parameters to bfloat16
 ISAC mix_order: released
@@ -38,11 +38,11 @@ DEBUG: ID for <eop>: 151671, type: <class 'int'>
 DEBUG: Model embedding layer resized.
 Loading tensor data from data/bird/train/smoke1024/hidden
 Loaded 1024 records.
-Converting Dataset to Pandas:   0%|          | 0/1 [00:00<?, ?it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  3.05it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  3.05it/s]
+Converting Dataset to Pandas:   0%|          | 0/1 [00:00<?, ?it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:01<00:00,  1.77s/it]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:01<00:00,  1.77s/it]
 Optimized converting 1024 nested arrays with plan text...
 Successfully converted: 1024/1024 arrays
-Building id_to_data:   0%|          | 0/1024 [00:00<?, ?it/s]Building id_to_data: 100%|██████████| 1024/1024 [00:00<00:00, 95467.05it/s]
-Optimized conversion completed in 0.47 seconds
+Building id_to_data:   0%|          | 0/1024 [00:00<?, ?it/s]Building id_to_data: 100%|██████████| 1024/1024 [00:00<00:00, 92065.92it/s]
+Optimized conversion completed in 0.42 seconds
 Sample tensor shape: torch.Size([108, 2560])
 Sample tensor dtype: torch.bfloat16
 Sample plan: Join the `movies` table with the `ratings` table on `movies.movie_id = ratings.movie_id`. Filter row...
@@ -66,13 +66,13 @@ data_args.data_path: data/bird/train/smoke1024/data.json
 evaluation_strategy = steps
 eval_strategy = steps
 save_strategy = steps
-eval_steps    = 3
-save_steps    = 3
+eval_steps    = 2
+save_steps    = 2
 /work/ISAC/interlat/core_training/train.py:424: FutureWarning: `tokenizer` is deprecated and will be removed in version 5.0.0 for `Trainer.__init__`. Use `processing_class` instead.
   trainer = Trainer(
 The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and generation config. The model config and generation config were aligned accordingly, being updated with the tokenizer's values. Updated tokens: {'bos_token_id': None, 'pad_token_id': 151643}.
 [RANK 0] Gradient accumulation steps mismatch: GradientAccumulationPlugin has 1, DeepSpeed config has 8. Using DeepSpeed's value.
-[2026-11-30 22:37:18,700] [WARNING] [lr_schedules.py:759:get_lr] Attempting to get learning rate from scheduler before it has started
+[2026-11-30 23:14:31,466] [WARNING] [lr_schedules.py:759:get_lr] Attempting to get learning rate from scheduler before it has started
 🔍 [Optimizer Debug] on_train_begin called
 🔍 [Debug] kwargs keys: ['model', 'processing_class', 'optimizer', 'lr_scheduler', 'train_dataloader', 'eval_dataloader']
 🔍 [Debug] trainer exists: False
@@ -80,7 +80,7 @@ The tokenizer has new PAD/BOS/EOS tokens that differ from the model config and g
 ❗️ [Force Fix] Cannot access model
 ❗️ Optimizer not created yet or not accessible
 Training starting with model: ModelWithInsertedHiddenState
-  0%|          | 0/3 [00:00<?, ?it/s]🔍 [Optimizer Debug] Checking at the beginning of step 0...
+  0%|          | 0/4 [00:00<?, ?it/s]🔍 [Optimizer Debug] Checking at the beginning of step 0...
 ❗️ Optimizer still not created at step 0
 ====================================================================================================
 Parameter Name                           | Shape           | Mean         | Std         
@@ -922,45 +922,79 @@ adaptive_proj.proj.3.weight              | [2560, 2560]    | 1.1409e-07   | 1.97
 adaptive_proj.proj.3.bias                | [2560]          | 0.0000e+00   | 0.0000e+00  
     → min=0.0000e+00, max=0.0000e+00, NaN=False, Inf=False
 ================================================================================
- 33%|███▎      | 1/3 [00:38<01:16, 38.05s/it] 67%|██████▋   | 2/3 [00:57<00:26, 26.94s/it]100%|██████████| 3/3 [01:15<00:00, 23.18s/it]
+ 25%|██▌       | 1/4 [00:37<01:52, 37.45s/it] 50%|█████     | 2/4 [00:56<00:52, 26.39s/it]
   0%|          | 0/26 [00:00<?, ?it/s][A
-  8%|▊         | 2/26 [00:00<00:04,  5.60it/s][A
- 12%|█▏        | 3/26 [00:00<00:05,  4.23it/s][A
- 15%|█▌        | 4/26 [00:00<00:05,  3.83it/s][A
- 19%|█▉        | 5/26 [00:01<00:06,  3.41it/s][A
- 23%|██▎       | 6/26 [00:01<00:06,  3.17it/s][A
- 27%|██▋       | 7/26 [00:02<00:06,  3.07it/s][A
- 31%|███       | 8/26 [00:02<00:05,  3.00it/s][A
- 35%|███▍      | 9/26 [00:02<00:05,  2.99it/s][A
+  8%|▊         | 2/26 [00:00<00:04,  5.59it/s][A
+ 12%|█▏        | 3/26 [00:00<00:05,  4.19it/s][A
+ 15%|█▌        | 4/26 [00:01<00:05,  3.71it/s][A
+ 19%|█▉        | 5/26 [00:01<00:06,  3.33it/s][A
+ 23%|██▎       | 6/26 [00:01<00:06,  3.14it/s][A
+ 27%|██▋       | 7/26 [00:02<00:06,  3.04it/s][A
+ 31%|███       | 8/26 [00:02<00:06,  2.97it/s][A
+ 35%|███▍      | 9/26 [00:02<00:05,  2.95it/s][A
  38%|███▊      | 10/26 [00:03<00:05,  2.93it/s][A
- 42%|████▏     | 11/26 [00:03<00:05,  2.99it/s][A
- 46%|████▌     | 12/26 [00:03<00:04,  3.04it/s][A
- 50%|█████     | 13/26 [00:04<00:04,  2.95it/s][A
- 54%|█████▍    | 14/26 [00:04<00:04,  2.92it/s][A
- 58%|█████▊    | 15/26 [00:04<00:03,  2.93it/s][A
- 62%|██████▏   | 16/26 [00:05<00:03,  2.91it/s][A
- 65%|██████▌   | 17/26 [00:05<00:03,  2.89it/s][A
+ 42%|████▏     | 11/26 [00:03<00:04,  3.01it/s][A
+ 46%|████▌     | 12/26 [00:03<00:04,  3.06it/s][A
+ 50%|█████     | 13/26 [00:04<00:04,  3.00it/s][A
+ 54%|█████▍    | 14/26 [00:04<00:04,  2.93it/s][A
+ 58%|█████▊    | 15/26 [00:04<00:03,  2.91it/s][A
+ 62%|██████▏   | 16/26 [00:05<00:03,  2.89it/s][A
+ 65%|██████▌   | 17/26 [00:05<00:03,  2.88it/s][A
  69%|██████▉   | 18/26 [00:05<00:02,  2.99it/s][A
- 73%|███████▎  | 19/26 [00:06<00:02,  2.96it/s][A
+ 73%|███████▎  | 19/26 [00:06<00:02,  2.94it/s][A
  77%|███████▋  | 20/26 [00:06<00:02,  2.94it/s][A
- 81%|████████  | 21/26 [00:06<00:01,  2.90it/s][A
- 85%|████████▍ | 22/26 [00:07<00:01,  2.91it/s][A
- 88%|████████▊ | 23/26 [00:07<00:01,  2.97it/s][A
- 92%|█████████▏| 24/26 [00:07<00:00,  3.07it/s][A
+ 81%|████████  | 21/26 [00:06<00:01,  2.89it/s][A
+ 85%|████████▍ | 22/26 [00:07<00:01,  2.88it/s][A
+ 88%|████████▊ | 23/26 [00:07<00:01,  2.96it/s][A
+ 92%|█████████▏| 24/26 [00:07<00:00,  3.04it/s][A
  96%|█████████▌| 25/26 [00:08<00:00,  3.00it/s][A
-100%|██████████| 26/26 [00:08<00:00,  3.50it/s][A                                             
-                                               [A{'eval_loss': 1.512645959854126, 'eval_runtime': 9.236, 'eval_samples_per_second': 5.522, 'eval_steps_per_second': 2.815, 'epoch': 0.05}
-100%|██████████| 3/3 [01:25<00:00, 23.18s/it]
-100%|██████████| 26/26 [00:08<00:00,  3.50it/s][A
+100%|██████████| 26/26 [00:08<00:00,  3.51it/s][A                                             
+                                               [A{'eval_loss': 1.9328176975250244, 'eval_runtime': 9.0036, 'eval_samples_per_second': 5.664, 'eval_steps_per_second': 2.888, 'epoch': 0.03}
+ 50%|█████     | 2/4 [01:05<00:52, 26.39s/it]
+100%|██████████| 26/26 [00:08<00:00,  3.51it/s][A
 ===== Eval Loss Breakdown =====
-eval_ce_loss: 2.434479
-eval_total_loss: 2.434479
+eval_ce_loss: 3.220508
+eval_total_loss: 3.220508
 
                                                [A/usr/local/lib/python3.12/dist-packages/torch/distributed/distributed_c10d.py:4814: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
   warnings.warn(  # warn only once
-                                             {'train_runtime': 180.0979, 'train_samples_per_second': 0.267, 'train_steps_per_second': 0.017, 'train_loss': 1.9429739316304524, 'epoch': 0.05}
-100%|██████████| 3/3 [03:00<00:00, 23.18s/it]Loss curve saved to runs/dry-text/loss_curve.png
+ 75%|███████▌  | 3/4 [02:44<01:03, 63.79s/it]100%|██████████| 4/4 [03:03<00:00, 46.00s/it]
+  0%|          | 0/26 [00:00<?, ?it/s][A
+  8%|▊         | 2/26 [00:00<00:04,  5.36it/s][A
+ 12%|█▏        | 3/26 [00:00<00:05,  4.00it/s][A
+ 15%|█▌        | 4/26 [00:01<00:07,  3.09it/s][A
+ 19%|█▉        | 5/26 [00:01<00:07,  2.91it/s][A
+ 23%|██▎       | 6/26 [00:01<00:06,  2.87it/s][A
+ 27%|██▋       | 7/26 [00:02<00:06,  2.81it/s][A
+ 31%|███       | 8/26 [00:02<00:06,  2.81it/s][A
+ 35%|███▍      | 9/26 [00:02<00:06,  2.83it/s][A
+ 38%|███▊      | 10/26 [00:03<00:05,  2.84it/s][A
+ 42%|████▏     | 11/26 [00:03<00:05,  2.90it/s][A
+ 46%|████▌     | 12/26 [00:03<00:04,  2.98it/s][A
+ 50%|█████     | 13/26 [00:04<00:04,  2.89it/s][A
+ 54%|█████▍    | 14/26 [00:04<00:04,  2.84it/s][A
+ 58%|█████▊    | 15/26 [00:05<00:03,  2.85it/s][A
+ 62%|██████▏   | 16/26 [00:05<00:03,  2.83it/s][A
+ 65%|██████▌   | 17/26 [00:05<00:03,  2.85it/s][A
+ 69%|██████▉   | 18/26 [00:06<00:02,  2.96it/s][A
+ 73%|███████▎  | 19/26 [00:06<00:02,  2.94it/s][A
+ 77%|███████▋  | 20/26 [00:06<00:02,  2.93it/s][A
+ 81%|████████  | 21/26 [00:07<00:01,  2.89it/s][A
+ 85%|████████▍ | 22/26 [00:07<00:01,  2.89it/s][A
+ 88%|████████▊ | 23/26 [00:07<00:01,  2.94it/s][A
+ 92%|█████████▏| 24/26 [00:08<00:00,  3.04it/s][A
+ 96%|█████████▌| 25/26 [00:08<00:00,  2.99it/s][A
+100%|██████████| 26/26 [00:08<00:00,  3.52it/s][A                                             
+                                               [A{'eval_loss': 1.1463958024978638, 'eval_runtime': 9.1368, 'eval_samples_per_second': 5.582, 'eval_steps_per_second': 2.846, 'epoch': 0.07}
+100%|██████████| 4/4 [03:12<00:00, 46.00s/it]
+100%|██████████| 26/26 [00:08<00:00,  3.52it/s][A
+===== Eval Loss Breakdown =====
+eval_ce_loss: 1.786468
+eval_total_loss: 1.786468
+
+                                               [A                                             {'train_runtime': 267.7692, 'train_samples_per_second': 0.239, 'train_steps_per_second': 0.015, 'train_loss': 1.8255316019058228, 'epoch': 0.07}
+100%|██████████| 4/4 [04:27<00:00, 46.00s/it]Loss curve saved to runs/dry-text/loss_curve.png
 Training completed. Gradient log saved to gradient_log.txt
-100%|██████████| 3/3 [03:01<00:00, 60.34s/it]
+100%|██████████| 4/4 [04:29<00:00, 67.36s/it]
 ISAC peak GPU memory: allocated 91.3 GiB, reserved 91.4 GiB
-[rank0]:[W1130 22:41:31.752223667 ProcessGroupNCCL.cpp:1534] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
+[rank0]:[W1130 23:20:04.252341869 ProcessGroupNCCL.cpp:1534] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
