@@ -108,10 +108,23 @@ class HiddenStateLoader:
 
     def _load_data(self):
         print(f"Loading tensor data from {self.dataset_name}")
-        if self.split == 'valid_seen' or self.split == 'dev':
-            self.dataset = datasets.load_dataset(self.dataset_name, split=datasets.Split.TEST)
+
+        ######Added this part
+        loaded_dataset = datasets.load_from_disk(self.dataset_name)
+
+        if isinstance(loaded_dataset, datasets.DatasetDict):
+            if self.split == 'valid_seen' or self.split == 'dev':
+                self.dataset = loaded_dataset[datasets.Split.TEST]
+            else:
+                self.dataset = loaded_dataset[datasets.Split.VALIDATION]
         else:
-            self.dataset = datasets.load_dataset(self.dataset_name, split=datasets.Split.VALIDATION)
+            self.dataset = loaded_dataset
+        ###########
+        
+        # if self.split == 'valid_seen' or self.split == 'dev':
+        #     self.dataset = datasets.load_dataset(self.dataset_name, split=datasets.Split.TEST)
+        # else:
+        #     self.dataset = datasets.load_dataset(self.dataset_name, split=datasets.Split.VALIDATION)
         print(f"Loaded {len(self.dataset)} records.")
 
         def optimized_convert_nested_arrays_with_plan(df):
@@ -302,6 +315,7 @@ def interactive_loop(
 
     # ISAC fix: Save the task text and plan before history [1:3] gets deleted
     task_text = state.history[2]['content']
+    task_text = task_text.replace('\n\n', '\n')
     plan_text = loader.id_to_data[task_text]['plan']
     if getattr(agent, "trace_path", None):
         with open(agent.trace_path, "a") as f:
@@ -632,11 +646,32 @@ def run_single_iteration(args: argparse.Namespace, iteration: int):
 
     with logging_redirect_tqdm():
         pbar = tqdm(total=n_todo_tasks)
+        debug_count = 0
         for i, task in enumerate(all_tasks):
             if args.debug and i == 5:
                 break
 
+            ###### added this part
+            task_text = task.observation.replace('\n\n', '\n')
+            if task_text not in loader.id_to_data:
+                logging.warning(f"Skipping task {task.task_id}: no matching plan/hidden state")
+                continue
+
+            if args.debug and debug_count >= 5:
+                break
+            debug_count += 1
+            ###################
+
             if task.task_id in done_task_id or str(task.task_id) in done_task_id:
+                continue
+            
+            # task_text = task.observation
+            # if task_text not in loader.id_to_data:
+            #     logging.warning(f"Skipping task {task.task_id}: no matching plan/hidden state")
+            #     continue
+            task_text = task.observation.replace('\n\n', '\n')
+            if task_text not in loader.id_to_data:
+                logging.warning(f"Skipping task {task.task_id}: no matching plan/hidden state")
                 continue
 
             # Build CSV path (if performance monitoring enabled)
@@ -774,8 +809,8 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--loop",
-        default=True,
-        help="Whether to run in infinite loop mode."
+        action="store_true",
+        help="Repeat evaluation indefinitely."
     )
     
     # Model configuration parameters
