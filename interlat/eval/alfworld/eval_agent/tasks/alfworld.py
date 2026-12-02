@@ -59,24 +59,35 @@ class AlfWorldTask(Task):
                 config['dataset']['data_path'] = os.path.join(alfworld_cache, 'json_2.1.1/valid_unseen')
             return config
 
-        # Set ALFWORLD_DATA environment variable if not already set
+        # The official package keeps base_config.yaml in its source checkout
+        # (usually .../alfworld/configs), while the downloaded games live in
+        # ALFWORLD_DATA.  Support those as separate locations.
         if "ALFWORLD_DATA" not in os.environ:
-            # Use relative path from project root
             current_dir = os.path.dirname(os.path.abspath(__file__))
             project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(current_dir))))
-            default_alfworld_data = os.path.join(project_root, "eval", "alfworld", "eval_agent", "data", "alfworld")
-            os.environ["ALFWORLD_DATA"] = default_alfworld_data
-        alfworld_data_path = os.environ.get("ALFWORLD_DATA")
+            os.environ["ALFWORLD_DATA"] = os.path.join(project_root, "eval", "alfworld", "eval_agent", "data", "alfworld")
+        alfworld_data_path = os.environ["ALFWORLD_DATA"]
+        config_path = os.environ.get("ALFWORLD_CONFIG")
+        if config_path is None:
+            config_path = os.path.join(alfworld_data_path, "base_config.yaml")
 
         try:
-            with open(os.path.join(alfworld_data_path, "base_config.yaml")) as f:
+            with open(config_path) as f:
                 config = yaml.safe_load(f)
         except (FileNotFoundError, OSError):
-            # 如果失败，设置环境变量并重试
-            os.environ["ALFWORLD_DATA"] = "Interlat_preview/eval/alfworld/eval_agent/data/alfworld"
-            fallback_path = os.environ["ALFWORLD_DATA"]
-            with open(os.path.join(fallback_path, "base_config.yaml")) as f:
+            fallback_path = os.path.join(os.path.dirname(__file__), "..", "data", "alfworld", "base_config.yaml")
+            with open(fallback_path) as f:
                 config = yaml.safe_load(f)
+
+        # base_config.yaml uses $ALFWORLD_DATA placeholders for logic files.
+        def expand(value):
+            if isinstance(value, dict):
+                return {key: expand(item) for key, item in value.items()}
+            if isinstance(value, list):
+                return [expand(item) for item in value]
+            return os.path.expandvars(value) if isinstance(value, str) else value
+
+        config = expand(config)
         
         if split == 'train':
             split = "train"

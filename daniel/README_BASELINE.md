@@ -130,6 +130,8 @@ python daniel/eval_alfworld_interactive.py \
   --actor /workspace/checkpoints/alfworld_llama_baseline/actor \
   --mode text --split dev --max-games 20 --max-steps 20 \
   --alfworld-cache /root/.cache/alfworld \
+  --alfworld-data /workspace/alfworld-data \
+  --alfworld-config /workspace/alfworld/configs/base_config.yaml \
   --output /workspace/checkpoints/alfworld_llama_baseline/interactive_text_dev.jsonl
 
 python daniel/eval_alfworld_interactive.py \
@@ -138,10 +140,13 @@ python daniel/eval_alfworld_interactive.py \
   --adapter /workspace/checkpoints/alfworld_llama_baseline/adapter \
   --mode latent --split dev --max-games 20 --max-steps 20 \
   --alfworld-cache /root/.cache/alfworld \
+  --alfworld-data /workspace/alfworld-data \
+  --alfworld-config /workspace/alfworld/configs/base_config.yaml \
   --output /workspace/checkpoints/alfworld_llama_baseline/interactive_latent_dev.jsonl
 ```
 
-If the evaluator cannot find `base_config.yaml`, pass the directory containing it explicitly:
+`--alfworld-data` is the downloaded data directory; `--alfworld-config` is the
+official source-repository config file. They are intentionally separate.
 
 ```bash
 --alfworld-data /path/to/directory/containing/base_config.yaml

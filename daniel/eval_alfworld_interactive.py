@@ -84,12 +84,25 @@ def main():
     ap.add_argument("--action-tokens", type=int, default=64)
     ap.add_argument("--output", required=True)
     ap.add_argument("--alfworld-cache", default="/root/.cache/alfworld")
-    ap.add_argument("--alfworld-data", default=None, help="Directory containing base_config.yaml if not auto-discovered")
+    ap.add_argument("--alfworld-root", default=None,
+                    help="Local ALFWorld checkout containing configs/base_config.yaml and downloaded data")
+    ap.add_argument("--alfworld-data", default=None,
+                    help="Directory containing downloaded json_2.1.1 and logic data")
+    ap.add_argument("--alfworld-config", default=None,
+                    help="Official ALFWorld base_config.yaml")
     args = ap.parse_args()
+    if args.alfworld_root:
+        root = Path(args.alfworld_root).expanduser()
+        args.alfworld_data = args.alfworld_data or str(root)
+        args.alfworld_config = args.alfworld_config or str(root / "configs" / "base_config.yaml")
+    args.alfworld_data = args.alfworld_data or "/workspace/alfworld-data"
+    args.alfworld_config = args.alfworld_config or "/workspace/alfworld/configs/base_config.yaml"
     os.environ["ALFWORLD_CACHE_PATH"] = args.alfworld_cache
-    if args.alfworld_data: os.environ["ALFWORLD_DATA"] = args.alfworld_data
-    elif not (Path(args.alfworld_cache) / "base_config.yaml").exists():
-        os.environ["ALFWORLD_DATA"] = str(AGENT_DIR / "data" / "alfworld")
+    os.environ["ALFWORLD_DATA"] = args.alfworld_data
+    if Path(args.alfworld_config).is_file():
+        os.environ["ALFWORLD_CONFIG"] = args.alfworld_config
+    else:
+        raise SystemExit(f"Missing ALFWorld config: {args.alfworld_config}")
     reasoner, rtok, device, dtype = load_model(args.reasoning)
     actor, atok, _, _ = load_model(args.actor)
     atok.add_special_tokens({"additional_special_tokens": ["<latent_begin>", "<latent_end>"]}); actor.resize_token_embeddings(len(atok))
