@@ -68,7 +68,7 @@ effect is present early and gone once the actor overfits.
 
 ## Teacher-forced gate versus rollouts
 
-The gate (`scripts/interlat_alf_gate.py`, `interlat/logs/gate_ds_*.json`) measures teacher-forced cross-entropy
+The gate (`scripts/alfworld-0.5b/interlat_alf_gate.py`, `interlat/logs/gate_ds_*.json`) measures teacher-forced cross-entropy
 on 64 held-out expert trajectories. At checkpoint 500 the cross-task minus latent difference is +0.005 ± 0.003
 nats and the JS divergence between the two output distributions is under 0.004: by that instrument the slot is
 ignored. The rollouts disagree. The two are consistent if the latent matters at a few decision tokens (in traces,

@@ -8,10 +8,17 @@ A text-vs-latent **switch gate** for agent networks, built on [Interlat](https:/
 
 | Path | What |
 |---|---|
-| `interlat/` | our copy of the Interlat repo, taken at `66a89cb`: the released code plus the DeepSpeed launch edits in `patches/deepspeed-launch.diff` and the ALFWorld eval fixes; `interlat/logs/` holds the training logs and gate results |
-| `patches/` | the scripts that made the training and data changes, kept as a record (a fresh clone does not need them): three one-line fixes for the Spark, **patch A** (fp32 master weights), **patch B** (paper-faithful curriculum and loss weights), **patch C** (final-run objective, used for the earlier runs and no longer applied), **deepspeed-launch.diff** and `ds_config.json` (the authors' DeepSpeed launch on the Spark, applied for the final run) |
-| `scripts/` | `interlat_math.py` (training-set builder with MATH solutions as targets; latent-aware MATH eval with latent / text / crosstask / nocomm modes and a per-problem oracle gate), `interlat_debug.py` (teacher-forced diagnostics: CE per mode, junk-token mass, JS between modes), `interlat_trace.py` (one problem through every stage), `weight_change_check.py` (did the weights move?) |
-| `results/` | eval summaries and diagnostics per run (small files only; data and checkpoints are not in the repo); `alfworld-0.5b-ds/` is the ALFWorld replication write-up with per-game outcomes |
+| `interlat/` | our copy of the Interlat repo, taken at `66a89cb`, with our changes (listed in `NOTICE`): training switches in `core_training/`, rollout fixes in `eval/alfworld/eval_agent/` |
+| `interlat/logs/`, `interlat/results_alfworld/`, `interlat/results_bird/` | training logs, and the raw rollout and scoring outputs per run |
+| `scripts/bird/` | BIRD text-to-SQL bench on Qwen3-4B: sender notes and states, training export, pod scripts, scoring, gate features. Start at its `README.md` |
+| `scripts/alfworld/` | ALFWorld hidden-goal bench on Qwen3-4B: sender plans, training export, pod scripts, rollouts, oracle gate. Start at its `README.md` |
+| `scripts/alfworld-0.5b/` | the earlier ALFWorld work on Qwen2.5-0.5B: eval-set builder, teacher-forced gate check, sampled label rollouts, the mock gate |
+| `scripts/math-0.5b/` | the MATH replication on Qwen2.5-0.5B: training-set builder and eval (`interlat_math.py`), diagnostics (`interlat_debug.py`, `interlat_trace.py`, `weight_change_check.py`) |
+| `scripts/spikes/` | one-off checks |
+| `results/` | small summaries per bench: `alfworld-4b-gate/`, `bird-4b-gate/`, `alfworld-0.5b-gate/`, `alfworld-0.5b-ds/` (the 0.5B replication write-up), `math/` |
+| `patches/` | the scripts that made the first training and data changes, kept as a record; a fresh clone does not need them |
+
+Data, checkpoints and working docs are not in the repo.
 
 ## Quick start
 
@@ -19,15 +26,15 @@ A text-vs-latent **switch gate** for agent networks, built on [Interlat](https:/
 git clone https://github.com/kenaki/ISAC.git && cd ISAC
 ```
 
-The scripts take `--repo interlat` and otherwise run from the Interlat root.
+The two current benches each have a README with the commands, the choices and the results: `scripts/bird/README.md` and `scripts/alfworld/README.md`. Everything runs from the Interlat root (`interlat/`).
 
-A MATH pass, from the Interlat root:
+The 0.5B MATH pass, from the Interlat root:
 
 ```bash
 python data_collection/collect_data.py math --model_path Qwen/Qwen2.5-0.5B-Instruct --torch_dtype bfloat16 --mode train --subjects algebra counting_and_probability geometry intermediate_algebra number_theory prealgebra precalculus --max_new_tokens 1024 --output_dir data/math_train
-python ../scripts/interlat_math.py build-train --hidden_data data/math_train --out data/math_train.json
+python ../scripts/math-0.5b/interlat_math.py build-train --hidden_data data/math_train --out data/math_train.json
 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True,garbage_collection_threshold:0.6 python core_training/train.py --model_name_or_path Qwen/Qwen2.5-0.5B --data_path data/math_train.json --hidden_data data/math_train --output_dir runs/math-0.5b --prepended_length 1024 --model_max_length 2880 --num_train_epochs 3 --gradient_accumulation_steps 8 --learning_rate 1e-5 --warmup_ratio 0.03 --eval_steps 500 --save_steps 500 --report_to none --dataloader_num_workers 0 --dataloader_pin_memory False
-python ../scripts/interlat_math.py eval --ckpt runs/math-0.5b --hidden_data data/math_test --template_model Qwen/Qwen2.5-0.5B --out results/math-0.5b --modes latent text crosstask nocomm
+python ../scripts/math-0.5b/interlat_math.py eval --ckpt runs/math-0.5b --hidden_data data/math_test --template_model Qwen/Qwen2.5-0.5B --out results/math-0.5b --modes latent text crosstask nocomm
 ```
 
 ## Credits
