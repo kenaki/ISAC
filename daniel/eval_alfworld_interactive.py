@@ -131,6 +131,10 @@ def main():
     results = []
     for game_idx, task in enumerate(tasks):
         if game_idx >= args.max_games: break
+        # Keep the original task instruction available after each environment
+        # step. The raw TextWorld response only describes the new state and
+        # otherwise causes the actor to forget its objective.
+        task_context = task.observation
         observation = task.observation
         admissible = list(getattr(task, "admissible_commands", []))
         if game_idx == 0:
@@ -138,7 +142,11 @@ def main():
         plan, hidden = plan_and_hidden(reasoner, rtok, observation, args.plan_tokens)
         won = False; trace = []
         for step in range(args.max_steps):
-            grounded_observation = command_context(observation, admissible)
+            grounded_observation = command_context(
+                "Task instruction:\n" + task_context +
+                "\n\nCurrent observation:\n" + observation,
+                admissible,
+            )
             if args.mode == "text":
                 prompt = grounded_observation + "\n\nPlanner plan:\n" + plan + "\n\nReturn exactly one valid ALFWorld action."
                 generated = generate(actor, atok, [{"role": "user", "content": prompt}], args.action_tokens)
