@@ -29,18 +29,26 @@ from tasks.alfworld import AlfWorldTask  # noqa: E402
 from train_latent_adapter import LatentAdapter  # noqa: E402
 
 
-def load_model(path: str):
+def load_model(path: str, subfolder: str | None = None):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.bfloat16 if device == "cuda" else torch.float32
-    tokenizer = AutoTokenizer.from_pretrained(path, use_fast=False, trust_remote_code=True)
+    load_kwargs = {
+        "use_fast": False,
+        "trust_remote_code": True,
+    }
+    if subfolder:
+        load_kwargs["subfolder"] = subfolder
+    tokenizer = AutoTokenizer.from_pretrained(path, **load_kwargs)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    model = AutoModelForCausalLM.from_pretrained(
-        path,
-        torch_dtype=dtype,
-        trust_remote_code=True,
-        attn_implementation="sdpa" if device == "cuda" else None,
-    ).to(device).eval()
+    model_kwargs = {
+        "torch_dtype": dtype,
+        "trust_remote_code": True,
+        "attn_implementation": "sdpa" if device == "cuda" else None,
+    }
+    if subfolder:
+        model_kwargs["subfolder"] = subfolder
+    model = AutoModelForCausalLM.from_pretrained(path, **model_kwargs).to(device).eval()
     return model, tokenizer, device, dtype
 
 
@@ -207,7 +215,9 @@ def run_mode(task, reasoning, rtok, actor, atok, adapter, mode, args) -> Dict[st
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--reasoning-model", required=True)
+    parser.add_argument("--reasoning-subfolder", default=None)
     parser.add_argument("--actor-model", required=True)
+    parser.add_argument("--actor-subfolder", default=None)
     parser.add_argument("--adapter", required=True)
     parser.add_argument("--split", choices=["train", "dev", "test"], default="dev")
     parser.add_argument("--max-games", type=int, default=0, help="0 means all games in the split")
@@ -224,8 +234,8 @@ def main() -> None:
     os.environ["ALFWORLD_CONFIG"] = args.alfworld_config
     os.environ["ALFWORLD_CACHE_PATH"] = args.alfworld_cache
 
-    reasoning, rtok, device, dtype = load_model(args.reasoning_model)
-    actor, atok, _, _ = load_model(args.actor_model)
+    reasoning, rtok, device, dtype = load_model(args.reasoning_model, args.reasoning_subfolder)
+    actor, atok, _, _ = load_model(args.actor_model, args.actor_subfolder)
     adapter = load_adapter(args.adapter, actor, atok, device, dtype)
 
     text_tasks, text_total = AlfWorldTask.load_tasks(args.split, 1, -1, batch_size=1)
