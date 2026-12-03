@@ -62,6 +62,7 @@ def reasoning_target(row: Dict[str, Any]) -> str:
     if row.get("plan") and str(row["plan"]).strip().lower() not in {
         "ok", "ack", "acknowledged"
     }:
+    if row.get("plan") and str(row["plan"]).strip().lower() not in {"ok", "ack", "acknowledged"}:
         return str(row["plan"])
 
     assistants = assistant_messages(row)
@@ -74,17 +75,28 @@ def reasoning_target(row: Dict[str, Any]) -> str:
     ]
 
     return substantive[-1] if substantive else assistants[-1]
+    # Some ALFWorld records begin with an assistant acknowledgement ("OK")
+    # before the actual trajectory. That acknowledgement is not a reasoning
+    # target. Use the final substantive assistant response instead.
+    substantive = [x for x in assistants if x.strip().lower() not in {"ok", "ack", "acknowledged"}]
+    return substantive[-1] if substantive else assistants[-1]
 
 
 def actor_target(row: Dict[str, Any]) -> str:
     if row.get("action"):
         return str(row["action"])
     if row.get("target"):
-        return str(row["target"])
+        target = str(row["target"])
+        if "Action:" in target:
+            target = target.rsplit("Action:", 1)[1]
+        return target.strip().splitlines()[0].strip()
     assistants = assistant_messages(row)
     if not assistants:
         raise ValueError("Record has no actor target or assistant message")
-    return assistants[-1]
+    target = assistants[-1]
+    if "Action:" in target:
+        target = target.rsplit("Action:", 1)[1]
+    return target.strip().splitlines()[0].strip()
 
 
 def row_id(row: Dict[str, Any], index: int) -> str:
@@ -123,4 +135,28 @@ def prompt_messages(row: Dict[str, Any], role: str) -> List[Dict[str, str]]:
             ),
         }
 
+    return context
+    messages = messages_of(row)
+    assistant_indices = [i for i, m in enumerate(messages) if m["role"] == "assistant"]
+
+    # The final assistant message is the supervised target. Preserve all
+    # preceding user/assistant context so the model sees the actual task and
+    # state instead of only the generic ALFWorld instructions.
+    if assistant_indices:
+        context = messages[:assistant_indices[-1]]
+        context = [m for m in context if not (
+            m["role"] == "assistant" and m["content"].strip().lower() in {"ok", "ack", "acknowledged"}
+        )]
+    else:
+        context = []
+
+    if not context:
+        context = [{"role": "user", "content": task_text(row)}]
+
+    if role == "reasoning":
+        if context[0]["role"] == "user":
+            context[0] = {
+                "role": "user",
+                "content": "Plan how to solve this ALFWorld task.\n\n" + context[0]["content"],
+            }
     return context
