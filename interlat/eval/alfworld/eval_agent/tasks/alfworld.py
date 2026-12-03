@@ -125,11 +125,15 @@ class AlfWorldTask(Task):
                 obs = "\n".join(obs[0].split("\n\n")[1:])
                 game_file = info["extra.gamefile"][0]
 
-                yield cls(
+                task = cls(
                     task_id=idx,
                     game_file=game_file,
                     env=env,
                     obs=obs,
                 )
+                # Preserve the commands exposed by TextWorld so live
+                # evaluators can ground/check generated actions.
+                task.admissible_commands = list(info.get("admissible_commands", [[]])[0])
+                yield task
 
         return generator(), N_TASKS

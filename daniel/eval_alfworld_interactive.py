@@ -79,6 +79,13 @@ def normalize_alfworld_action(action):
     return re.sub(r"^put (.+?) (?:in|on) (.+)$", r"move \1 to \2", action, flags=re.IGNORECASE)
 
 
+def command_context(observation, admissible):
+    if not admissible:
+        return observation
+    commands = "\n".join(f"- {command}" for command in admissible)
+    return observation + "\n\nValid actions for this state:\n" + commands
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--reasoning", required=True)
@@ -125,19 +132,28 @@ def main():
     for game_idx, task in enumerate(tasks):
         if game_idx >= args.max_games: break
         observation = task.observation
+        admissible = list(getattr(task, "admissible_commands", []))
+        if game_idx == 0:
+            print("Initial admissible actions:", admissible)
         plan, hidden = plan_and_hidden(reasoner, rtok, observation, args.plan_tokens)
         won = False; trace = []
         for step in range(args.max_steps):
+            grounded_observation = command_context(observation, admissible)
             if args.mode == "text":
-                prompt = observation + "\n\nPlanner plan:\n" + plan + "\n\nReturn exactly one valid ALFWorld action."
+                prompt = grounded_observation + "\n\nPlanner plan:\n" + plan + "\n\nReturn exactly one valid ALFWorld action."
                 generated = generate(actor, atok, [{"role": "user", "content": prompt}], args.action_tokens)
             else:
-                generated = latent_action(actor, atok, adapter, hidden, observation, args.action_tokens)
+                generated = latent_action(actor, atok, adapter, hidden, grounded_observation, args.action_tokens)
             action = normalize_alfworld_action(action_only(generated))
+            admissible_before = list(admissible)
+            valid = action in admissible if admissible else None
             raw_obs, reward, done, info = task.env.step([action])
             observation = str(raw_obs[0])
+            admissible = list(info.get("admissible_commands", [[]])[0]) if isinstance(info, dict) else []
             won = bool(info.get("won", [False])[0]) if isinstance(info, dict) else bool(reward[0])
-            trace.append({"step": step, "generated": generated, "action": action, "observation": observation})
+            trace.append({"step": step, "generated": generated, "action": action,
+                          "valid_action": valid, "admissible_before": admissible_before,
+                          "observation": observation})
             if bool(done[0]) or won: break
         results.append({"game": game_idx, "task_id": str(task.task_id), "won": won, "steps": len(trace), "plan": plan, "trace": trace})
         print(f"game {game_idx+1}: won={won} steps={len(trace)}")
