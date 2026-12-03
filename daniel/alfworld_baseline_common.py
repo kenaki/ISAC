@@ -59,12 +59,21 @@ def assistant_messages(row: Dict[str, Any]) -> List[str]:
 
 
 def reasoning_target(row: Dict[str, Any]) -> str:
-    if row.get("plan"):
+    if row.get("plan") and str(row["plan"]).strip().lower() not in {
+        "ok", "ack", "acknowledged"
+    }:
         return str(row["plan"])
+
     assistants = assistant_messages(row)
     if not assistants:
         raise ValueError("Record has no reasoning target or assistant message")
-    return assistants[0]
+
+    substantive = [
+        x for x in assistants
+        if x.strip().lower() not in {"ok", "ack", "acknowledged"}
+    ]
+
+    return substantive[-1] if substantive else assistants[-1]
 
 
 def actor_target(row: Dict[str, Any]) -> str:
@@ -83,8 +92,35 @@ def row_id(row: Dict[str, Any], index: int) -> str:
 
 
 def prompt_messages(row: Dict[str, Any], role: str) -> List[Dict[str, str]]:
-    task = task_text(row)
-    if role == "reasoning":
-        return [{"role": "user", "content": "Plan how to solve this ALFWorld task.\n\n" + task}]
-    return [{"role": "user", "content": task}]
+    messages = messages_of(row)
+    assistant_indices = [
+        i for i, message in enumerate(messages)
+        if message["role"] == "assistant"
+    ]
 
+    if assistant_indices:
+        context = messages[:assistant_indices[-1]]
+        context = [
+            message for message in context
+            if not (
+                message["role"] == "assistant"
+                and message["content"].strip().lower()
+                in {"ok", "ack", "acknowledged"}
+            )
+        ]
+    else:
+        context = []
+
+    if not context:
+        context = [{"role": "user", "content": task_text(row)}]
+
+    if role == "reasoning" and context[0]["role"] == "user":
+        context[0] = {
+            "role": "user",
+            "content": (
+                "Plan how to solve this ALFWorld task.\n\n"
+                + context[0]["content"]
+            ),
+        }
+
+    return context
