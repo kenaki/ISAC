@@ -1,0 +1,56 @@
+[rollout] alfworld-4b-nogoal-latent-s1 step 500 | blindrb_unseen (17 games) | arm latent | goal visible | hidden_greedy seed 0 -> results_alfworld/_smoke/repair/p1/alfworld-4b-nogoal-latent-s1-500-goalvisible/blindrb_unseen/latent
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+
+Starting iteration 1 at 2026-12-08 07:52:19
+{'agent_class': 'HiddenAgent', 'config': {'model_name': 'hidden/qwen3-1796716339', 'temperature': 0.0, 'max_new_tokens': 100, 'top_p': 1.0}}
+alfworld-4b-nogoal-latent-s1/checkpoint-500
+Initializing AlfredTWEnv...
+  0%|          | 0/26 [00:00<?, ?it/s]100%|██████████| 26/26 [00:00<00:00, 4069.71it/s]
+Overall we have 17 games in split=train
+Training with 17 games
+Loading tensor data from data/alfworld/rollout/p1/full
+Loaded 134 records.
+Converting Dataset to Pandas:   0%|          | 0/1 [00:00<?, ?it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  5.18it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  5.18it/s]
+Optimized converting 134 nested arrays with plan text...
+Successfully converted: 134/134 arrays
+Building id_to_data:   0%|          | 0/134 [00:00<?, ?it/s]Building id_to_data: 100%|██████████| 134/134 [00:00<00:00, 69421.53it/s]
+Optimized conversion completed in 0.12 seconds
+Sample tensor shape: torch.Size([531, 2560])
+Sample tensor dtype: torch.float32
+Sample plan: To solve the task **"look at bowl under the desklamp"**, you need to find a **desklamp** and then lo...
+[set_model] source_type=hf_export, device=cuda, dtype=torch.bfloat16
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 98.77it/s]
+不存在 hidden_mha_state_small.pt，回退到 hidden_mha_state.pt
+[hf_export] Found adaptive_proj in hidden_mha_state, loading directly.
+[hf_export] model has no attribute 'input_projector', skip loading it.
+MHA层参数量: 26,224,640 (50.0MB)
+AdaptiveProjection参数量: 13,117,442 (25.0MB)
+LayerNorm层参数量: 10,240 (0.0MB)
+InputProjector层参数量: 9,177,600 (17.5MB)
+Tracing agent input/output to results_alfworld/_smoke/repair/p1/alfworld-4b-nogoal-latent-s1-500-goalvisible/blindrb_unseen/latent/part0-6/trace.txt
+  0%|          | 0/3 [00:00<?, ?it/s]Processed hidden_state shape: torch.Size([705, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to examine the mug with the desklamp. First, I need to locate the desklamp to find the mug.
+Action: go to shelf 1
+Attempting action: 'go to shelf 1'
+Observation: Observation: You arrive at shelf 1. On the shelf 1, you see a alarmclock 1.
+ 33%|███▎      | 1/3 [00:03<00:06,  3.06s/it]Processed hidden_state shape: torch.Size([680, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task is to put a mug on a desk. I need to locate a mug first. I will start by checking the nearest shelf, which is shelf 1, to see if there is a mug there.
+Action: go to shelf 1
+Attempting action: 'go to shelf 1'
+Observation: Observation: You arrive at shelf 1. On the shelf 1, you see a mug 1.
+ 67%|██████▋   | 2/3 [00:06<00:03,  3.23s/it]Processed hidden_state shape: torch.Size([635, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a watch to place on the safe. The task description doesn't specify which watch to take, so I should look around the room for any visible watches.
+Action: go to sofa 1
+Attempting action: 'go to sofa 1'
+Observation: Observation: You arrive at sofa 1. On the sofa 1, you see a box 2, and a remotecontrol 2.
+100%|██████████| 3/3 [00:09<00:00,  3.24s/it]100%|██████████| 3/3 [00:09<00:00,  3.22s/it]
+Iteration 1 completed.
+Output saved to results_alfworld/_smoke/repair/p1/alfworld-4b-nogoal-latent-s1-500-goalvisible/blindrb_unseen/latent/part0-6
+Average reward: 0.0000
+Success rate: 0.0000
+latent                                     0/  3 won =   0.0%  ended {'max_steps': 3}  steps when won None  2.7 s/game

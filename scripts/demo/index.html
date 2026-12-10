@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISAC · words or vectors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f0e6; --paper-2:#ebe5d5; --card:#fbf9f3; --ink:#1c1a15; --ink-2:#5c5649; --ink-3:#8d8574; --rule:#d8d0bc;
+  --vec:#0b6b70; --vec-2:#0e8a90; --vec-soft:#d4eae8;
+  --word:#b2401b; --word-2:#d0562c; --word-soft:#f6dccf;
+  --win:#2d6a32; --lose:#a1302a; --gate:#9a6a07; --gate-soft:#f6e9c7;
+  --serif:"Fraunces", Georgia, "Times New Roman", serif;
+  --sans:"Instrument Sans", "Helvetica Neue", Helvetica, sans-serif;
+  --mono:"JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--sans); color:var(--ink); background:var(--paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 0 0.07 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(var(--paper-2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-2) 1px, transparent 1px);
+  background-size:160px 160px, 28px 28px, 28px 28px;
+  display:flex; flex-direction:column;
+}
+::selection{background:var(--vec-soft)}
+
+/* masthead */
+.mast{display:grid; grid-template-columns:auto 1fr auto; gap:32px; align-items:end; padding:22px 32px 16px;
+  border-bottom:2px solid var(--ink); background:linear-gradient(var(--paper),rgba(244,240,230,.92))}
+.brand{display:flex; flex-direction:column; line-height:1}
+.mark{font-family:var(--serif); font-weight:800; font-size:44px; letter-spacing:-.02em; font-variation-settings:"opsz" 144}
+.mark i{font-style:italic; font-weight:400; color:var(--ink-2)}
+.sub{font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-2); margin-top:6px}
+.lede{margin:0; max-width:760px; font-family:var(--serif); font-size:19px; line-height:1.35; color:var(--ink-2); font-weight:350}
+.lede b{font-weight:600}
+.lede .v{color:var(--vec)} .lede .w{color:var(--word)}
+.status{font-family:var(--mono); font-size:12px; color:var(--ink-2); text-align:right; white-space:nowrap}
+.status::before{content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--ink-3); margin-right:8px; vertical-align:middle}
+.status.live::before{background:var(--win); box-shadow:0 0 0 0 rgba(45,106,50,.5); animation:pulse 1.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(45,106,50,0)}100%{box-shadow:0 0 0 0 rgba(45,106,50,0)}}
+
+main{flex:1; display:grid; grid-template-columns:340px 1fr; min-height:0}
+
+/* game rail */
+.rail{border-right:1px solid var(--rule); display:flex; flex-direction:column; min-height:0; background:rgba(251,249,243,.6)}
+.filters{padding:16px 18px 10px; display:flex; flex-direction:column; gap:10px; border-bottom:1px solid var(--rule)}
+.chips{display:flex; flex-wrap:wrap; gap:6px}
+.chip{font:500 12px var(--sans); border:1px solid var(--rule); background:var(--card); color:var(--ink-2); padding:5px 10px; border-radius:99px; cursor:pointer}
+.chip.on{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.rail select,.rail input{font:13px var(--sans); width:100%; padding:7px 9px; border:1px solid var(--rule); background:var(--card); border-radius:6px; color:var(--ink)}
+.count{font:11px var(--mono); color:var(--ink-3); padding:8px 18px; letter-spacing:.04em}
+#list{list-style:none; margin:0; padding:0 8px 16px; overflow:auto; flex:1}
+#list li{padding:9px 10px; border-radius:7px; cursor:pointer; display:grid; grid-template-columns:1fr auto; gap:4px 10px; border:1px solid transparent}
+#list li:hover{background:var(--card); border-color:var(--rule)}
+#list li.sel{background:var(--card); border-color:var(--ink); box-shadow:3px 3px 0 var(--ink)}
+#list .g{font-family:var(--serif); font-size:15px; line-height:1.2}
+#list .s{font:10.5px var(--mono); color:var(--ink-3); grid-column:1}
+#list .o{grid-row:1 / span 2; grid-column:2; display:flex; gap:4px; align-items:center}
+.pip{width:20px; height:20px; border-radius:4px; font:700 10px var(--mono); display:grid; place-items:center; border:1.5px solid}
+.pip.v{color:var(--vec); border-color:var(--vec)} .pip.w{color:var(--word); border-color:var(--word)}
+.pip.v.ok{background:var(--vec); color:#fff} .pip.w.ok{background:var(--word); color:#fff}
+.pip.f{border:none; color:var(--gate); font-size:13px}
+
+/* stage */
+.stage{overflow:auto; padding:26px 34px 60px}
+.empty{height:100%; display:grid; place-items:center; font-family:var(--serif); font-style:italic; font-size:26px; color:var(--ink-3)}
+.lbl{font:600 10.5px var(--sans); letter-spacing:.2em; text-transform:uppercase; color:var(--ink-3); margin-bottom:8px; display:flex; align-items:center; gap:12px}
+.setup{display:grid; grid-template-columns:minmax(260px,.9fr) 1.4fr; gap:0; border:1.5px solid var(--ink); background:var(--card); box-shadow:6px 6px 0 var(--ink); animation:rise .5s both}
+.knows{padding:20px 24px; border-right:1.5px dashed var(--ink-3); position:relative}
+.knows h1{font-family:var(--serif); font-weight:600; font-size:32px; line-height:1.1; margin:0 0 12px; letter-spacing:-.01em; font-variation-settings:"opsz" 96}
+.meta{font:12px var(--mono); color:var(--ink-2); line-height:1.7}
+.meta b{font-weight:700}
+.sees{padding:20px 24px; background:repeating-linear-gradient(135deg, transparent 0 14px, rgba(0,0,0,.018) 14px 15px)}
+.sees pre{font:12.5px/1.55 var(--mono); white-space:pre-wrap; margin:0 0 8px; color:var(--ink)}
+.taskline{font:12.5px var(--mono)}
+.redact{display:inline-block; background:var(--ink); color:transparent; border-radius:2px; line-height:1.25; white-space:nowrap; overflow:hidden; vertical-align:bottom; transition:background .35s, color .35s; user-select:none}
+.redact.open{background:var(--gate-soft); color:var(--ink); padding:0 4px; box-shadow:inset 0 -2px 0 var(--gate); user-select:text}
+.toggle{font:500 12px var(--sans); letter-spacing:0; text-transform:none; color:var(--ink-2); display:inline-flex; gap:6px; align-items:center; cursor:pointer; margin-left:auto}
+.toggle input{accent-color:var(--gate)}
+
+.message{margin-top:26px; animation:rise .5s .08s both}
+.tabs{display:flex; gap:0; align-items:flex-end; flex-wrap:wrap}
+.tab{font:600 12px var(--sans); padding:8px 14px; border:1.5px solid var(--ink); border-bottom:none; background:var(--paper-2); color:var(--ink-2); cursor:pointer; margin-right:-1.5px; border-radius:6px 6px 0 0}
+.tab.on{background:var(--card); color:var(--ink); position:relative; top:1.5px}
+.tab:disabled{opacity:.4; cursor:default}
+.tab.act{margin-left:12px; border-style:dashed; background:transparent}
+.tab.act + .tab.act{margin-left:0}
+#plan{display:block; width:100%; min-height:190px; max-height:340px; resize:vertical; font:13px/1.55 var(--mono); padding:14px 16px; border:1.5px solid var(--ink); background:var(--card); color:var(--ink); border-radius:0 6px 6px 6px}
+#plan:focus{outline:none; box-shadow:0 0 0 3px var(--vec-soft)}
+.msgstate{font:12px var(--sans); color:var(--ink-2); margin-top:8px; display:flex; gap:10px; align-items:center}
+.msgstate .tag{font:700 10px var(--mono); letter-spacing:.08em; text-transform:uppercase; padding:3px 7px; border-radius:3px; background:var(--ink); color:var(--paper)}
+.msgstate .tag.edit{background:var(--gate)} .msgstate .tag.none{background:var(--ink-3)}
+
+.controls{margin-top:22px; display:flex; flex-wrap:wrap; align-items:center; gap:14px; animation:rise .5s .16s both}
+.seg{display:inline-flex; border:1.5px solid var(--ink); border-radius:8px; overflow:hidden; background:var(--card)}
+.seg button{font:600 13px var(--sans); padding:10px 16px; border:none; background:transparent; color:var(--ink-2); cursor:pointer; border-right:1.5px solid var(--ink)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--ink); color:var(--paper)}
+.seg button[data-m=latent].on{background:var(--vec)} .seg button[data-m=text].on{background:var(--word)}
+.seg button[data-m=switch].on{background:linear-gradient(90deg,var(--vec),var(--word))}
+.play{font:700 14px var(--sans); letter-spacing:.06em; text-transform:uppercase; padding:11px 26px; border:1.5px solid var(--ink); background:var(--ink); color:var(--paper); border-radius:8px; cursor:pointer; box-shadow:3px 3px 0 var(--ink-3); transition:transform .08s, box-shadow .08s}
+.play:hover:not(:disabled){transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink-3)}
+.play:active:not(:disabled){transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink-3)}
+.stop{font:600 13px var(--sans); padding:10px 16px; border:1.5px solid var(--lose); color:var(--lose); background:transparent; border-radius:8px; cursor:pointer}
+button:disabled{opacity:.35; cursor:not-allowed}
+.modehelp{flex-basis:100%; margin:0; font:14px/1.45 var(--serif); font-style:italic; color:var(--ink-2)}
+
+.gate{margin-top:22px; border:1.5px solid var(--gate); background:var(--gate-soft); padding:14px 18px; border-radius:8px; display:grid; grid-template-columns:auto 1fr; gap:6px 18px; align-items:center; animation:rise .35s both}
+.gate .big{grid-row:1 / span 3; font:800 34px var(--serif); color:var(--gate); text-align:center; min-width:120px}
+.gate .big small{display:block; font:600 10px var(--sans); letter-spacing:.16em; text-transform:uppercase}
+.gate .q{font:15px/1.4 var(--serif)} .gate .q i{color:var(--ink-2)}
+.gate .verdict{font:700 13px var(--sans); letter-spacing:.04em}
+.meter{height:8px; background:#fff; border:1px solid var(--gate); border-radius:4px; position:relative}
+.meter span{position:absolute; inset:0 auto 0 0; background:var(--gate); border-radius:3px}
+.meter em{position:absolute; top:-5px; bottom:-5px; width:2px; background:var(--ink)}
+
+.lanes{margin-top:24px; display:grid; grid-template-columns:1fr 1fr; gap:22px; animation:rise .5s .24s both}
+.lanes.one{grid-template-columns:1fr}
+.lane{border:1.5px solid var(--ink); background:var(--card); border-radius:10px; overflow:hidden; position:relative; min-height:140px}
+.lane[hidden]{display:none}
+.lanehead{display:flex; align-items:baseline; gap:10px; padding:12px 16px; border-bottom:1.5px solid var(--ink); font:700 18px var(--serif)}
+.lanehead small{font:500 11px var(--sans); letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3)}
+.lane.v .lanehead{background:var(--vec-soft); color:var(--vec)} .lane.w .lanehead{background:var(--word-soft); color:var(--word)}
+.lanehead .dot{width:10px; height:10px; border-radius:50%; background:currentColor; align-self:center}
+.lane.run .lanehead .dot{animation:blink .9s infinite}
+@keyframes blink{50%{opacity:.2}}
+.lanehead .res{margin-left:auto; font:500 12px var(--mono); color:var(--ink-2)}
+.desc{font:11.5px var(--mono); color:var(--ink-2); padding:8px 16px; border-bottom:1px dashed var(--rule)}
+.vizwrap{padding:10px 16px 4px; border-bottom:1px dashed var(--rule)}
+.vizwrap canvas{width:100%; height:64px; image-rendering:pixelated; display:block; border-radius:3px}
+.vizcap{font:10.5px var(--mono); color:var(--ink-3); padding:5px 0 6px}
+.turns{list-style:none; margin:0; padding:6px 0}
+.turn{display:grid; grid-template-columns:38px 1fr; gap:8px; padding:9px 16px; border-bottom:1px solid rgba(0,0,0,.05); animation:slide .3s both}
+.turn .n{font:700 12px var(--mono); color:var(--ink-3); padding-top:2px}
+.turn .th{margin:0 0 6px; font:italic 15px/1.4 var(--serif); color:var(--ink)}
+.turn .act{display:inline-block; font:600 12.5px var(--mono); padding:3px 8px; border-radius:4px; color:#fff}
+.lane.v .act{background:var(--vec)} .lane.w .act{background:var(--word)}
+.turn .obs{margin:6px 0 0; font:12px/1.45 var(--mono); color:var(--ink-2)}
+.turn .obs.nothing{color:var(--lose)}
+.turn .obs.good{color:var(--win); font-weight:700}
+.idle{padding:22px 16px; font:italic 15px var(--serif); color:var(--ink-3)}
+.thinking{padding:10px 16px 14px 62px; font:12px var(--mono); color:var(--ink-3)}
+.thinking::after{content:"▍"; animation:blink .8s infinite}
+.stamp{display:block; width:max-content; margin:16px 24px 20px auto; transform:rotate(-8deg); font:800 22px var(--serif); letter-spacing:.06em; text-transform:uppercase; padding:6px 14px; border:3.5px double; border-radius:6px; background:rgba(251,249,243,.85); animation:thump .45s cubic-bezier(.2,1.6,.4,1) both; pointer-events:none}
+.stamp small{display:block; font:600 10px var(--mono); letter-spacing:.1em; text-align:center}
+.stamp.won{color:var(--win); border-color:var(--win)} .stamp.lost{color:var(--lose); border-color:var(--lose)}
+.stamp.handed{color:var(--gate); border-color:var(--gate)}
+@keyframes thump{0%{transform:rotate(-8deg) scale(2.2); opacity:0}100%{transform:rotate(-8deg) scale(1); opacity:1}}
+@keyframes rise{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
+@keyframes slide{from{opacity:0; transform:translateX(-8px)}to{opacity:1; transform:none}}
+.err{margin-top:16px; padding:10px 14px; border:1.5px solid var(--lose); color:var(--lose); border-radius:8px; font:13px var(--sans); background:#fbecea}
+footer{font:11px var(--mono); color:var(--ink-3); padding:8px 32px; border-top:1px solid var(--rule); display:flex; justify-content:space-between; gap:20px}
+@media (max-width:1100px){main{grid-template-columns:280px 1fr}.lanes{grid-template-columns:1fr}.setup{grid-template-columns:1fr}.knows{border-right:none; border-bottom:1.5px dashed var(--ink-3)}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="brand"><span class="mark">ISAC <i>demo</i></span><span class="sub">Intelligent Switch for Agentic Communication</span></div>
+  <p class="lede">The sender knows the goal and writes a plan. The actor sees only the room, and gets the plan as <b class="w">words</b> or as the sender's <b class="v">vectors</b>. Which one gets the job done?</p>
+  <div class="status" id="status">connecting…</div>
+</header>
+<main>
+  <aside class="rail">
+    <div class="filters">
+      <div class="chips" id="sets"></div>
+      <select id="type"></select>
+      <select id="show">
+        <option value="all">every game</option>
+        <option value="vlost">vectors failed, words solved it</option>
+        <option value="wlost">words failed, vectors solved it</option>
+        <option value="flag">flagged by the readback check</option>
+        <option value="both0">both failed</option>
+        <option value="both1">both solved</option>
+      </select>
+      <input id="q" placeholder="search the goal: mug, fridge, clean…" autocomplete="off">
+    </div>
+    <div class="count" id="count"></div>
+    <ol id="list"></ol>
+  </aside>
+  <section class="stage">
+    <div class="empty" id="empty">Pick a game on the left.</div>
+    <div id="game" hidden>
+      <div class="setup">
+        <div class="knows">
+          <div class="lbl">the sender knows</div>
+          <h1 id="goal"></h1>
+          <div class="meta" id="meta"></div>
+        </div>
+        <div class="sees">
+          <div class="lbl">the actor sees <label class="toggle"><input type="checkbox" id="shown"> tell the actor the goal</label></div>
+          <pre id="room"></pre>
+          <div class="taskline">Your task is to: <span class="redact" id="redact"></span></div>
+        </div>
+      </div>
+
+      <div class="message">
+        <div class="lbl">the message</div>
+        <div class="tabs" id="tabs"></div>
+        <textarea id="plan" spellcheck="false" placeholder="No message. The actor will play without any plan."></textarea>
+        <div class="msgstate" id="msgstate"></div>
+      </div>
+
+      <div class="controls">
+        <div class="seg" id="mode">
+          <button data-m="latent">Vectors</button>
+          <button data-m="text">Words</button>
+          <button data-m="both" class="on">Both</button>
+          <button data-m="switch">ISAC switch</button>
+        </div>
+        <button class="play" id="play">Play</button>
+        <button class="stop" id="stop" disabled>Stop</button>
+        <p class="modehelp" id="modehelp"></p>
+      </div>
+      <div id="errbox"></div>
+      <div class="gate" id="gate" hidden></div>
+
+      <div class="lanes" id="lanes">
+        <div class="lane v" id="lane-latent">
+          <div class="lanehead"><span class="dot"></span>Vectors <small>latent actor</small><span class="res"></span></div>
+          <div class="desc" hidden></div>
+          <div class="vizwrap" hidden><canvas></canvas><div class="vizcap"></div></div>
+          <ol class="turns"></ol>
+          <div class="idle">Waiting to play.</div>
+        </div>
+        <div class="lane w" id="lane-text">
+          <div class="lanehead"><span class="dot"></span>Words <small>text actor</small><span class="res"></span></div>
+          <div class="desc" hidden></div>
+          <ol class="turns"></ol>
+          <div class="idle">Waiting to play.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <span>sender Qwen3-4B · actors Qwen3-4B-Base fine-tuned (Interlat), checkpoint 500 · goal hidden · greedy · at most 20 steps · ALFWorld</span>
+  <span id="foot"></span>
+</footer>
+
+<script>
+const TYPES = {
+  look_at_obj_in_light: "look at in light", pick_and_place_simple: "pick & place",
+  pick_clean_then_place_in_recep: "clean & place", pick_heat_then_place_in_recep: "heat & place",
+  pick_cool_then_place_in_recep: "cool & place", pick_two_obj_and_place: "pick two & place"
+};
+const SETS = [["all","all 1,064"],["unseen","unseen rooms"],["seen","seen rooms"],["blind","never played"]];
+const HELP = {
+  latent: "Only the vectors: the latent actor reads the sender's last-layer states through its adapter, never the words.",
+  text: "Only the words: the text actor reads the plan as ordinary tokens.",
+  both: "The same message twice, side by side: as vectors to the latent actor, as words to the text actor.",
+  switch: "The paper's switch: send the vectors first. A frozen verifier reads the latent actor's first thought; if it does not match the goal, the game is replayed with the words."
+};
+const $ = s => document.querySelector(s);
+const S = {games: [], set: "all", sel: null, d: null, saved: 0, mode: "both", ctrl: null, busy: false};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function status(t, live){ const e = $("#status"); e.textContent = t; e.classList.toggle("live", !!live); }
+
+async function boot(){
+  try {
+    S.games = await (await fetch("/api/games")).json();
+  } catch(e) { status("server not reachable"); return; }
+  status(`${S.games.length} games ready`);
+  $("#sets").innerHTML = SETS.map(([k,l]) => `<button class="chip${k==="all"?" on":""}" data-s="${k}">${l}</button>`).join("");
+  const types = [...new Set(S.games.map(g => g.type))].sort();
+  $("#type").innerHTML = `<option value="">every task type</option>` + types.map(t => `<option value="${t}">${TYPES[t]||t}</option>`).join("");
+  $("#sets").onclick = e => { const b = e.target.closest(".chip"); if(!b) return; S.set = b.dataset.s;
+    document.querySelectorAll("#sets .chip").forEach(c => c.classList.toggle("on", c===b)); renderList(); };
+  ["#type","#show"].forEach(s => $(s).onchange = renderList);
+  $("#q").oninput = renderList;
+  renderList();
+  // deep link: #game=<key>[&mode=latent|text|both|switch][&goal=1][&play=1]
+  const h = new URLSearchParams(location.hash.slice(1)), want = h.get("game");
+  if (want && S.games.some(g => g.key === want)) {
+    await select(want);
+    if (h.get("goal") === "1") { $("#shown").checked = true; setRedact(); }
+    const mb = document.querySelector(`#mode button[data-m="${h.get("mode")}"]`); if (mb) mb.click();
+    if (h.get("play") === "1") $("#play").click();
+  }
+}
+
+function matches(g){
+  if (S.set === "blind" ? !g.set.startsWith("blind") : (S.set !== "all" && g.set !== S.set)) return false;
+  const t = $("#type").value; if (t && g.type !== t) return false;
+  const v = $("#show").value;
+  if (v==="vlost" && !(g.latent===0 && g.text===1)) return false;
+  if (v==="wlost" && !(g.latent===1 && g.text===0)) return false;
+  if (v==="flag" && !g.flag0) return false;
+  if (v==="both0" && !(g.latent===0 && g.text===0)) return false;
+  if (v==="both1" && !(g.latent===1 && g.text===1)) return false;
+  const q = $("#q").value.trim().toLowerCase();
+  return !q || g.goal.toLowerCase().includes(q) || g.key.toLowerCase().includes(q);
+}
+
+function renderList(){
+  const hit = S.games.filter(matches);
+  $("#count").textContent = `${hit.length} games` + (hit.length > 500 ? " · first 500 shown" : "");
+  $("#list").innerHTML = hit.slice(0, 500).map(g => `
+    <li data-k="${esc(g.key)}" class="${S.sel===g.key?"sel":""}">
+      <span class="g">${esc(g.goal)}</span>
+      <span class="s">${esc(g.set)} · ${esc(TYPES[g.type]||g.type)}</span>
+      <span class="o" title="paper run, greedy: vectors ${g.latent?"solved":"failed"}, words ${g.text?"solved":"failed"}${g.flag0?" · flagged by the readback check":""}">
+        <span class="pip v${g.latent?" ok":""}">V</span><span class="pip w${g.text?" ok":""}">W</span>${g.flag0?'<span class="pip f">⚑</span>':""}
+      </span>
+    </li>`).join("");
+  $("#list").onclick = e => { const li = e.target.closest("li"); if (li) select(li.dataset.k); };
+}
+
+async function select(key){
+  if (S.busy) return;
+  S.sel = key;
+  document.querySelectorAll("#list li").forEach(li => { li.classList.toggle("sel", li.dataset.k===key);
+    if (li.dataset.k===key) li.scrollIntoView({block: "nearest"}); });
+  const d = await (await fetch("/api/game?key=" + encodeURIComponent(key))).json();
+  S.d = d; S.saved = 0;
+  if (new URLSearchParams(location.hash.slice(1)).get("game") !== key) history.replaceState(null, "", "#game=" + encodeURIComponent(key));
+  $("#empty").hidden = true; $("#game").hidden = false;
+  $("#goal").textContent = d.goal;
+  $("#meta").innerHTML =
+    `${esc(TYPES[d.type]||d.type)} · ${esc(d.set)} (${esc(d.group)})<br>` +
+    `paper run: vectors <b style="color:var(${d.latent?"--win":"--lose"})">${d.latent?"solved":"failed"}</b>, ` +
+    `words <b style="color:var(${d.text?"--win":"--lose"})">${d.text?"solved":"failed"}</b><br>` +
+    `readback mismatch, plan 0: <b>${d.score0.toFixed(3)}</b>${d.flag0?" ⚑ flagged":""}`;
+  $("#room").textContent = d.room;
+  setRedact();
+  $("#tabs").innerHTML = [0,1,2].map(p => `<button class="tab" data-p="${p}" ${d.plans[p]==null?"disabled":""}>sender plan ${p}</button>`).join("")
+    + `<button class="tab act" data-a="write">✎ sender writes a new plan</button><button class="tab act" data-a="clear">empty message</button>`;
+  $("#tabs").onclick = e => { const b = e.target.closest(".tab"); if (!b || b.disabled || S.busy) return;
+    if (b.dataset.p != null) loadPlan(+b.dataset.p); else if (b.dataset.a==="clear") { $("#plan").value = ""; S.saved = null; msgState(); }
+    else writePlan(); };
+  loadPlan(0);
+  resetLanes();
+  $("#gate").hidden = true; $("#errbox").innerHTML = "";
+}
+
+function setRedact(){
+  const r = $("#redact"), open = $("#shown").checked, goal = S.d ? S.d.goal : "";
+  r.classList.toggle("open", open);
+  r.textContent = goal;   // hidden text keeps the bar as long as the goal
+  r.title = open ? "" : "hidden from the actor";
+}
+$("#shown").onchange = setRedact;
+
+function loadPlan(p){
+  S.saved = p; $("#plan").value = S.d.plans[p] ?? "";
+  document.querySelectorAll("#tabs .tab").forEach(t => t.classList.toggle("on", t.dataset.p == p));
+  msgState();
+}
+function msgState(){
+  const v = $("#plan").value, sp = S.saved;
+  const exact = sp != null && S.d.plans[sp] === v;
+  let h;
+  if (!v.trim()) h = `<span class="tag none">no message</span> The actor plays with an empty message slot.`;
+  else if (exact) h = `<span class="tag">saved</span> The sender's plan ${sp} with its saved vectors: an exact replay of the paper's message.`;
+  else h = `<span class="tag edit">edited</span> Your words go to the text actor as written. For the latent actor, the sender (Qwen3-4B) re-reads them and its hidden states become the vectors.`;
+  $("#msgstate").innerHTML = h;
+  document.querySelectorAll("#tabs .tab[data-p]").forEach(t => t.classList.toggle("on", exact && +t.dataset.p===sp));
+}
+$("#plan").oninput = msgState;
+
+$("#mode").onclick = e => { const b = e.target.closest("button"); if (!b || S.busy) return;
+  S.mode = b.dataset.m; document.querySelectorAll("#mode button").forEach(x => x.classList.toggle("on", x===b));
+  $("#modehelp").textContent = HELP[S.mode]; resetLanes(); };
+$("#modehelp").textContent = HELP.both;
+
+function lane(a){ return $("#lane-" + a); }
+function resetLanes(){
+  const show = {latent: ["latent"], text: ["text"], both: ["latent","text"], switch: ["latent","text"]}[S.mode];
+  $("#lanes").classList.toggle("one", show.length===1);
+  for (const a of ["latent","text"]) {
+    const L = lane(a); L.hidden = !show.includes(a); L.classList.remove("run");
+    L.querySelector(".turns").innerHTML = ""; L.querySelector(".res").textContent = "";
+    L.querySelector(".desc").hidden = true;
+    const vw = L.querySelector(".vizwrap"); if (vw) vw.hidden = true;
+    L.querySelectorAll(".stamp,.thinking").forEach(x => x.remove());
+    const idle = L.querySelector(".idle"); idle.hidden = false;
+    idle.textContent = (S.mode==="switch" && a==="text") ? "Standing by: plays only if the check flags the latent actor's first thought." : "Waiting to play.";
+  }
+}
+
+function thinking(a, on){
+  const L = lane(a); L.querySelectorAll(".thinking").forEach(x => x.remove());
+  if (on) { const t = document.createElement("div"); t.className = "thinking"; t.textContent = "thinking "; L.appendChild(t); }
+}
+
+function drawViz(ev){
+  const L = lane("latent"), w = L.querySelector(".vizwrap"), c = w.querySelector("canvas");
+  const m = ev.m, H = m.length, W = m[0].length;
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d"), img = ctx.createImageData(W, H);
+  const lo = [178,64,27], mid = [251,249,243], hi = [11,107,112];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = m[y][x] / 99 * 2 - 1, k = Math.abs(v), to = v < 0 ? lo : hi, i = (y*W + x) * 4;
+    for (let j = 0; j < 3; j++) img.data[i+j] = Math.round(mid[j] + (to[j]-mid[j]) * k);
+    img.data[i+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  w.querySelector(".vizcap").textContent = `what the latent actor receives: ${ev.rows} vectors × ${ev.dims.toLocaleString()} numbers (shown: ${H} of the ${ev.dims.toLocaleString()} dimensions, standardised)`;
+  w.hidden = false;
+}
+
+function addTurn(a, ev){
+  const L = lane(a); L.querySelector(".idle").hidden = true;
+  const o = ev.obs || "", cls = /^Nothing happens/.test(o) || /Error Input/.test(o) ? "nothing" : "";
+  const li = document.createElement("li"); li.className = "turn";
+  li.innerHTML = `<span class="n">${String(ev.n).padStart(2,"0")}</span><div>
+    ${ev.thought ? `<p class="th">${esc(ev.thought)}</p>` : ""}
+    ${ev.action ? `<code class="act">${esc(ev.action)}</code>` : `<code class="act">(no action)</code>`}
+    <p class="obs ${cls}">${esc(o)}</p></div>`;
+  L.querySelector(".turns").appendChild(li);
+  L.querySelector(".res").textContent = `step ${ev.n} · ${ev.sec}s`;
+  li.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+
+function endLane(a, ev){
+  const L = lane(a); L.classList.remove("run"); thinking(a, false);
+  const s = document.createElement("div"); s.className = "stamp " + (ev.won ? "won" : "lost");
+  s.innerHTML = (ev.won ? "Solved" : "Failed") + `<small>${ev.steps} step${ev.steps===1?"":"s"}${ev.won?"":" · " + esc(ev.reason||"")}</small>`;
+  L.appendChild(s);
+  if (ev.won) { const last = L.querySelector(".turn:last-child .obs"); if (last) last.classList.add("good"); }
+}
+
+function showGate(ev){
+  const g = $("#gate"), pct = Math.min(100, ev.score*100), cut = ev.cut*100;
+  g.innerHTML = `<div class="big">${ev.score.toFixed(2)}<small>mismatch</small></div>
+    <div class="q">First thought <i>“${esc(ev.thought)}”</i><br>against the goal <b>${esc(ev.goal)}</b></div>
+    <div class="meter"><span style="width:${pct}%"></span><em style="left:${cut}%" title="cut ${ev.cut.toFixed(2)}"></em></div>
+    <div class="verdict" style="color:var(${ev.flag?"--word":"--vec"})">${ev.flag
+      ? `Above the cut (${ev.cut.toFixed(2)}): the goal did not get through. Switching to words and replaying the game.`
+      : `Below the cut (${ev.cut.toFixed(2)}): the goal got through. Keeping the vectors.`}</div>`;
+  g.hidden = false;
+  if (!ev.flag) { const idle = lane("text").querySelector(".idle"); idle.textContent = "Not needed: the vectors passed the check."; }
+  else { const L = lane("latent"); L.classList.remove("run"); thinking("latent", false);
+    const s = document.createElement("div"); s.className = "stamp handed"; s.innerHTML = "Handed over<small>flagged after step 1</small>";
+    L.appendChild(s); L.querySelector(".res").textContent = "stopped after step 1"; }
+}
+
+async function stream(url, body, on){
+  S.ctrl = new AbortController();
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body), signal: S.ctrl.signal});
+  if (!r.ok) { let j = {}; try { j = await r.json(); } catch(e) {} throw new Error(j.error || r.statusText); }
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+  for (;;) {
+    const {value, done} = await rd.read(); if (done) break;
+    buf += dec.decode(value, {stream: true}); let i;
+    while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (line.trim()) on(JSON.parse(line)); }
+  }
+}
+
+function busy(on, what){
+  S.busy = on; $("#play").disabled = on; $("#stop").disabled = !on;
+  document.querySelectorAll("#tabs .tab, #mode button").forEach(b => b.style.pointerEvents = on ? "none" : "");
+  status(on ? what : `${S.games.length} games ready`, on);
+}
+
+function fail(e){ if (e.name === "AbortError") return; $("#errbox").innerHTML = `<div class="err">${esc(e.message || e)}</div>`; }
+
+$("#play").onclick = async () => {
+  if (!S.d || S.busy) return;
+  resetLanes(); $("#gate").hidden = true; $("#errbox").innerHTML = "";
+  const v = $("#plan").value, sp = (S.saved != null && S.d.plans[S.saved] === v) ? S.saved : null;
+  busy(true, "playing");
+  const t0 = performance.now();
+  try {
+    await stream("/api/play", {key: S.sel, mode: S.mode, plan: v, saved_plan: sp, goal_shown: $("#shown").checked}, ev => {
+      if (ev.t === "status") status(ev.s, true);
+      else if (ev.t === "viz") drawViz(ev);
+      else if (ev.t === "begin") { const L = lane(ev.actor); L.classList.add("run"); L.querySelector(".idle").hidden = true;
+        const d = L.querySelector(".desc"); d.textContent = ev.desc; d.hidden = false; thinking(ev.actor, true); status("playing", true); }
+      else if (ev.t === "step") { addTurn(ev.actor, ev); thinking(ev.actor, true); }
+      else if (ev.t === "gate") showGate(ev);
+      else if (ev.t === "end") endLane(ev.actor, ev);
+      else if (ev.t === "error") fail(new Error(ev.s));
+    });
+    $("#foot").textContent = `last game: ${((performance.now()-t0)/1000).toFixed(0)} s`;
+  } catch(e) { fail(e); }
+  finally { ["latent","text"].forEach(a => { lane(a).classList.remove("run"); thinking(a, false); }); busy(false); }
+};
+
+$("#stop").onclick = () => { if (S.ctrl) S.ctrl.abort(); };
+
+async function writePlan(){
+  $("#plan").value = ""; S.saved = null; msgState();
+  document.querySelectorAll("#tabs .tab").forEach(t => t.classList.toggle("on", t.dataset.a === "write"));
+  busy(true, "the sender is writing");
+  try { await stream("/api/write", {key: S.sel}, ev => { if (ev.t === "piece") { const p = $("#plan"); p.value += ev.s; p.scrollTop = p.scrollHeight; } }); }
+  catch(e) { fail(e); }
+  finally { busy(false); msgState(); }
+}
+
+boot();
+</script>
+</body>
+</html>

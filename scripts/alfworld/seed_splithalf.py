@@ -11,14 +11,15 @@ Reads the T 0.3 rollouts, seeds 1-4, of the latent and the text actor on the 134
 Run on the Spark host or in the container, no GPU:  python3 scripts/alfworld/seed_splithalf.py
 """
 import json, glob, csv, random, collections, itertools
-import numpy as np
-R='/home/itz_kenaki/ISAC/interlat/results_alfworld'; seeds=[1,2,3,4]
+import numpy as np, os
+ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+R=f'{ROOT}/interlat/results_alfworld'; seeds=[1,2,3,4]
 def load(d):
     o={}
     for f in glob.glob(d+'/[0-9]*.json'):
         m=json.load(open(f))['meta']; o[m['error'].split('json_2.1.1/')[-1]]=int(bool(m['success']))
     return o
-lab={r['game']:r for r in csv.DictReader(open('/home/itz_kenaki/ISAC/results/alfworld-4b-gate/label_table.csv'))}
+lab={r['game']:r for r in csv.DictReader(open(f'{ROOT}/results/alfworld-4b-gate/label_table.csv'))}
 games=sorted(lab); n=len(games)
 Lm=np.array([[load(f'{R}/alfworld-4b-nogoal-latent-s1-500/unseen/latent-hidden_t03-s{s}')[g] for g in games] for s in seeds]).T
 Tm=np.array([[load(f'{R}/alfworld-4b-nogoal-text-s1-500/unseen/text-hidden_t03-s{s}')[g] for g in games] for s in seeds]).T

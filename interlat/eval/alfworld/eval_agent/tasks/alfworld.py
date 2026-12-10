@@ -57,6 +57,9 @@ class AlfWorldTask(Task):
                 config['dataset']['data_path'] = os.path.join(alfworld_cache, 'json_2.1.1/valid_seen')
             elif split_name == 'eval_out_of_distribution':
                 config['dataset']['data_path'] = os.path.join(alfworld_cache, 'json_2.1.1/valid_unseen')
+            elif split_name.startswith('blind'):
+                # ISAC: a chunk of the games nobody trained on or played (scripts/alfworld/blind_games.py)
+                config['dataset']['data_path'] = os.path.join(alfworld_cache, 'json_2.1.1/isac_blind', split_name)
             return config
 
         # Set ALFWORLD_DATA environment variable if not already set
@@ -87,6 +90,8 @@ class AlfWorldTask(Task):
         elif split == 'test':
             split = "eval_out_of_distribution"
             N_TASKS = 134
+        elif split.startswith('blind'):
+            N_TASKS = None  # ISAC: every game in the chunk's folder, counted below
 
         env_type = config['env']['type']
 
@@ -96,6 +101,8 @@ class AlfWorldTask(Task):
 
         env_type = config['env']['type']
         env = get_environment(env_type)(config, train_eval='train')  # 这里的train_eval参数可能不是用来指定split的
+        if N_TASKS is None:
+            N_TASKS = env.num_games
         env = env.init_env(batch_size=batch_size)
 
         if part_num > 1:

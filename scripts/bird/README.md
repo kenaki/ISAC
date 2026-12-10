@@ -18,6 +18,7 @@ The sender (Qwen3-4B, frozen, thinking off) sees the schema, the evidence hint a
 | `pod_setup.sh`, `pod_check.sh`, `pod_train.sh`, `pod_all.sh`, `pod_score.sh`, `POD.md` | the multi-GPU run on a rented pod: setup, the check before the long run, one actor, the whole sequence, scoring; runbook in `POD.md` |
 | `gate_features.py` | the switch gate's inputs, one row per question × note (scalars to `results/bird-4b-gate/features_<set>.csv`, vectors to `interlat/data/bird/gate/features_<set>.npz`) |
 | `decode_notes.py` | the decode check: each latent message turned back into tokens with the sender's output head; the `decoded` arm of `eval_actor.py` reads them as words |
+| `note_labels.py`, `label_breakdown.py` | content labels per question (from the gold SQL) and per note (from the note text) → `results/bird-4b-gate/note_labels_val.csv`; latent vs text by label and leave-one-database-out label gates (2026-12-03) |
 | `pod_fetch.sh` | Spark side of a pod run: pulls each finished run, verifies it, optionally stops the pod |
 | `prune_ckpts.py`, `best_step.py` | keep only a run's best checkpoint while it trains; name the best saved checkpoint |
 | `pilot.py`, `bench_hf.py`, `bench_vllm.py`, `check_precision.py` | the 2026-11-30 pilot and measurements (pilot and benches use prompt v1) |

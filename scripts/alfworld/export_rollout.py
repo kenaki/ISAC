@@ -20,8 +20,14 @@ text play with the same message. meta.json lists the row each text resolves to.
 Run from interlat/:
   python /work/ISAC/scripts/alfworld/export_rollout.py --run_dir data/alfworld/collect/full \
       --out data/alfworld/rollout/full
+
+The 790 games nobody has played (blind_games.py) are exported in their chunks, one folder per chunk, each
+with a validation.parquet (the file the loader reads for any set that is not `dev`):
+  python /work/ISAC/scripts/alfworld/export_rollout.py --run_dir data/alfworld/collect/blind \
+      --out data/alfworld/rollout/blind --blind /work/ISAC/results/alfworld-4b-gate/blind_games.csv
 """
 import argparse
+import csv
 import json
 import os
 import sys
@@ -43,6 +49,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--rows", default="paper", choices=["paper", "collector"], help="must match the training export")
     ap.add_argument("--plan", type=int, default=0, help="which of the game's plans is the message")
+    ap.add_argument("--blind", default="", help="blind_games.csv: export its chunks (blind0, ...) instead of seen and unseen")
     a = ap.parse_args()
 
     import pyarrow as pa
@@ -73,8 +80,14 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     meta = {"source_run": a.run_dir, "rows": a.rows, "plan": a.plan, "splits": {}}
     t0 = time.time()
-    for split, fname in FILES.items():
-        games = [q for q in qs if q["split"] == split]
+    if a.blind:
+        chunk = {r["qid"]: "blind" + r["chunk"] for r in csv.DictReader(open(a.blind))}
+        assert set(chunk) == {q["qid"] for q in qs}, f"{a.run_dir} does not hold exactly the games of {a.blind}"
+        sets = [(c, os.path.join(c, "validation.parquet"), [q for q in qs if chunk[q["qid"]] == c])
+                for c in sorted(set(chunk.values()))]
+    else:
+        sets = [(split, fname, [q for q in qs if q["split"] == split]) for split, fname in FILES.items()]
+    for split, fname, games in sets:
         assert games, f"no {split} games in {a.run_dir}"
         handles, batch, lens = {}, [], []
         for q in games:
@@ -96,6 +109,7 @@ def main():
         inner = pa.ListArray.from_arrays(pa.array(np.arange(sum(lens) + 1, dtype=np.int32) * 2560), values)
         outer = pa.ListArray.from_arrays(pa.array(np.concatenate([[0], np.cumsum(lens)]).astype(np.int32)), inner)
         path = os.path.join(a.out, fname)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
         pq.write_table(pa.table({"task": [r["task"] for r in batch], "task_id": [r["task_id"] for r in batch],
                                  "plan": [r["plan"] for r in batch], "hidden_state": outer}, schema=schema),
                        path + ".tmp", compression="zstd", row_group_size=16)

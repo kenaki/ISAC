@@ -10,6 +10,8 @@ Games:
   train   3,119  interlat/datasets/alfworld_dataset.json (ETO expert games; task = conversations[2])
   seen      140  the rollout test games in rooms seen in training
   unseen    134  the rollout test games in new rooms
+  any other name  the rows of --tasks_file with that split: the 790 games nobody has played
+                  (scripts/alfworld/blind_games.py; splits validation, left_out_train, valid_train)
 
 Nothing here depends on whether the actor will see the task line: `room` and `goal` are stored apart so
 the actor's side can drop the goal later (the hidden-goal setup).
@@ -40,10 +42,13 @@ ARCHIVE = "/work/ISAC/_archive/2026-11-30/interlat/data"
 TASK_LINE = re.compile(r"\n+Your task is to: ")
 
 
-def load_games(split, train_json):
+def load_games(split, train_json, tasks_file=""):
     """(task_id, task text) pairs in file order."""
     if split == "train":
         return [(g["id"], g["conversations"][2]["value"]) for g in json.load(open(train_json))]
+    if split not in ("seen", "unseen"):
+        rows = [json.loads(l) for l in open(tasks_file)]
+        return [(r["qid"], r["task"]) for r in rows if r["split"] == split]
     import pyarrow.parquet as pq
     t = pq.read_table(os.path.join(ARCHIVE, f"alfworld_eval_{split}", "data.parquet"), columns=["task", "task_id"])
     return [(r["task_id"], r["task"]) for r in t.to_pylist()]
@@ -54,6 +59,8 @@ def main():
     ap.add_argument("--run_dir", required=True)
     ap.add_argument("--train_json", default="datasets/alfworld_dataset.json")
     ap.add_argument("--splits", nargs="+", default=["seen", "unseen", "train"])
+    ap.add_argument("--tasks_file", default="data/alfworld/blind/tasks.jsonl",
+                    help="games of any split other than seen, unseen and train: jsonl rows with qid, split, task")
     ap.add_argument("--limit", type=int, default=0, help="first N games per split (tests)")
     ap.add_argument("--model", default="Qwen/Qwen3-4B")
     ap.add_argument("--k", type=int, default=4, help="plans per game")
@@ -74,7 +81,8 @@ def main():
     tok = AutoTokenizer.from_pretrained(a.model)
     rows = []
     for split in a.splits:
-        games = load_games(split, a.train_json)
+        games = load_games(split, a.train_json, a.tasks_file)
+        assert games, f"no games for split {split}"
         if a.limit:
             games = games[: a.limit]
         for i, (tid, raw) in enumerate(games):

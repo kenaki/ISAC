@@ -14,7 +14,19 @@ The collection does not depend on whether the actor will see the task line. `roo
 | `pod.sh`, `POD.md` | the 4-GPU training run on a rented pod: a wrapper that sets the ALFWorld values and calls the BIRD pod scripts; runbook in `POD.md` |
 | `export_rollout.py` | stage 5: the seen and unseen games' messages (plan 0: words and vectors) in the format the rollout loader reads |
 | `rollout.sh`, `rollout_summary.py` | play the test games with a trained actor (one checkpoint, one set, one arm per call) and count the games won |
+| `oracle_gate.py`, `seed_splithalf.py` | what a gate could reach: label table and oracles from one greedy play per channel; does the per-game preference repeat over 4 sampled seeds |
+| `gate_features.py`, `gate_labels.py`, `gate_train.py` | the learned switch gate (2026-12-03): the clue table (sender-side inputs per game × plan), the answer table (wins per play and channel), and cross-fitted logistic gates with their baselines and checks |
 | `check_rollout_prompt.py` | checks, without a GPU, that the rollout gives the actor the token sequence it was trained on |
+| `blind_games.py`, `blind_run.sh` | the 790 games no actor trained on and nobody had played: the frozen list and their game folders, then collection, export, prompt check and rollouts (section "The 790 blind games") |
+| `check_rule.py`, `gate_check.py` | the check gate: latent first, text when the latent actor's first thought names something that is not in the task's world. The rule is frozen in `check_rule.py`; `gate_check.py` scores it from rollouts on disk |
+| `gate_embed.py` | the embed-and-classify gate: two binary success heads on an embedding of the sender's input, cross-fitted by task folder, with its baselines |
+| `gate_embed_control.py` | two looks at the blind games that were not in the plan: the plan-state arm against its shuffled copy, and the object-readback form of the check |
+| `sentence_emb.py` | all-mpnet-base-v2 on the task texts, the input of `gate_embed.py`'s sentence-encoder arm |
+| `gate_bias_variance.py` | bias and variance of the learned gates and of the two actors on the 134 unseen games, from the answers on disk (no new rollouts) |
+| `readback_verifier.py`, `readback_test.py`, `readback_run.sh` | the readback verifier gate: goal-vs-first-thought check built without any game outcome, then frozen and tested on plan-1 messages (section "Readback verifier on fresh messages") |
+| `repair_test.py`, `repair_run.sh` | the repair-and-retry test on the games the verifier flagged: goal shown, plan-2 retry, and matched control games |
+| `entropy_profiles.py`, `entropy_viz.py` | the sender's per-word entropy over each plan, and the figures in `results/alfworld-4b-gate/entropy_viz/` |
+| `../demo/` | a live web page that plays one game with both actors side by side (`scripts/demo/README.md`) |
 | `rollout_cfg/` | the rollout's task config and the instruction text of the training file |
 
 ## Running
@@ -338,6 +350,155 @@ Five rollout processes at once with nothing else on the GPU (the goal-shown runs
 
 A rented machine can be far slower than its cards suggest, because the rollout waits on one CPU core between tokens. On 2026-12-02 a 4 × RTX 4090 pod at 203.57.40.99 (EPYC 7B13) dropped its cores to 400 MHz under load and took 10.5 s per step against 1.45 to 1.65 s on the first pod; a second pod rented right after was the same machine. `pod_rollout.sh setup` now times a CPU loop and prints SLOW MACHINE; run it before the upload. The 55 games that pod played are in `interlat/results_alfworld/_slowpod_partial/` and are not part of any table.
 
+## The 790 blind games (2026-12-07)
+
+Games that no actor trained on and nobody had played, used as a blind test of the check gate and as extra labelled games for the embed-and-classify gate. The plan and its rules are in `docs/switch-gate-notes.md` ("Plan approved 2026-12-07"); they were written before any of these games was played.
+
+| Group | Games | Task folders | What it is |
+|---|---|---|---|
+| `validation` | 155 | 152 | ETO games the trainer held out for the validation loss: a shuffle of the training file with seed 42, the first 5% (`core_training/data_processor.py`) |
+| `left_out_train` | 435 | 328 | games in ALFWorld's `train` folder that are not in the ETO file (3,553 game files against 3,119 ETO games; one ETO game has no game file) |
+| `valid_train` | 200 | 200 | ALFWorld's `valid_train` folder, which nothing else uses |
+
+Most of these are tasks the actors know with the objects placed differently, as in the seen set: 257 of the 328 `left_out_train` folders and 184 of the 200 `valid_train` folders also hold a training game. Why the ETO file leaves the 435 out is not stated in the ETO paper; they are not longer (expert solution 3 to 10 steps, median 7 against 6) but lean towards the harder types (19% of pick-two and heat games are left out, 4% of plain pick-and-place).
+
+```bash
+# once, in the container: the frozen list, the game folders, the task texts (CPU, 15 min)
+docker exec interlat python /work/ISAC/scripts/alfworld/blind_games.py list
+docker exec interlat python /work/ISAC/scripts/alfworld/blind_games.py texts
+
+# on the host, from the ISAC root; each stage skips finished work
+bash scripts/alfworld/blind_run.sh collect   # sender plans and states, interlat/data/alfworld/collect/blind
+bash scripts/alfworld/blind_run.sh export    # interlat/data/alfworld/rollout/blind/blind<c>/validation.parquet
+bash scripts/alfworld/blind_run.sh check     # prompt check, the two arms played
+bash scripts/alfworld/blind_run.sh smoke     # 5 games per arm
+bash scripts/alfworld/blind_run.sh play      # detached: the 3 chunks in turn, latent and text side by side
+bash scripts/alfworld/blind_run.sh status
+
+# afterwards, in the container from interlat/ (CPU)
+python /work/ISAC/scripts/alfworld/gate_check.py
+python /work/ISAC/scripts/alfworld/gate_features.py --run_dir data/alfworld/collect/blind --labels \
+    --splits validation left_out_train valid_train \
+    --out_csv /work/ISAC/results/alfworld-4b-gate/features_blind.csv --out_npz data/alfworld/gate/features_blind.npz
+python /work/ISAC/scripts/alfworld/gate_embed.py
+```
+
+| Choice | Value | Why |
+|---|---|---|
+| List | `results/alfworld-4b-gate/blind_games.csv`, frozen: a rerun of `blind_games.py list` checks the file instead of rewriting it | the test set is fixed before any play |
+| Game folders | `external/alfworld_data/json_2.1.1/isac_blind/blind<c>/<task folder>/<trial>/`, links to the games' own files | the environment plays a folder; the 435 sit among 3,553 games in `train` |
+| Chunks | 3 sets, `blind0` to `blind2` (260, 265, 265 games); a task folder is never split | the rollout loads every message of a set into memory (about 4 GB for 790 games, per process). Games with the same task text play with the same message, and those only occur inside a folder |
+| Task text | read from the rollout's own game loader (`blind_games.py texts`): 696 distinct texts in the 790 games | the loader finds a message by task text. For the 155 validation games this text equals the one in the training file, and the sender's prompt equals the first collection's, 155 of 155 |
+| Plans | a fresh collection of all 790 (`collect/blind`), the 155 validation games included, with the first collection's sender settings | one run, one export |
+| Rollouts | checkpoint 500 of both hidden-goal actors, greedy, seed 0, arms `latent` and `text`, plan 0 | the settings of the greedy plays on seen and unseen |
+
+### Result (2026-12-08): games won, greedy, checkpoint 500, goal hidden
+
+Played 2026-12-07 09:51 to 2026-12-08 00:13 UTC on the Spark (about 62 s per game per process, two processes). Every game ended by success or by the 20-step limit; no agent error.
+
+| Group | Games | Latent | Text | Latent only / text only | Either |
+|---|---|---|---|---|---|
+| all | 790 | 440 = 55.7% | 449 = 56.8% | 114 / 123 | 71.3% |
+| `validation` | 155 | 56.1% | 69.0% | 20 / 40 | 81.9% |
+| `left_out_train` | 435 | 49.0% | 46.9% | 66 / 57 | 62.1% |
+| `valid_train` | 200 | 70.0% | 69.0% | 28 / 26 | 83.0% |
+
+The channels are level on the 790 (exact sign test on the 237 games only one channel won: p = 0.60). The text lead in `validation` (p = 0.014) was not a planned comparison. Per game: `results/alfworld-4b-gate/answers_blind.csv`.
+
+Check gate (`gate_check.py`, rule frozen in `check_rule.py` before any play): 7 of 790 games flagged (0.9%); latent won none of them, text won 3; sign test p = 0.25, so the pre-set test is not passed. Gate 56.1% = +0.4 over always latent, −0.8 [−4.8, +0.6] against the better channel. Numbers: `results/alfworld-4b-gate/gate_check.json`.
+
+Embed-and-classify gate (`gate_embed.py`, about 6 minutes on CPU; main arm and pass bar fixed before any play). View 1: all 1,064 games (unseen, seen, blind), cross-fitted by task folder; gain over the better single channel (always text, 58.4%), 95% range over task folders.
+
+| Gate | Games won | Gain | Range |
+|---|---|---|---|
+| always latent | 57.9% | −0.5 | |
+| type lookup | 58.2% | −0.1 | −2.4 to +1.0 |
+| check gate | 58.9% | +0.6 | −3.0 to +1.7 |
+| main: sender's state at the last prompt position, logistic | 58.2% | −0.1 | −2.2 to +0.7 |
+| the same, 5 nearest neighbours | 58.5% | +0.2 | −1.9 to +0.9 |
+| plan 0's mean state, logistic | 59.8% | +1.4 | −0.7 to +2.3 |
+| sentence encoder on the task text, logistic | 57.8% | −0.5 | −2.5 to +0.1 |
+| main on shuffled inputs | | −1.5 ± 0.4 | |
+| per-game oracle (one play per channel) | 73.6% | +15.2 | |
+
+The main classifier does not pass (bar: above the type lookup, range above 0). View 2, trained on the 930 games outside unseen and tested on unseen (4 sampled plays, always latent 64.2%): every classifier loses 1.4 to 4.3 points, because it sends 82–93% of the unseen games to text, where latent is 4 points better; the check gate gains 3.0 there. Numbers: `results/alfworld-4b-gate/gate_embed.json`; log `interlat/logs/alfworld/gate/gate_embed_2026-12-08.log`.
+
+Not in the plan (`gate_embed_control.py`, `gate_embed_control.json`): the plan-state arm is above its shuffled copy (+1.4 against −1.3 ± 0.6, p = 0.024; seen +2.6, blind +1.7, unseen −4.1). The object-readback form of the check (text when the latent actor's first thought does not name the goal object) finds 14 of the 790 games; latent won none, text won 6 (sign test p = 0.031); +0.8 over always latent, −0.4 against always text.
+
+What was changed for it: `eval_agent/tasks/alfworld.py` takes a set named `blind<c>` (the folder above, every game in it); `prep.py --tasks_file`; `export_rollout.py --blind`; `rollout.sh` and `rollout_summary.py` know the chunks; `check_rollout_prompt.py --sets --variants`.
+
+## Readback verifier on fresh messages (2026-12-08)
+
+The gate: send the latent message, read the receiver's first thought, and send the plan's words instead when a verifier says the thought does not match the sender's goal. The verifier is a logistic head on a frozen sentence encoder (Qwen3-Embedding-0.6B) and is trained on no game outcome. The test uses plan 1 of the 1,064 games as the message; every play before used plan 0.
+
+```bash
+# once, in the container from interlat/ (GPU, 2 min): fits the verifier; it never overwrites the saved file
+docker exec -e HF_HUB_OFFLINE=1 interlat python /work/ISAC/scripts/alfworld/readback_verifier.py fit
+
+# on the host, from the ISAC root; each stage skips finished work
+bash scripts/alfworld/readback_run.sh export     # plan-1 messages (CPU, 5 min, 5.5 GB)
+bash scripts/alfworld/readback_run.sh thoughts   # detached: one-step latent play of every game (45 min)
+bash scripts/alfworld/readback_run.sh flag       # scores the first thoughts, freezes the flag list
+bash scripts/alfworld/readback_run.sh play       # detached: both channels on the flagged games (2 h)
+bash scripts/alfworld/readback_run.sh score      # the pre-set sign test
+```
+
+| File | What |
+|---|---|
+| `readback_verifier.py` | builds the verifier (`fit`) and describes it on the plan-0 plays (`plan0`) |
+| `readback_test.py` | `flag` writes the flag list and links the flagged games; `score` writes the result |
+| `readback_run.sh` | the stages above, plus `smoke`, `status` and `wait` |
+| `rollout_cfg/alfworld_train_inst_1step.json` | the rollout settings with a 1-step limit, for the first thought only |
+| `results/alfworld-4b-gate/readback_verifier.npz` | the frozen verifier, SHA-256 `05d34b35…a26a62` |
+| `results/alfworld-4b-gate/readback_p1_flags.csv` | the frozen flag list, one row per game, SHA-256 `53ef4f16…2de4097` |
+| `results/alfworld-4b-gate/readback_p1.json` | the scores and the list of flagged games |
+
+Verifier: 2,964 training games, 10,875 (goal, first thought) pairs; a true pair is a match, the same thought with another game's goal is a mismatch. AUROC 0.994 on held-out pairs. The cut is the score that 5% of held-out true pairs exceed.
+
+Result (rules, verifier and flag list fixed before any full play; checkpoint 500 of both hidden-goal actors, greedy, seed 0):
+
+| Flagged games | Games | Latent won | Text won | Only text | Only latent | Sign test p |
+|---|---|---|---|---|---|---|
+| All (the pre-set test) | 98 of 1,064 | 27 | 47 | 33 | 13 | 0.0045 |
+| One game per message | 81 | 22 | 40 | 29 | 11 | 0.0064 |
+| Flagged with plan 0 too | 63 | 15 | 33 | 27 | 9 | 0.0039 |
+| Not flagged with plan 0 | 35 | 12 | 14 | 6 | 4 | 0.75 |
+
+The pre-set test is passed, and the gate wins 20 more games than always latent (+1.9 points of 1,064). Limits: the games are the ones the verifier was designed on, with new messages; 63 of the 98 were already flagged with plan 0 and carry the result; the 35 new ones do not separate the channels; the gate is not compared with always text, because the games that are not flagged were not played with plan 1.
+
+What was changed for it: `rollout.sh` takes `EXP=<settings name>` and any set named `blind<anything>`.
+
 ## Test run (24 games, 96 plans, 2026-12-01)
 
 Plans: 354–786 tokens, median 535; none capped, none started thinking; all 96 name every object of the goal.
+
+## Learned switch gate, first run (2026-12-03)
+
+Three scripts, no GPU, run in the container from `interlat/`:
+
+```bash
+docker exec -i interlat python /work/ISAC/scripts/alfworld/gate_features.py --run_dir data/alfworld/collect/full \
+    --out_csv /work/ISAC/results/alfworld-4b-gate/features.csv --out_npz data/alfworld/gate/features.npz
+docker exec -i interlat python /work/ISAC/scripts/alfworld/gate_labels.py --out /work/ISAC/results/alfworld-4b-gate/answers.csv
+docker exec -i interlat python /work/ISAC/scripts/alfworld/gate_train.py
+```
+
+| Script | Output | What |
+|---|---|---|
+| `gate_features.py` | `results/alfworld-4b-gate/features.csv`, `interlat/data/alfworld/gate/features.npz` | the clue table: what the sender knows before sending, one row per game × plan (seen + unseen by default, 6 s; `--splits seen unseen train` for all games). Task type, object and target come from the goal's wording and match the game paths on all 274 test games |
+| `gate_labels.py` | `results/alfworld-4b-gate/answers.csv` | the answers: per game, the greedy play and the 4 sampled plays of each channel (unseen), the greedy play only (seen) |
+| `gate_train.py` | `results/alfworld-4b-gate/gate_train.json` | weighted logistic gates, cross-fitted by sender message on the 134 unseen games, with baselines, a shuffled-clue null, a blind check on the seen games and a positive control (about 20 min) |
+
+Result (gain over always latent, 64.2%; 95% range over messages). The main gate and the pass bar were fixed before the run.
+
+| Gate | Gain | Range |
+|---|---|---|
+| type lookup, chosen on the other messages | +1.7 | −3.2 to +5.9 |
+| logistic on task type | +0.9 | −3.5 to +4.2 |
+| sender scalars (plan length, entropies) | −0.8 | −4.7 to +1.9 |
+| plan content | −1.1 | −5.2 to +2.2 |
+| main: type + 4 scalars | +0.1 | −4.2 to +3.4 |
+| plan state, PCA 8 (exploratory) | +0.9 | −3.5 to +4.2 |
+| lookup ceiling: choose per message on 2 plays, score on the other 2 | +3.7 | −0.7 to +6.9 |
+
+No learned gate passes, and none beats the type lookup. A gate on shuffled clues loses about 1.7 points; only the task-type gates sit above that (p 0.07 to 0.12). The preference repeats at the level of the message (+3.7), so the room for a sender-side gate is there, but plan length, the sender's entropies and the plan-content clues do not find it with 78 messages. Two heads (one model per channel) and adding the seen games' single plays to training change each row by under a point. Log: `interlat/logs/alfworld/gate/gate_train_2026-12-03.log`.

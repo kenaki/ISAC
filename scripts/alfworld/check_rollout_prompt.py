@@ -31,6 +31,11 @@ read what the checked ones read.
 
 Run from interlat/:
   python /work/ISAC/scripts/alfworld/check_rollout_prompt.py --ckpt runs/alfworld-4b-nogoal-latent-s1/checkpoint-250
+
+The 790 games of blind_games.py (part B only, the two arms that are played):
+  python /work/ISAC/scripts/alfworld/check_rollout_prompt.py --ckpt runs/alfworld-4b-nogoal-latent-s1/checkpoint-500 \
+      --sets blind0 blind1 blind2 --run_dir data/alfworld/collect/blind --dataset_path data/alfworld/rollout/blind \
+      --variants none text --train_games 0
 """
 import argparse
 import contextlib
@@ -114,6 +119,12 @@ def main():
     ap.add_argument("--train_games", type=int, default=40, help="part A: games spread over the training file")
     ap.add_argument("--games", type=int, default=0, help="part B: first N games per split (0 = all 140 + 134)")
     ap.add_argument("--rows", default="paper")
+    ap.add_argument("--sets", nargs="+", default=["unseen", "seen"],
+                    help="part B: unseen, seen, or chunks of the blind games (blind0 ...), whose messages are read "
+                         "from <dataset_path>/<chunk> and whose games are every game of --run_dir in that chunk")
+    ap.add_argument("--variants", nargs="+", default=["none", "cross_task", "text", "no_comm"],
+                    help="part B: the harness variants to replay (none = the latent arm)")
+    ap.add_argument("--blind_csv", default=os.path.join(HERE, "..", "..", "results", "alfworld-4b-gate", "blind_games.csv"))
     ap.add_argument("--goal", default="hidden", choices=["hidden", "visible"],
                     help="hidden: the task line is cut from the actor's turn (data_nogoal.json). visible: it stays "
                          "(data.json); the reference is then the goal-visible training sequence")
@@ -176,7 +187,7 @@ def main():
             print("  FAIL", what, flush=True)
 
     env_cfg = json.load(open(os.path.join(a.exp_path, a.exp_config + ".json")))["env_config"]
-    if ref_in is None:
+    if ref_in is None and a.train_games:
         part_a(a, env_cfg, tok_t, rollout, reference, new_agent, vec, words, expect)
     part_b(a, env_cfg, tok_t, bop, eop, rollout, reference, new_agent, vec, words, expect, ref_in, ref_out,
            safe_open, message_rows)
@@ -279,13 +290,19 @@ def part_b(a, env_cfg, tok_t, bop, eop, rollout, reference, new_agent, vec, word
         h = torch.from_numpy(message_rows(handles[shard], q_at[qid][1], start, length, a.rows))
         return h[:1024].to(torch.bfloat16)  # the agent's cut and cast
 
-    for split, cname in (("test", "unseen"), ("dev", "seen")):
+    chunk_of = {}
+    if any(s.startswith("blind") for s in a.sets):
+        import csv
+        chunk_of = {r["qid"]: "blind" + r["chunk"] for r in csv.DictReader(open(a.blind_csv))}
+    for cname in a.sets:
+        blind = cname.startswith("blind")
+        split = cname if blind else {"unseen": "test", "seen": "dev"}[cname]
         by_text = {}
         for q in qs:
-            if q["split"] == cname:
+            if (chunk_of.get(q["qid"]) if blind else q["split"]) == cname:
                 by_text[q["task"]] = q            # the loader keeps the last row of a task text
         with contextlib.redirect_stdout(io.StringIO()):
-            loader = rollout.HiddenStateLoader(a.dataset_path, split)
+            loader = rollout.HiddenStateLoader(os.path.join(a.dataset_path, cname) if blind else a.dataset_path, split)
             all_tasks, n_tasks = rollout.tasks.AlfWorldTask.load_tasks(split, 1, -1)
         keys = list(loader.id_to_data.keys())
         expect(verify or set(keys) == set(by_text), f"{cname}: the message file's task texts are not the collection's")
@@ -294,7 +311,7 @@ def part_b(a, env_cfg, tok_t, bop, eop, rollout, reference, new_agent, vec, word
             if a.games and gi >= a.games:
                 break
             n_games += 1
-            for variant in ("none", "cross_task", "text", "no_comm"):
+            for variant in a.variants:
                 ag = new_agent()
                 ag.model.generate = _stop_after_first(ag.model)
                 args = types.SimpleNamespace(plan_only_mode=False, hide_goal=hide, wrong_other_goal=True)
@@ -354,7 +371,7 @@ def part_b(a, env_cfg, tok_t, bop, eop, rollout, reference, new_agent, vec, word
                        ("in the actor's prompt" if hide else "not once in the actor's prompt"))
                 goals_hidden += hidden
                 n_b += 1
-        print(f"[check] part B {cname}: {n_games} of {n_tasks} games x 4 arms = {n_b} first inputs"
+        print(f"[check] part B {cname}: {n_games} of {n_tasks} games x {len(a.variants)} arms = {n_b} first inputs"
               + ("" if verify else f"; goal {'absent' if hide else 'present once'} outside the slot in {goals_hidden}"), flush=True)
 
 

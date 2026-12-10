@@ -14,6 +14,10 @@ import os
 import sys
 
 SET_SIZE = {"seen": 140, "unseen": 134}
+_BLIND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "results", "alfworld-4b-gate", "blind_games.csv")
+if os.path.exists(_BLIND):  # the chunks of the 790 games (blind_games.py)
+    for _r in csv.DictReader(open(_BLIND)):
+        SET_SIZE["blind" + _r["chunk"]] = SET_SIZE.get("blind" + _r["chunk"], 0) + 1
 
 
 def read(folder):

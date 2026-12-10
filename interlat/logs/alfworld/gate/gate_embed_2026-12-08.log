@@ -1,0 +1,47 @@
+alfworld: 1064 games ({'unseen': 134, 'seen': 140, 'blind': 790, 'val': 0}), 913 messages, 742 folds units (task folders / databases); latent 616 wins, text 621, either 783
+
+View 1: every game cross-fitted, 5 folds by task folder x 20 assignments. Gain over the better channel, range over task folders.
+  always latent                                  616.0 of 1064 =  57.9%    -0.5  [ -4.0,  +0.0]
+  always text                                    621.0 of 1064 =  58.4%    +0.0  [ -3.0,  +0.0]
+  type lookup, same folds                        619.7 of 1064 =  58.2%    -0.1  [ -2.4,  +1.0]
+  check gate (no fitting)                        627.0 of 1064 =  58.9%    +0.6  [ -3.0,  +1.7]
+  classifier: prompt state, logistic             619.5 of 1064 =  58.2%    -0.1  [ -2.2,  +0.7]
+  classifier: prompt state, logistic, then check   622.4 of 1064 =  58.5%    +0.1  [ -2.0,  +1.0]
+  classifier: prompt state, knn                  622.7 of 1064 =  58.5%    +0.2  [ -1.9,  +0.9]
+  classifier: prompt state, knn, then check      627.4 of 1064 =  59.0%    +0.6  [ -1.4,  +1.4]
+  classifier: plan state, logistic               636.2 of 1064 =  59.8%    +1.4  [ -0.7,  +2.3]
+  classifier: plan state, logistic, then check   638.0 of 1064 =  60.0%    +1.6  [ -0.5,  +2.5]
+  classifier: sentence encoder, logistic         615.2 of 1064 =  57.8%    -0.5  [ -2.5,  +0.1]
+  classifier: sentence encoder, logistic, then check   618.2 of 1064 =  58.1%    -0.3  [ -2.3,  +0.5]
+  per-game oracle                                783.0 of 1064 =  73.6%   +15.2  [+12.9, +16.4]
+  main classifier on shuffled inputs           gain -1.5 +- 0.4 over 20 shuffles; p(shuffled >= real) = 0.048
+  pass bar (main: prompt state, logistic): gain -0.1 against the type lookup's -0.1, range [-2.2, +0.7] -> does not pass
+  by set (always latent / always text / main classifier / check gate / main then check), games won:
+    unseen           134 games: 79.0 / 75.0 / 75.2 / 84.0 / 75.8
+    seen             140 games: 97.0 / 97.0 / 97.1 / 100.0 / 97.9
+    blind            790 games: 440.0 / 449.0 / 447.2 / 443.0 / 448.7
+    validation       155 games: 87.0 / 107.0 / 99.6 / 88.0 / 100.0
+    left_out_train   435 games: 213.0 / 204.0 / 208.2 / 214.0 / 208.9
+    valid_train      200 games: 140.0 / 138.0 / 139.4 / 141.0 / 139.8
+
+View 2: train on the 930 games outside unseen, test on the 134 unseen games.
+  greedy: always latent                           79.0 of 134 =  59.0%    +0.0  [ -9.0,  +0.0]
+  greedy: check gate                              84.0 of 134 =  62.7%    +3.7  [ -3.8,  +8.2]
+  4 sampled plays: always latent                  86.0 of 134 =  64.2%    +0.0  [ -3.3,  +0.0]
+  4 sampled plays: always text                    80.5 of 134 =  60.1%    -4.1  [-11.3,  +0.0]
+  4 sampled plays: check gate                     90.1 of 134 =  67.2%    +3.0  [ +0.0,  +6.8]
+  greedy: prompt state, logistic                  75.9 of 134 =  56.6%    -2.3  [-12.8,  +2.5]
+  4 sampled plays: prompt state, logistic         82.1 of 134 =  61.2%    -2.9  [ -9.6,  +1.5]
+  4 sampled plays: prompt state, logistic, then check    82.3 of 134 =  61.4%    -2.8  [ -9.5,  +1.8]
+  greedy: prompt state, knn                       76.5 of 134 =  57.1%    -1.9  [-12.0,  +3.0]
+  4 sampled plays: prompt state, knn              84.1 of 134 =  62.8%    -1.4  [ -8.0,  +3.1]
+  4 sampled plays: prompt state, knn, then check    84.1 of 134 =  62.8%    -1.4  [ -8.0,  +3.1]
+  greedy: plan state, logistic                    75.0 of 134 =  56.0%    -3.0  [-13.9,  +1.6]
+  4 sampled plays: plan state, logistic           81.8 of 134 =  61.1%    -3.1  [ -9.8,  +1.3]
+  4 sampled plays: plan state, logistic, then check    82.1 of 134 =  61.3%    -2.9  [ -9.7,  +1.7]
+  greedy: sentence encoder, logistic              74.0 of 134 =  55.3%    -3.7  [-14.7,  +0.6]
+  4 sampled plays: sentence encoder, logistic     80.3 of 134 =  59.9%    -4.3  [-11.1,  +0.1]
+  4 sampled plays: sentence encoder, logistic, then check    80.3 of 134 =  59.9%    -4.3  [-11.1,  +0.1]
+
+wrote /work/ISAC/scripts/alfworld/../../results/alfworld-4b-gate/gate_embed.json
+EXIT 0

@@ -1,0 +1,76 @@
+[rollout] alfworld-4b-nogoal-latent-s1 step 500 | seen (140 games) | arm latent | goal hidden | hidden_greedy seed 0 -> results_alfworld/_smoke/readback_p1/alfworld-4b-nogoal-latent-s1-500/seen/latent
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+
+Starting iteration 1 at 2026-12-08 01:45:17
+{'agent_class': 'HiddenAgent', 'config': {'model_name': 'hidden/qwen3-1796694317', 'temperature': 0.0, 'max_new_tokens': 100, 'top_p': 1.0}}
+alfworld-4b-nogoal-latent-s1/checkpoint-500
+Initializing AlfredTWEnv...
+  0%|          | 0/494 [00:00<?, ?it/s] 50%|█████     | 248/494 [00:00<00:00, 2471.78it/s]100%|██████████| 494/494 [00:00<00:00, 2640.16it/s]
+Overall we have 140 games in split=train
+Training with 140 games
+Loading tensor data from data/alfworld/rollout/p1/full
+Generating validation split: 0 examples [00:00, ? examples/s]Generating validation split: 16 examples [00:00, 36.70 examples/s]Generating validation split: 32 examples [00:00, 52.50 examples/s]Generating validation split: 48 examples [00:00, 63.80 examples/s]Generating validation split: 64 examples [00:01, 70.34 examples/s]Generating validation split: 80 examples [00:01, 74.67 examples/s]Generating validation split: 96 examples [00:01, 76.96 examples/s]Generating validation split: 112 examples [00:01, 77.51 examples/s]Generating validation split: 134 examples [00:01, 93.96 examples/s]Generating validation split: 134 examples [00:01, 75.54 examples/s]
+Generating test split: 0 examples [00:00, ? examples/s]Generating test split: 16 examples [00:00, 41.19 examples/s]Generating test split: 32 examples [00:00, 57.73 examples/s]Generating test split: 48 examples [00:00, 65.78 examples/s]Generating test split: 64 examples [00:00, 73.51 examples/s]Generating test split: 80 examples [00:01, 79.03 examples/s]Generating test split: 96 examples [00:01, 80.04 examples/s]Generating test split: 112 examples [00:01, 79.08 examples/s]Generating test split: 128 examples [00:01, 85.32 examples/s]Generating test split: 140 examples [00:01, 77.96 examples/s]
+Loaded 140 records.
+Converting Dataset to Pandas:   0%|          | 0/1 [00:00<?, ?it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  5.66it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  5.66it/s]
+Optimized converting 140 nested arrays with plan text...
+Successfully converted: 140/140 arrays
+Building id_to_data:   0%|          | 0/140 [00:00<?, ?it/s]Building id_to_data: 100%|██████████| 140/140 [00:00<00:00, 65756.17it/s]
+Optimized conversion completed in 0.14 seconds
+Sample tensor shape: torch.Size([425, 2560])
+Sample tensor dtype: torch.float32
+Sample plan: To solve the task **"put a cool cup in sidetable"**, you need to follow a logical sequence of steps ...
+[set_model] source_type=hf_export, device=cuda, dtype=torch.bfloat16
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 94.85it/s]
+不存在 hidden_mha_state_small.pt，回退到 hidden_mha_state.pt
+[hf_export] Found adaptive_proj in hidden_mha_state, loading directly.
+[hf_export] model has no attribute 'input_projector', skip loading it.
+MHA层参数量: 26,224,640 (50.0MB)
+AdaptiveProjection参数量: 13,117,442 (25.0MB)
+LayerNorm层参数量: 10,240 (0.0MB)
+InputProjector层参数量: 9,177,600 (17.5MB)
+Tracing agent input/output to results_alfworld/_smoke/readback_p1/alfworld-4b-nogoal-latent-s1-500/seen/latent/part0-27/trace.txt
+  0%|          | 0/6 [00:00<?, ?it/s]Processed hidden_state shape: torch.Size([425, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a cup to place on the sidetable. I will start by checking the nearest dining table, which is diningtable 1.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a peppershaker 2.
+ 17%|█▋        | 1/6 [00:03<00:17,  3.42s/it]Processed hidden_state shape: torch.Size([553, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the books to complete the task. I will start by checking the nearest surfaces which could potentially have books, such as the sidetables.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a desklamp 1.
+ 33%|███▎      | 2/6 [00:06<00:12,  3.15s/it]Processed hidden_state shape: torch.Size([492, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a bowl to put in a cabinet. I'll start by checking the nearest cabinet, which is cabinet 1.
+Action: go to cabinet 1
+Attempting action: 'go to cabinet 1'
+Observation: Observation: You arrive at cabinet 1. The cabinet 1 is closed.
+ 50%|█████     | 3/6 [00:09<00:09,  3.14s/it]Processed hidden_state shape: torch.Size([690, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find two glass bottles. I'll start by checking the nearest countertop, which is countertop 1, to see if there are any glass bottles there.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a glassbottle 2, a glassbottle 1, a lettuce 1, a mug 2, and a vase 2.
+ 67%|██████▋   | 4/6 [00:13<00:07,  3.52s/it]Processed hidden_state shape: torch.Size([487, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a soapbottle to place on a cabinet. The task description doesn't specify which cabinet, so I'll start by checking the nearest one, which is cabinet 1.
+Action: go to cabinet 1
+Attempting action: 'go to cabinet 1'
+Observation: Observation: You arrive at cabinet 1. The cabinet 1 is closed.
+ 83%|████████▎ | 5/6 [00:16<00:03,  3.33s/it]Processed hidden_state shape: torch.Size([529, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a clean soapbar to place in a cabinet. The task description mentions various items and locations within the room. I should first look around to find a soapbar.
+Action: go to toilet 1
+Attempting action: 'go to toilet 1'
+Observation: Observation: You arrive at toilet 1. On the toilet 1, you see a toiletpaper 1.
+100%|██████████| 6/6 [00:19<00:00,  3.16s/it]100%|██████████| 6/6 [00:19<00:00,  3.24s/it]
+Iteration 1 completed.
+Output saved to results_alfworld/_smoke/readback_p1/alfworld-4b-nogoal-latent-s1-500/seen/latent/part0-27
+Average reward: 0.0000
+Success rate: 0.0000
+latent                                     0/  6 won =   0.0%  (partial)  ended {'max_steps': 6}  steps when won None  2.5 s/game

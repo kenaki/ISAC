@@ -1,0 +1,878 @@
+[rollout] alfworld-4b-nogoal-latent-s1 step 500 | seen (140 games) | arm latent | goal hidden | hidden_greedy seed 0 -> results_alfworld/readback_p1/thoughts/alfworld-4b-nogoal-latent-s1-500/seen/latent
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+
+Starting iteration 1 at 2026-12-08 01:47:02
+{'agent_class': 'HiddenAgent', 'config': {'model_name': 'hidden/qwen3-1796694422', 'temperature': 0.0, 'max_new_tokens': 100, 'top_p': 1.0}}
+alfworld-4b-nogoal-latent-s1/checkpoint-500
+Initializing AlfredTWEnv...
+  0%|          | 0/494 [00:00<?, ?it/s]100%|██████████| 494/494 [00:00<00:00, 7296.63it/s]
+Overall we have 140 games in split=train
+Training with 140 games
+Loading tensor data from data/alfworld/rollout/p1/full
+Loaded 140 records.
+Converting Dataset to Pandas:   0%|          | 0/1 [00:00<?, ?it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  5.58it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  5.57it/s]
+Optimized converting 140 nested arrays with plan text...
+Successfully converted: 140/140 arrays
+Building id_to_data:   0%|          | 0/140 [00:00<?, ?it/s]Building id_to_data: 100%|██████████| 140/140 [00:00<00:00, 63972.39it/s]
+Optimized conversion completed in 0.14 seconds
+Sample tensor shape: torch.Size([425, 2560])
+Sample tensor dtype: torch.float32
+Sample plan: To solve the task **"put a cool cup in sidetable"**, you need to follow a logical sequence of steps ...
+[set_model] source_type=hf_export, device=cuda, dtype=torch.bfloat16
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 93.30it/s]
+不存在 hidden_mha_state_small.pt，回退到 hidden_mha_state.pt
+[hf_export] Found adaptive_proj in hidden_mha_state, loading directly.
+[hf_export] model has no attribute 'input_projector', skip loading it.
+MHA层参数量: 26,224,640 (50.0MB)
+AdaptiveProjection参数量: 13,117,442 (25.0MB)
+LayerNorm层参数量: 10,240 (0.0MB)
+InputProjector层参数量: 9,177,600 (17.5MB)
+Tracing agent input/output to results_alfworld/readback_p1/thoughts/alfworld-4b-nogoal-latent-s1-500/seen/latent/trace.txt
+  0%|          | 0/140 [00:00<?, ?it/s]Processed hidden_state shape: torch.Size([425, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a cup to place on the sidetable. I will start by checking the nearest dining table, which is diningtable 1.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a peppershaker 2.
+  1%|          | 1/140 [00:03<07:56,  3.43s/it]Processed hidden_state shape: torch.Size([553, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the books to complete the task. I will start by checking the nearest surfaces which could potentially have books, such as the sidetables.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a desklamp 1.
+  1%|▏         | 2/140 [00:06<07:15,  3.15s/it]Processed hidden_state shape: torch.Size([492, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a bowl to put in a cabinet. I'll start by checking the nearest cabinet, which is cabinet 1.
+Action: go to cabinet 1
+Attempting action: 'go to cabinet 1'
+Observation: Observation: You arrive at cabinet 1. The cabinet 1 is closed.
+  2%|▏         | 3/140 [00:11<09:41,  4.24s/it]Processed hidden_state shape: torch.Size([690, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find two glass bottles. I'll start by checking the nearest countertop, which is countertop 1, to see if there are any glass bottles there.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a glassbottle 2, a glassbottle 1, a lettuce 1, a mug 2, and a vase 2.
+  3%|▎         | 4/140 [00:16<10:01,  4.43s/it]Processed hidden_state shape: torch.Size([487, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a soapbottle to place on a cabinet. The task description doesn't specify which cabinet, so I'll start by checking the nearest one, which is cabinet 1.
+Action: go to cabinet 1
+Attempting action: 'go to cabinet 1'
+Observation: Observation: You arrive at cabinet 1. The cabinet 1 is closed.
+  4%|▎         | 5/140 [00:21<10:40,  4.74s/it]Processed hidden_state shape: torch.Size([529, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a clean soapbar to place in a cabinet. The task description mentions various items and locations within the room. I should first look around to find a soapbar.
+Action: go to toilet 1
+Attempting action: 'go to toilet 1'
+Observation: Observation: You arrive at toilet 1. On the toilet 1, you see a toiletpaper 1.
+  4%|▍         | 6/140 [00:26<10:37,  4.75s/it]Processed hidden_state shape: torch.Size([558, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate two credit cards to place in the dresser. The task description doesn't specify where the credit cards are, so I should start by checking common places where small items like credit cards are kept, such as on tables or in drawers.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a alarmclock 3, a alarmclock 2, a creditcard 2, a creditcard 1, and a keychain 1.
+  5%|▌         | 7/140 [00:32<11:06,  5.01s/it]Processed hidden_state shape: torch.Size([685, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a tomato to put in the fridge. The task description doesn't specify where the tomato is, so I should look around the room for it. The sink basin is a common place for fresh produce, so I'll check there first.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a spoon 2, and a spoon 1.
+  6%|▌         | 8/140 [00:37<11:25,  5.19s/it]Processed hidden_state shape: torch.Size([627, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate two watches to place in the dresser. I will start by checking the nearest surfaces which could potentially have small items like watches.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a remotecontrol 1.
+  6%|▋         | 9/140 [00:42<10:55,  5.00s/it]Processed hidden_state shape: torch.Size([545, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the ladle to clean it. The task description mentions various items and locations within the room. I should start by looking at the nearest countertop to find the ladle.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a potato 1, and a winebottle 1.
+  7%|▋         | 10/140 [00:48<11:39,  5.38s/it]Processed hidden_state shape: torch.Size([574, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a mug to put in the coffee machine. The task description doesn't specify where the mug is, so I should look around the room for it. The dining table is a common place where mugs are found, so I'll check there first.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a bowl 2, a bread 2, a butterknife 2, a butterknife 1, a cup 3, a cup 1, a dishsponge 1, a egg 2, a egg 1, a lettuce 2, a lettuce 1, a peppershaker 1, a saltshaker 1, a soapbottle 3, a soapbottle 2, a soapbottle 1, and a winebottle 1.
+  8%|▊         | 11/140 [00:58<14:44,  6.86s/it]Processed hidden_state shape: torch.Size([506, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate two boxes to place on the coffee table. I will start by checking the nearest surfaces which could potentially have items, such as side tables.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a keychain 1.
+  9%|▊         | 12/140 [01:04<13:45,  6.45s/it]Processed hidden_state shape: torch.Size([538, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a clean fork to place on the countertop. The dining table is a common place where utensils are found, so I should check there first.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a bowl 2, a bowl 1, a butterknife 1, a fork 4, a fork 3, a fork 2, a fork 1, a knife 1, a pan 1, a pen 1, a pencil 2, a pencil 1, a peppershaker 1, a plate 1, a pot 1, a potato 1, a soapbottle 1, a spatula 1, a spoon 3, a spoon 2, a spoon 1, a tomato 1, and a winebottle 1.
+  9%|▉         | 13/140 [01:10<13:29,  6.37s/it]Processed hidden_state shape: torch.Size([577, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task is to look at a book under the desklamp. First, I need to locate a book. The sofa is a common place where people might leave books, so I should check there first.
+Action: go to sofa 1
+Attempting action: 'go to sofa 1'
+Observation: Observation: You arrive at sofa 1. On the sofa 1, you see a creditcard 1, a laptop 1, a pillow 1, and a remotecontrol 1.
+ 10%|█         | 14/140 [01:14<12:03,  5.75s/it]Processed hidden_state shape: torch.Size([533, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate an apple to complete the task. The first step is to find one, and the sink basin is a common place where fruits are kept after washing.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a cup 2, a mug 1, a spatula 2, and a tomato 2.
+ 11%|█         | 15/140 [01:20<12:01,  5.77s/it]Processed hidden_state shape: torch.Size([600, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find two remote controls. I'll start by checking the nearby furniture for any visible remote controls.
+Action: go to sofa 1
+Attempting action: 'go to sofa 1'
+Observation: Observation: You arrive at sofa 1. On the sofa 1, you see a creditcard 3, a keychain 2, a laptop 3, a laptop 2, a newspaper 2, and a remotecontrol 2.
+ 11%|█▏        | 16/140 [01:23<09:48,  4.74s/it]Processed hidden_state shape: torch.Size([492, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a clean soapbar to place in the toilet. The countertop is a common place where soapbars are usually kept, so I should check there first.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a candle 2, a soapbar 1, a spraybottle 1, and a toiletpaper 1.
+ 12%|█▏        | 17/140 [01:28<10:20,  5.04s/it]Processed hidden_state shape: torch.Size([500, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate an apple to heat it. The task description doesn't specify where the apple is, so I should look around the room for it. The sink basin is a common place for food items to be washed or prepared, so I'll check there first.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a plate 2, and a spoon 1.
+ 13%|█▎        | 18/140 [01:36<11:49,  5.82s/it]Processed hidden_state shape: torch.Size([555, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to look at a pillow under the desklamp. First, I need to locate a pillow.
+Action: go to bed 1
+Attempting action: 'go to bed 1'
+Observation: Observation: You arrive at bed 1. On the bed 1, you see a book 1, a laptop 1, a pillow 1, and a teddybear 1.
+ 14%|█▎        | 19/140 [01:39<10:04,  5.00s/it]Processed hidden_state shape: torch.Size([679, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate an egg to put in the fridge. The task description doesn't specify where the egg is, so I should look around the room for it. The sink basin is a common place for food items to be washed or prepared, so I'll check there first.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a apple 1, a knife 1, and a mug 2.
+ 14%|█▍        | 20/140 [01:47<11:50,  5.92s/it]Processed hidden_state shape: torch.Size([547, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a tissue box to place on the toilet. The countertop is a common place where such items are usually kept.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a candle 3, a candle 2, a cloth 2, a soapbar 2, a soapbottle 1, and a tissuebox 3.
+ 15%|█▌        | 21/140 [01:50<09:46,  4.93s/it]Processed hidden_state shape: torch.Size([512, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate an apple to complete the task of putting a cool apple in the microwave. The first step is to find an apple, which is likely to be on a countertop.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a fork 1, a kettle 1, a lettuce 2, a mug 1, and a pan 1.
+ 16%|█▌        | 22/140 [01:56<10:24,  5.29s/it]Processed hidden_state shape: torch.Size([625, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the soapbottle to complete the task. The toilet is a common place where soapbottles are often kept in a bathroom.
+Action: go to toilet 1
+Attempting action: 'go to toilet 1'
+Observation: Observation: You arrive at toilet 1. On the toilet 1, you see a soapbottle 3, and a toiletpaper 2.
+ 16%|█▋        | 23/140 [02:00<09:46,  5.01s/it]Processed hidden_state shape: torch.Size([545, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a clean cloth to put in a cabinet. The task description doesn't specify which cabinet to use, so I can choose any. I should first look around the room to find a cloth.
+Action: go to toilet 1
+Attempting action: 'go to toilet 1'
+Observation: Observation: You arrive at toilet 1. On the toilet 1, you see a toiletpaper 1.
+ 17%|█▋        | 24/140 [02:03<08:35,  4.44s/it]Processed hidden_state shape: torch.Size([500, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the egg to complete the task of putting a soft egg in the microwave. The sink basin is a common place where food items are placed, so I should check there first.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a apple 2, a egg 2, a knife 1, a mug 3, a potato 1, and a spatula 1.
+ 18%|█▊        | 25/140 [02:09<09:18,  4.86s/it]Processed hidden_state shape: torch.Size([447, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a fork to clean. The task description doesn't specify which fork, so I'll look around the room to find one.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a bread 1, a butterknife 1, a glassbottle 1, a houseplant 1, a peppershaker 1, a potato 2, a spatula 2, and a spatula 1.
+ 19%|█▊        | 26/140 [02:16<10:08,  5.34s/it]Processed hidden_state shape: torch.Size([577, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the toiletpaper to complete the task. The first step is to find where the toiletpaper is located in the room.
+Action: go to toilet 1
+Attempting action: 'go to toilet 1'
+Observation: Observation: You arrive at toilet 1. On the toilet 1, you see a candle 3, and a toiletpaper 2.
+ 19%|█▉        | 27/140 [02:20<09:39,  5.13s/it]Processed hidden_state shape: torch.Size([421, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to place a book in the sofa. I need to locate a book first. The coffeetable is a common place where books are often kept, so I should check there first.
+Action: go to coffeetable 1
+Attempting action: 'go to coffeetable 1'
+Observation: Observation: You arrive at coffeetable 1. On the coffeetable 1, you see a box 1, a keychain 1, a pencil 2, a statue 2, and a tissuebox 1.
+ 20%|██        | 28/140 [02:26<10:00,  5.36s/it]Processed hidden_state shape: torch.Size([562, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a mug to put in the coffeemachine. I'll start by checking the shelves, beginning with shelf 1.
+Action: go to shelf 1
+Attempting action: 'go to shelf 1'
+Observation: Observation: You arrive at shelf 1. On the shelf 1, you see a creditcard 1.
+ 21%|██        | 29/140 [02:31<09:36,  5.19s/it]Processed hidden_state shape: torch.Size([542, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate two newspapers to complete the task. I will start by checking the nearest surfaces which could potentially have a newspaper, such as the sofa.
+Action: go to sofa 1
+Attempting action: 'go to sofa 1'
+Observation: Observation: You arrive at sofa 1. On the sofa 1, you see a creditcard 2, a keychain 2, a newspaper 1, and a pillow 1.
+ 21%|██▏       | 30/140 [02:37<09:50,  5.37s/it]Processed hidden_state shape: torch.Size([533, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find two knives to put in a drawer. I'll start by checking the nearest countertop for any knives.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a cup 2.
+ 22%|██▏       | 31/140 [02:42<09:36,  5.29s/it]Processed hidden_state shape: torch.Size([540, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the countertop to find the dishsponge that I am supposed to clean.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a candle 1, a mirror 1, a showerglass 1, and a soapbottle 1.
+ 23%|██▎       | 32/140 [02:45<08:38,  4.80s/it]Processed hidden_state shape: torch.Size([641, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a butterknife to clean. I will start by checking the nearest countertop for any utensils.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a dishsponge 1, a egg 1, a houseplant 1, a soapbottle 1, and a tomato 1.
+ 24%|██▎       | 33/140 [02:51<08:57,  5.03s/it]Processed hidden_state shape: torch.Size([626, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a plate to cool and then store it in a cabinet. The dining table is a common place where plates are found.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a book 2, a book 1, a bowl 2, a butterknife 1, a fork 2, a fork 1, a houseplant 1, a lettuce 2, a lettuce 1, a plate 3, a spoon 1, a statue 1, a tomato 2, and a tomato 1.
+ 24%|██▍       | 34/140 [02:57<09:28,  5.36s/it]Processed hidden_state shape: torch.Size([553, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a soapbar to place in the cart. The task description doesn't specify where the soapbar is, so I should look around the room for it. The toilet is a common place where soap might be found in a bathroom.
+Action: go to toilet 1
+Attempting action: 'go to toilet 1'
+Observation: Observation: You arrive at toilet 1. On the toilet 1, you see a candle 1, a soapbottle 1, a spraybottle 2, and a spraybottle 1.
+ 25%|██▌       | 35/140 [03:02<09:19,  5.33s/it]Processed hidden_state shape: torch.Size([568, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a cup to put in the microwave. I will start by checking the nearest countertop for any cups.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a bowl 1, a dishsponge 1, a mug 1, a peppershaker 1, a saltshaker 1, a spatula 2, and a spatula 1.
+ 26%|██▌       | 36/140 [03:09<09:50,  5.68s/it]Processed hidden_state shape: torch.Size([523, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to examine the pillow with the desklamp. First, I need to locate the pillow. I should look around the room to find it.
+Action: go to bed 1
+Attempting action: 'go to bed 1'
+Observation: Observation: You arrive at bed 1. On the bed 1, you see nothing.
+ 26%|██▋       | 37/140 [03:13<08:50,  5.15s/it]Processed hidden_state shape: torch.Size([417, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to place a bowl on the coffee table. I need to locate a bowl first. I will start by checking the nearest surfaces which could potentially have a bowl, such as side tables.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a pen 1, a pencil 1, a plate 3, and a statue 1.
+ 27%|██▋       | 38/140 [03:19<09:02,  5.32s/it]Processed hidden_state shape: torch.Size([597, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find an egg to heat up. The sink basin is a common place where food items might be placed temporarily, so I should check there first.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a bowl 2, a cup 1, a potato 3, and a spoon 3.
+ 28%|██▊       | 39/140 [03:25<09:26,  5.61s/it]Processed hidden_state shape: torch.Size([456, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a clean soapbar to place in the toilet. The countertop is a common place where soapbars are usually kept, so I should check there first.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a handtowel 1, a soapbar 3, a soapbottle 3, and a soapbottle 1.
+ 29%|██▊       | 40/140 [03:28<07:57,  4.77s/it]Processed hidden_state shape: torch.Size([717, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the tomato to heat it. The task description mentions various items and locations in the room, so I should start by looking at the nearest countertop to find the tomato.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a bowl 1, a cup 3, a dishsponge 3, a pan 1, a plate 1, and a soapbottle 1.
+ 29%|██▉       | 41/140 [03:34<08:38,  5.24s/it]Processed hidden_state shape: torch.Size([726, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate two spray bottles to complete the task. The first place to check is the toilet, as it's a common place to find cleaning supplies.
+Action: go to toilet 1
+Attempting action: 'go to toilet 1'
+Observation: Observation: You arrive at toilet 1. On the toilet 1, you see nothing.
+ 30%|███       | 42/140 [03:37<07:17,  4.46s/it]Processed hidden_state shape: torch.Size([518, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the sidetable to place the hot mug there.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a knife 1, a soapbottle 1, a spoon 1, and a tomato 2.
+ 31%|███       | 43/140 [03:41<06:57,  4.31s/it]Processed hidden_state shape: torch.Size([812, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to examine the statue with the desklamp. First, I need to locate the desklamp to find the statue.
+Action: go to sofa 1
+Attempting action: 'go to sofa 1'
+Observation: Observation: You arrive at sofa 1. On the sofa 1, you see a creditcard 1, a laptop 1, and a remotecontrol 2.
+ 31%|███▏      | 44/140 [03:43<06:08,  3.84s/it]Processed hidden_state shape: torch.Size([446, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find two books and place them on the desk. I'll start by checking the nearest surfaces which could hold small items, such as the sidetables.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a book 3, and a keychain 2.
+ 32%|███▏      | 45/140 [03:49<07:01,  4.44s/it]Processed hidden_state shape: torch.Size([639, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the dining table to find the butterknife that I am supposed to clean.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a bowl 2, a bowl 1, a bread 1, a butterknife 1, a dishsponge 1, a glassbottle 1, a ladle 1, a lettuce 2, a lettuce 1, a mug 1, a papertowelroll 1, a peppershaker 1, a plate 2, a tomato 1, a winebottle 2, and a winebottle 1.
+ 33%|███▎      | 46/140 [03:55<07:30,  4.79s/it]Processed hidden_state shape: torch.Size([439, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate two soap bars as per the task. The first place to check is the countertop 1, as it is a common place to keep such items in a bathroom.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a candle 1, a cloth 2, a soapbar 3, a soapbar 2, a spraybottle 1, and a toiletpaper 1.
+ 34%|███▎      | 47/140 [03:59<07:21,  4.75s/it]Processed hidden_state shape: torch.Size([439, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task is to put a newspaper on the sofa. I need to locate a newspaper first. I will start by checking the nearest surfaces which could potentially have a newspaper, such as side tables.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a creditcard 1, and a desklamp 1.
+ 34%|███▍      | 48/140 [04:06<08:05,  5.28s/it]Processed hidden_state shape: torch.Size([493, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate two spray bottles as per the task. The first place to check is the countertop 1, as it is a common place to keep cleaning supplies.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a candle 3, a candle 1, and a soapbottle 2.
+ 35%|███▌      | 49/140 [04:11<08:02,  5.31s/it]Processed hidden_state shape: torch.Size([375, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to place a muum on the dresser. First, I need to locate a muum. I should scan the room for any visible mummies.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a keychain 1, a pen 1, and a pencil 1.
+ 36%|███▌      | 50/140 [04:17<07:55,  5.28s/it]Processed hidden_state shape: torch.Size([644, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to place a cellphone in an armchair. I need to locate a cellphone first. I will start by checking the nearest surfaces which could potentially have a cellphone, such as dressers.
+Action: go to dresser 1
+Attempting action: 'go to dresser 1'
+Observation: Observation: You arrive at dresser 1. On the dresser 1, you see a alarmclock 3.
+ 36%|███▋      | 51/140 [04:23<08:33,  5.77s/it]Processed hidden_state shape: torch.Size([540, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a pan to cool and then place it on a stoveburner. I'll start by checking the nearest stoveburner, which is stoveburner 1.
+Action: go to stoveburner 1
+Attempting action: 'go to stoveburner 1'
+Observation: Observation: You arrive at stoveburner 1. On the stoveburner 1, you see a pan 1.
+ 37%|███▋      | 52/140 [04:29<08:08,  5.56s/it]Processed hidden_state shape: torch.Size([442, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to place a remote control on an armchair. I should first look for a remote control in the vicinity.
+Action: go to sofa 1
+Attempting action: 'go to sofa 1'
+Observation: Observation: You arrive at sofa 1. On the sofa 1, you see a box 3, a box 2, and a pillow 1.
+ 38%|███▊      | 53/140 [04:31<06:40,  4.60s/it]Processed hidden_state shape: torch.Size([728, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the dining table to find the ladle that I am supposed to put on it.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a bread 2, a bread 1, a butterknife 2, a cup 1, a fork 1, a knife 2, a knife 1, a ladle 1, a lettuce 2, a lettuce 1, a potato 1, a saltshaker 1, a soapbottle 1, a spatula 1, a spoon 1, a tomato 1, and a winebottle 1.
+ 39%|███▊      | 54/140 [04:37<07:22,  5.15s/it]Processed hidden_state shape: torch.Size([598, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a watch to place on a sidetable. I will start by checking the nearest sidetable, which is sidetable 1.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a newspaper 1.
+ 39%|███▉      | 55/140 [04:42<07:01,  4.95s/it]Processed hidden_state shape: torch.Size([510, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a tomato to place on the countertop. I will start by checking the sink basin, as it's a common place for fresh produce to be washed.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a apple 1.
+ 40%|████      | 56/140 [04:49<07:45,  5.54s/it]Processed hidden_state shape: torch.Size([791, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a pan to put a cool pan on a stoveburner. I'll start by checking the nearest stoveburner, which is stoveburner 1.
+Action: go to stoveburner 1
+Attempting action: 'go to stoveburner 1'
+Observation: Observation: You arrive at stoveburner 1. On the stoveburner 1, you see nothing.
+ 41%|████      | 57/140 [04:54<07:33,  5.47s/it]Processed hidden_state shape: torch.Size([591, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a cup to put in a cabinet. I'll start by checking the toaster area, as it's a common place for kitchen items.
+Action: go to toaster 1
+Attempting action: 'go to toaster 1'
+Observation: Observation: You arrive at toaster 1. On the toaster 1, you see nothing.
+ 41%|████▏     | 58/140 [04:59<07:18,  5.34s/it]Processed hidden_state shape: torch.Size([504, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to look at a vase under the desklamp. First, I need to locate the desklamp to find the vase.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a alarmclock 1.
+ 42%|████▏     | 59/140 [05:04<07:11,  5.32s/it]Processed hidden_state shape: torch.Size([595, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the dining table to find the ladle that I am supposed to clean.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a apple 3, a bowl 2, a bread 2, a egg 3, a knife 2, a ladle 2, a mug 2, a pan 1, a peppershaker 3, a peppershaker 2, a plate 3, a saltshaker 3, and a soapbottle 1.
+ 43%|████▎     | 60/140 [05:08<06:19,  4.74s/it]Processed hidden_state shape: torch.Size([576, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a credit card to place on an armchair. I will start by checking the nearest surfaces which could potentially have a credit card, such as side tables.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a pencil 1.
+ 44%|████▎     | 61/140 [05:13<06:25,  4.87s/it]Processed hidden_state shape: torch.Size([506, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a tomato to clean. The task description doesn't specify where the tomato is, so I should look around the room for it. The sink is a common place for washing food items, so I'll check there first.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a fork 2.
+ 44%|████▍     | 62/140 [05:21<07:26,  5.73s/it]Processed hidden_state shape: torch.Size([706, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to examine the bowl with the desklamp. First, I need to locate the desklamp to find the bowl associated with it.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a alarmclock 3, a alarmclock 2, and a pencil 2.
+ 45%|████▌     | 63/140 [05:25<06:41,  5.22s/it]Processed hidden_state shape: torch.Size([560, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate two soap bars to complete the task. The countertop is a common place where soap bars are usually kept in a bathroom.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a candle 1, a cloth 1, a soapbar 4, a soapbar 1, a soapbottle 2, a soapbottle 1, and a spraybottle 1.
+ 46%|████▌     | 64/140 [05:29<06:25,  5.08s/it]Processed hidden_state shape: torch.Size([529, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a candle to place in the cart. The task description doesn't specify where the candle is, so I should look around the room for it. The toilet is a common place for scented items, so I'll check there first.
+Action: go to toilet 1
+Attempting action: 'go to toilet 1'
+Observation: Observation: You arrive at toilet 1. On the toilet 1, you see a candle 1, and a spraybottle 1.
+ 46%|████▋     | 65/140 [05:36<06:46,  5.42s/it]Processed hidden_state shape: torch.Size([539, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to look at a laptop under the desklamp. First, I need to locate the desklamp to find the laptop.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a alarmclock 1, a creditcard 2, and a pencil 2.
+ 47%|████▋     | 66/140 [05:40<06:17,  5.11s/it]Processed hidden_state shape: torch.Size([541, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to place a mur in a sidetable. I need to locate a mur first. The dining table is a common place where murs are often kept, so I should check there first.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a creditcard 3, a creditcard 2, a keychain 3, a keychain 2, a mug 3, a mug 2, a mug 1, a pen 2, a pen 1, a pencil 3, and a pencil 1.
+ 48%|████▊     | 67/140 [05:46<06:31,  5.36s/it]Processed hidden_state shape: torch.Size([553, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a potato to complete the task of putting a hot potato in the fridge. The sink basin is a common place where food items are placed, so I should check there first.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.
+ 49%|████▊     | 68/140 [05:51<06:28,  5.40s/it]Processed hidden_state shape: torch.Size([512, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a butterknife to complete the task. I will start by checking the nearest countertop for any utensils.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a bread 1, a butterknife 2, a cellphone 2, a kettle 1, a pan 1, a pot 1, a soapbottle 3, a soapbottle 1, a window 3, and a window 1.
+ 49%|████▉     | 69/140 [05:57<06:34,  5.56s/it]Processed hidden_state shape: torch.Size([506, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a wine bottle to cool it. I will start by checking the nearest countertop for any wine bottles.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a bowl 1, a butterknife 2, a cup 1, a egg 1, a fork 1, a peppershaker 1, a saltshaker 1, a soapbottle 1, a spoon 1, and a tomato 2.
+ 50%|█████     | 70/140 [06:04<06:54,  5.92s/it]Processed hidden_state shape: torch.Size([506, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a tomato to heat it up. The task description mentions various items and locations in the room, so I should look around for the tomato. The countertop is a common place where food items are kept, so I will check there first.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a apple 2, a bread 1, a dishsponge 3, a peppershaker 1, a spatula 1, a tomato 2, and a winebottle 2.
+ 51%|█████     | 71/140 [06:12<07:19,  6.36s/it]Processed hidden_state shape: torch.Size([510, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a bread to cool it as per the task. The dining table is a common place where bread is kept, so I should check there first.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a apple 1, a bowl 1, a butterknife 1, a cup 1, a houseplant 1, a lettuce 2, a lettuce 1, a mug 1, a peppershaker 1, a plate 1, a soapbottle 1, a spatula 2, a spatula 1, a spoon 3, a spoon 2, a tomato 1, and a winebottle 2.
+ 51%|█████▏    | 72/140 [06:17<06:56,  6.12s/it]Processed hidden_state shape: torch.Size([404, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to place a remote control on the sofa. I should first look for a remote control in the usual places where it might be kept, such as on the coffee tables or the TV stand.
+Action: go to coffeetable 1
+Attempting action: 'go to coffeetable 1'
+Observation: Observation: You arrive at coffeetable 1. On the coffeetable 1, you see a houseplant 1, a keychain 3, a remotecontrol 4, and a remotecontrol 3.
+ 52%|█████▏    | 73/140 [06:22<06:16,  5.61s/it]Processed hidden_state shape: torch.Size([591, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to examine the keychain with the desklamp. First, I need to locate the desklamp to see if the keychain is nearby.
+Action: go to dresser 1
+Attempting action: 'go to dresser 1'
+Observation: Observation: You arrive at dresser 1. On the dresser 1, you see a cd 3, a cellphone 1, a desklamp 1, a keychain 3, a pencil 3, and a pencil 2.
+ 53%|█████▎    | 74/140 [06:27<06:09,  5.61s/it]Processed hidden_state shape: torch.Size([451, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate two books to place in the desk. I will start by scanning the room for any visible books.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a cd 1, a cellphone 1, and a mug 1.
+ 54%|█████▎    | 75/140 [06:30<05:12,  4.80s/it]Processed hidden_state shape: torch.Size([386, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the spray bottle to complete the task. The countertop is a common place where cleaning supplies are usually kept, so I should check there first.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a sink 1, and a spraybottle 2.
+ 54%|█████▍    | 76/140 [06:33<04:29,  4.22s/it]Processed hidden_state shape: torch.Size([473, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the dining table to find the tomato that I am supposed to heat.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a bowl 2, a butterknife 2, a butterknife 1, a cup 2, a dishsponge 1, a glassbottle 2, a glassbottle 1, a knife 1, a mug 2, a mug 1, a peppershaker 3, a plate 1, a soapbottle 1, and a tomato 1.
+ 55%|█████▌    | 77/140 [06:40<05:19,  5.07s/it]Processed hidden_state shape: torch.Size([615, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to examine the bowl with the desklamp. First, I need to locate the desklamp to find the bowl associated with it.
+Action: go to dresser 1
+Attempting action: 'go to dresser 1'
+Observation: Observation: You arrive at dresser 1. On the dresser 1, you see a cellphone 2, a creditcard 1, a desklamp 1, a pencil 2, and a watch 1.
+ 56%|█████▌    | 78/140 [06:46<05:25,  5.25s/it]Processed hidden_state shape: torch.Size([552, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the candle to complete the task of putting it on the toilet. The first step is to look around the room and identify where the candle is located.
+Action: go to shelf 1
+Attempting action: 'go to shelf 1'
+Observation: Observation: You arrive at shelf 1. On the shelf 1, you see a candle 1, a soapbar 2, and a soapbar 1.
+ 56%|█████▋    | 79/140 [06:50<05:00,  4.93s/it]Processed hidden_state shape: torch.Size([590, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the credit cards to put them in the safe. I'll start by checking the nearest surfaces which could hold small items like credit cards.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a alarmclock 1, and a bowl 1.
+ 57%|█████▋    | 80/140 [06:55<04:58,  4.98s/it]Processed hidden_state shape: torch.Size([460, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the tomato to cool it. The task description doesn't specify where the tomato is, so I should look around the room for it. The sink basin is a common place for food items to be washed or prepared, so I'll check there first.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a apple 1, a egg 3, a egg 2, a mug 2, and a mug 1.
+ 58%|█████▊    | 81/140 [07:03<05:48,  5.91s/it]Processed hidden_state shape: torch.Size([547, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the toiletpaper to complete the task. The countertop is a common place where toiletpaper is usually kept in a bathroom.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a sink 1, a spraybottle 3, and a spraybottle 1.
+ 59%|█████▊    | 82/140 [07:08<05:26,  5.62s/it]Processed hidden_state shape: torch.Size([647, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a plate to cool and then place it on a countertop. I'll start by checking the nearest countertop, which is countertop 1.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a creditcard 3, a pan 1, a papertowelroll 1, a spatula 1, and a winebottle 1.
+ 59%|█████▉    | 83/140 [07:14<05:31,  5.82s/it]Processed hidden_state shape: torch.Size([469, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a hot plate to put in a cabinet. I'll start by checking the nearest countertop for any hot plates.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a butterknife 2, a dishsponge 1, a fork 1, a glassbottle 2, a knife 1, a lettuce 1, a mug 2, a pan 1, and a saltshaker 2.
+ 60%|██████    | 84/140 [07:19<05:04,  5.44s/it]Processed hidden_state shape: torch.Size([482, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to place a cellphone on the bed. I need to locate a cellphone first. The dresser is a common place where cellphones are kept, so I should check there first.
+Action: go to dresser 1
+Attempting action: 'go to dresser 1'
+Observation: Observation: You arrive at dresser 1. On the dresser 1, you see a alarmclock 1, a cd 3, a cellphone 1, a creditcard 1, a desklamp 1, a pen 2, a pen 1, a pencil 2, and a pencil 1.
+ 61%|██████    | 85/140 [07:24<05:00,  5.46s/it]Processed hidden_state shape: torch.Size([603, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the lettuce to clean it. The task description mentions various items and locations in the room, so I should look around for the lettuce. The dining table is a common place for food items, so I will check there first.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a apple 1, a butterknife 1, a egg 1, a fork 1, a knife 2, a knife 1, a plate 2, a plate 1, a saltshaker 3, a soapbottle 1, and a spatula 1.
+ 61%|██████▏   | 86/140 [07:33<05:40,  6.31s/it]Processed hidden_state shape: torch.Size([414, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a muum to place on a sidetable. The task description doesn't specify which sidetable to use, so I'll choose the one that is most accessible or has space available. I should look around the room to find where a muum might be located.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a cd 2, a cellphone 3, a cellphone 1, a keychain 3, a mug 1, a pen 2, a pencil 3, and a pencil 2.
+ 62%|██████▏   | 87/140 [07:38<05:14,  5.93s/it]Processed hidden_state shape: torch.Size([618, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a butterknife to complete the task. I will start by checking the nearest countertop for any utensils.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a cup 1, a houseplant 1, a mug 1, and a peppershaker 1.
+ 63%|██████▎   | 88/140 [07:46<05:49,  6.72s/it]Processed hidden_state shape: torch.Size([603, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a mug to use in the coffeemachine. I will start by checking the nearest countertop for any mugs.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a mug 2, a potato 1, a soapbottle 1, a spoon 1, and a tomato 1.
+ 64%|██████▎   | 89/140 [07:52<05:22,  6.33s/it]Processed hidden_state shape: torch.Size([504, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate two alarm clocks to place in the dresser. The task description doesn't specify where the alarm clocks are, so I should look around the room for them. The shelf is a common place where small items like alarm clocks are often kept.
+Action: go to shelf 1
+Attempting action: 'go to shelf 1'
+Observation: Observation: You arrive at shelf 1. On the shelf 1, you see a keychain 2, a keychain 1, a mug 1, and a pen 1.
+ 64%|██████▍   | 90/140 [07:59<05:25,  6.50s/it]Processed hidden_state shape: torch.Size([524, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a mug to heat. I'll start by checking the nearest countertop for any mugs.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a egg 3, a knife 2, a knife 1, a mug 3, a mug 2, a potato 2, and a saltshaker 1.
+ 65%|██████▌   | 91/140 [08:03<04:46,  5.86s/it]Processed hidden_state shape: torch.Size([444, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the spray bottle to complete the task. The first step is to survey the room and identify where the spray bottle might be located. The countertop is a common place for such items in a bathroom.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a mirror 1, a soapbar 1, and a spraybottle 1.
+ 66%|██████▌   | 92/140 [08:09<04:41,  5.86s/it]Processed hidden_state shape: torch.Size([582, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a tomato to complete the task of putting a hot tomato in the microwave. The sink basin is a common place for fresh produce, so I should check there first.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a apple 1, a mug 1, a tomato 2, and a tomato 1.
+ 66%|██████▋   | 93/140 [08:15<04:44,  6.06s/it]Processed hidden_state shape: torch.Size([373, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the toilet in the room to complete the task of putting two rolls of toilet paper in it.
+Action: go to toilet 1
+Attempting action: 'go to toilet 1'
+Observation: Observation: You arrive at toilet 1. On the toilet 1, you see a candle 1, a soapbar 3, and a soapbottle 3.
+ 67%|██████▋   | 94/140 [08:19<04:12,  5.49s/it]Processed hidden_state shape: torch.Size([550, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a clean lettuce to place on the countertop. The task description doesn't specify where the lettuce is, so I should look around the room for it. The dining table is a common place where food items are placed, so I will check there first.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a bowl 3, a bowl 2, a cup 1, a dishsponge 2, a dishsponge 1, a egg 1, a knife 1, a lettuce 2, a lettuce 1, a mug 1, a papertowelroll 1, a plate 1, a spoon 1, and a winebottle 1.
+ 68%|██████▊   | 95/140 [08:27<04:35,  6.11s/it]Processed hidden_state shape: torch.Size([400, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a vase to place on a coffee table. I will start by checking the nearest shelves, beginning with shelf 1.
+Action: go to shelf 1
+Attempting action: 'go to shelf 1'
+Observation: Observation: You arrive at shelf 1. On the shelf 1, you see a watch 1.
+ 69%|██████▊   | 96/140 [08:30<03:41,  5.04s/it]Processed hidden_state shape: torch.Size([640, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a hot plate to place on the dining table. I will start by checking the nearest countertop for any hot plates.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a pan 1, a plate 2, a soapbottle 2, and a tomato 1.
+ 69%|██████▉   | 97/140 [08:36<03:57,  5.52s/it]Processed hidden_state shape: torch.Size([513, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the toilet paper to complete the task. The first step is to find the toilet paper, which is likely to be on a toilet paper hanger.
+Action: go to toiletpaperhanger 1
+Attempting action: 'go to toiletpaperhanger 1'
+Observation: Observation: You arrive at toiletpaperhanger 1. On the toiletpaperhanger 1, you see nothing.
+ 70%|███████   | 98/140 [08:41<03:41,  5.28s/it]Processed hidden_state shape: torch.Size([579, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a potato to complete the task of putting a hot potato in the fridge. The sink basin is a common place where food items are placed, so I should check there first.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a egg 3.
+ 71%|███████   | 99/140 [08:47<03:46,  5.51s/it]Processed hidden_state shape: torch.Size([403, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a book to place on a sidetable. I will start by checking the nearest sidetable, which is sidetable 1.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see nothing.
+ 71%|███████▏  | 100/140 [08:51<03:17,  4.93s/it]Processed hidden_state shape: torch.Size([537, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to look at an alarm clock under the desk lamp. First, I need to locate an alarm clock.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a alarmclock 3, a cd 3, a cellphone 2, and a pen 3.
+ 72%|███████▏  | 101/140 [08:56<03:16,  5.03s/it]Processed hidden_state shape: torch.Size([402, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to look at a CD under the desklamp. First, I need to locate a CD.
+Action: go to dresser 1
+Attempting action: 'go to dresser 1'
+Observation: Observation: You arrive at dresser 1. On the dresser 1, you see a pen 2, and a pencil 2.
+ 73%|███████▎  | 102/140 [08:59<02:53,  4.57s/it]Processed hidden_state shape: torch.Size([759, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a hot mug to put in a cabinet. The task description doesn't specify which cabinet, so I'll start by checking the nearest one, which is cabinet 1.
+Action: go to cabinet 1
+Attempting action: 'go to cabinet 1'
+Observation: Observation: You arrive at cabinet 1. The cabinet 1 is closed.
+ 74%|███████▎  | 103/140 [09:05<03:03,  4.96s/it]Processed hidden_state shape: torch.Size([452, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a countertop to place the cool lettuce on. Countertop 1 is the closest, so I will start there.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a butterknife 1.
+ 74%|███████▍  | 104/140 [09:10<02:59,  4.97s/it]Processed hidden_state shape: torch.Size([650, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to examine the CD with the desk lamp. First, I need to locate the CD.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a bowl 1.
+ 75%|███████▌  | 105/140 [09:14<02:38,  4.53s/it]Processed hidden_state shape: torch.Size([483, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the spray bottles to complete the task. The first place to check is the countertop, as it often holds various items that are used in the bathroom.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a candle 3, a mirror 1, a soapbar 2, a spraybottle 1, and a toiletpaper 1.
+ 76%|███████▌  | 106/140 [09:16<02:15,  3.98s/it]Processed hidden_state shape: torch.Size([525, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the sidetable to place the knife on it as per the task instructions.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a mug 1, a peppershaker 1, and a tomato 1.
+ 76%|███████▋  | 107/140 [09:21<02:21,  4.28s/it]Processed hidden_state shape: torch.Size([513, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a pot to place on the dining table. I will start by checking the nearest stove burner.
+Action: go to stoveburner 1
+Attempting action: 'go to stoveburner 1'
+Observation: Observation: You arrive at stoveburner 1. On the stoveburner 1, you see nothing.
+ 77%|███████▋  | 108/140 [09:24<02:01,  3.78s/it]Processed hidden_state shape: torch.Size([579, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a wine bottle to place on the shelf. I will start by checking the nearest countertop for any wine bottles.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a tomato 1.
+ 78%|███████▊  | 109/140 [09:30<02:18,  4.48s/it]Processed hidden_state shape: torch.Size([559, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to look at a CD under the desklamp. First, I need to locate a CD.
+Action: go to shelf 1
+Attempting action: 'go to shelf 1'
+Observation: Observation: You arrive at shelf 1. On the shelf 1, you see a cd 2.
+ 79%|███████▊  | 110/140 [09:35<02:16,  4.57s/it]Processed hidden_state shape: torch.Size([573, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a candle to complete the task of putting a candle in the toilet. The countertop is a common place where items like candles are usually kept in a bathroom.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a candle 4, a candle 3, a mirror 1, a soapbottle 2, a soapbottle 1, and a toiletpaper 3.
+ 79%|███████▉  | 111/140 [09:39<02:07,  4.41s/it]Processed hidden_state shape: torch.Size([700, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate an apple to cool it as per the task. The sink basin is a common place for food items to be washed or prepared, so I should check there first.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a butterknife 1.
+ 80%|████████  | 112/140 [09:44<02:13,  4.76s/it]Processed hidden_state shape: torch.Size([757, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate an egg to complete the task of putting a cool egg in the microwave. The sink basin is a common place where food items are placed, so I should check there first.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a cup 2.
+ 81%|████████  | 113/140 [09:51<02:19,  5.16s/it]Processed hidden_state shape: torch.Size([570, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a plate to clean. The task description mentions various items and locations within the room. I should start by looking at the nearest countertop to find a plate.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a fork 1, a kettle 1, a knife 1, a potato 3, a potato 2, a soapbottle 1, a spatula 1, and a vase 3.
+ 81%|████████▏ | 114/140 [09:58<02:30,  5.79s/it]Processed hidden_state shape: torch.Size([587, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the saltshakers to complete the task. I will start by checking the nearest countertop for any saltshakers.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a bread 1, a butterknife 1, a fork 1, a lettuce 3, a lettuce 1, a pencil 1, a peppershaker 1, a plate 1, a spatula 1, a spoon 3, and a winebottle 1.
+ 82%|████████▏ | 115/140 [10:06<02:44,  6.57s/it]Processed hidden_state shape: torch.Size([579, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the tomato to cool it as per the task. The countertop is a common place where food items are kept, so I should check there first.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a fork 1.
+ 83%|████████▎ | 116/140 [10:14<02:44,  6.84s/it]Processed hidden_state shape: torch.Size([514, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a clean dish sponge to place in the cart. The task description doesn't specify where the dish sponge is, so I should look around the room for it. The toilet is a common place where cleaning items might be kept.
+Action: go to toilet 1
+Attempting action: 'go to toilet 1'
+Observation: Observation: You arrive at toilet 1. On the toilet 1, you see a candle 1, a dishsponge 1, a papertowelroll 1, a spraybottle 2, and a spraybottle 1.
+ 84%|████████▎ | 117/140 [10:20<02:31,  6.57s/it]Processed hidden_state shape: torch.Size([415, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate two pans to complete the task. I will start by checking the nearest appliances and surfaces.
+Action: go to toaster 1
+Attempting action: 'go to toaster 1'
+Observation: Observation: You arrive at toaster 1. On the toaster 1, you see nothing.
+ 84%|████████▍ | 118/140 [10:22<01:58,  5.38s/it]Processed hidden_state shape: torch.Size([453, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the spray bottles to complete the task. The sidetable is a common place where such items might be kept.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a spraybottle 2, a spraybottle 1, and a tissuebox 1.
+ 85%|████████▌ | 119/140 [10:27<01:47,  5.14s/it]Processed hidden_state shape: torch.Size([566, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the spray bottle to complete the task. The first step is to survey the room and identify where the spray bottle might be located. The countertop is a common place for such items, so I should check there first.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a soapbar 2.
+ 86%|████████▌ | 120/140 [10:33<01:47,  5.40s/it]Processed hidden_state shape: torch.Size([412, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to place a pencil on a dresser. I should first locate a pencil in the room.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a pencil 1, and a vase 1.
+ 86%|████████▋ | 121/140 [10:37<01:37,  5.12s/it]Processed hidden_state shape: torch.Size([602, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a clean plate to put on the countertop. I will start by checking the sink basin to see if there are any clean plates there.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.
+ 87%|████████▋ | 122/140 [10:43<01:36,  5.34s/it]Processed hidden_state shape: torch.Size([610, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate two vases to place on the desk. I will start by checking the nearest surfaces which could potentially have vases, such as shelves or tables.
+Action: go to shelf 1
+Attempting action: 'go to shelf 1'
+Observation: Observation: You arrive at shelf 1. On the shelf 1, you see a remotecontrol 1, a vase 2, and a vase 1.
+ 88%|████████▊ | 123/140 [10:48<01:27,  5.12s/it]Processed hidden_state shape: torch.Size([536, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the spatula to clean it. The task description mentions various countertops, so I should check there first for the spatula.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a potato 1.
+ 89%|████████▊ | 124/140 [10:53<01:20,  5.02s/it]Processed hidden_state shape: torch.Size([521, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the ladle to clean it. I will start by checking the nearest countertop, which is countertop 1.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a bowl 3, a bread 1, a butterknife 2, a fork 2, a fork 1, a knife 2, a ladle 1, a lettuce 2, a peppershaker 1, a plate 1, a potato 1, a soapbottle 2, a spoon 2, a spoon 1, and a tomato 1.
+ 89%|████████▉ | 125/140 [10:56<01:10,  4.69s/it]Processed hidden_state shape: torch.Size([510, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a tomato to place on the countertop. I will start by checking the sink basin, as it's a common place for fresh produce to be washed.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.
+ 90%|█████████ | 126/140 [11:04<01:18,  5.57s/it]Processed hidden_state shape: torch.Size([552, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a lettuce to cool it as per the task. I should look around the room to find where the lettuce is located.
+Action: go to countertop 3
+Attempting action: 'go to countertop 3'
+Observation: Observation: You arrive at countertop 3. On the countertop 3, you see a book 1, a bowl 2, a bowl 1, a bread 3, a bread 1, a dishsponge 1, a egg 1, a glassbottle 2, a papertowelroll 1, a spatula 2, a statue 1, and a winebottle 1.
+ 91%|█████████ | 127/140 [11:10<01:14,  5.75s/it]Processed hidden_state shape: torch.Size([733, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a credit card to complete the task. I will start by checking the nearest surfaces which could potentially have a credit card, such as the coffeetable.
+Action: go to coffeetable 1
+Attempting action: 'go to coffeetable 1'
+Observation: Observation: You arrive at coffeetable 1. On the coffeetable 1, you see nothing.
+ 91%|█████████▏| 128/140 [11:17<01:11,  5.93s/it]Processed hidden_state shape: torch.Size([475, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate an apple to complete the task of cooling it and then putting it in the microwave. The dining table is a common place where food items are placed, so I should check there first.
+Action: go to diningtable 1
+Attempting action: 'go to diningtable 1'
+Observation: Observation: You arrive at diningtable 1. On the diningtable 1, you see a apple 1, a cup 2, a cup 1, a egg 1, a mug 3, a potato 1, a soapbottle 1, a spatula 2, a spatula 1, a spoon 2, and a spoon 1.
+ 92%|█████████▏| 129/140 [11:22<01:03,  5.77s/it]Processed hidden_state shape: torch.Size([622, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find a plate to put in a cabinet. I'll start by checking the nearest countertop for any plates.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a butterknife 1, a soapbottle 1, and a tomato 1.
+ 93%|█████████▎| 130/140 [11:28<00:58,  5.82s/it]Processed hidden_state shape: torch.Size([449, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate two CDs to put in a drawer. The task description doesn't specify which drawer, so I'll start by checking the nearest drawer, which is drawer 1.
+Action: go to drawer 1
+Attempting action: 'go to drawer 1'
+Observation: Observation: You arrive at drawer 1. On the drawer 1, you see a book 1, and a cellphone 3.
+ 94%|█████████▎| 131/140 [11:32<00:47,  5.33s/it]Processed hidden_state shape: torch.Size([611, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the spray bottle to complete the task. The countertop is a common place where cleaning supplies are kept, so I should check there first.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a candle 3, a candle 1, a cloth 3, a cloth 1, a soapbottle 2, a spraybottle 2, and a toiletpaper 1.
+ 94%|█████████▍| 132/140 [11:37<00:40,  5.11s/it]Processed hidden_state shape: torch.Size([681, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the cloth that I am supposed to clean. The task description mentions various items and locations within the room, so I should start by looking at the nearest countertop to find the cloth.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a soapbottle 2, a soapbottle 1, a spraybottle 3, a spraybottle 1, and a toiletpaper 1.
+ 95%|█████████▌| 133/140 [11:40<00:32,  4.68s/it]Processed hidden_state shape: torch.Size([589, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a clean ladle to place on a countertop. I will start by checking the nearest countertop, which is countertop 1.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a apple 1, a cup 1, a fork 1, a houseplant 1, a pen 1, and a potato 1.
+ 96%|█████████▌| 134/140 [11:45<00:28,  4.80s/it]Processed hidden_state shape: torch.Size([547, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate the pan that I am supposed to cool and place on the dining table. I will start by checking the nearest countertop for any pans.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a cup 1, a knife 1, and a potato 1.
+ 96%|█████████▋| 135/140 [11:52<00:26,  5.30s/it]Processed hidden_state shape: torch.Size([508, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to find two tissue boxes to place in the toilet. I will start by checking the nearest storage areas, which are the drawers.
+Action: go to drawer 1
+Attempting action: 'go to drawer 1'
+Observation: Observation: You arrive at drawer 1. The drawer 1 is closed.
+ 97%|█████████▋| 136/140 [11:56<00:20,  5.04s/it]Processed hidden_state shape: torch.Size([562, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a clean soapbar to put in a drawer. The task description doesn't specify which drawer to use, so I can choose any. I should first look around the room to find a soapbar.
+Action: go to toilet 1
+Attempting action: 'go to toilet 1'
+Observation: Observation: You arrive at toilet 1. On the toilet 1, you see a toiletpaper 1.
+ 98%|█████████▊| 137/140 [12:01<00:14,  4.78s/it]Processed hidden_state shape: torch.Size([560, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a tomato to complete the task of putting a cool tomato in the microwave. The sink basin is a common place for fresh produce, so I should check there first.
+Action: go to sinkbasin 1
+Attempting action: 'go to sinkbasin 1'
+Observation: Observation: You arrive at sinkbasin 1. On the sinkbasin 1, you see a egg 1, a knife 2, and a lettuce 1.
+ 99%|█████████▊| 138/140 [12:07<00:10,  5.31s/it]Processed hidden_state shape: torch.Size([389, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to place a pencil on the desk. I should first look for a pencil in the immediate vicinity, starting with the closest objects which are typically on surfaces like tables or shelves.
+Action: go to sidetable 1
+Attempting action: 'go to sidetable 1'
+Observation: Observation: You arrive at sidetable 1. On the sidetable 1, you see a alarmclock 1, and a creditcard 1.
+ 99%|█████████▉| 139/140 [12:11<00:05,  5.04s/it]Processed hidden_state shape: torch.Size([772, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: I need to locate a countertop to place the butterknife on. Countertop 1 is the closest, so I will start there.
+Action: go to countertop 1
+Attempting action: 'go to countertop 1'
+Observation: Observation: You arrive at countertop 1. On the countertop 1, you see a cup 1, a houseplant 1, a lettuce 1, a soapbottle 1, a spatula 1, and a spoon 1.
+100%|██████████| 140/140 [12:19<00:00,  5.75s/it]100%|██████████| 140/140 [12:19<00:00,  5.28s/it]
+Iteration 1 completed.
+Output saved to results_alfworld/readback_p1/thoughts/alfworld-4b-nogoal-latent-s1-500/seen/latent
+Average reward: 0.0000
+Success rate: 0.0000
+latent                                     0/140 won =   0.0%  ended {'max_steps': 140}  steps when won None  4.0 s/game

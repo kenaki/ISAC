@@ -1,0 +1,58 @@
+[rollout] alfworld-4b-nogoal-latent-s1 step 500 | blindrb_unseen (17 games) | arm latent | goal hidden | hidden_greedy seed 0 -> results_alfworld/_smoke/repair/p2/alfworld-4b-nogoal-latent-s1-500/blindrb_unseen/latent
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+
+Starting iteration 1 at 2026-12-08 07:53:23
+{'agent_class': 'HiddenAgent', 'config': {'model_name': 'hidden/qwen3-1796716403', 'temperature': 0.0, 'max_new_tokens': 100, 'top_p': 1.0}}
+alfworld-4b-nogoal-latent-s1/checkpoint-500
+Initializing AlfredTWEnv...
+  0%|          | 0/26 [00:00<?, ?it/s]100%|██████████| 26/26 [00:00<00:00, 3902.52it/s]
+Overall we have 17 games in split=train
+Training with 17 games
+Loading tensor data from data/alfworld/rollout/p2/full
+Generating validation split: 0 examples [00:00, ? examples/s]Generating validation split: 16 examples [00:00, 37.99 examples/s]Generating validation split: 32 examples [00:00, 53.99 examples/s]Generating validation split: 48 examples [00:00, 64.80 examples/s]Generating validation split: 64 examples [00:01, 70.69 examples/s]Generating validation split: 80 examples [00:01, 74.71 examples/s]Generating validation split: 96 examples [00:01, 76.86 examples/s]Generating validation split: 112 examples [00:01, 78.97 examples/s]Generating validation split: 134 examples [00:01, 97.50 examples/s]Generating validation split: 134 examples [00:01, 77.16 examples/s]
+Generating test split: 0 examples [00:00, ? examples/s]Generating test split: 16 examples [00:00, 39.48 examples/s]Generating test split: 32 examples [00:00, 57.33 examples/s]Generating test split: 48 examples [00:00, 66.91 examples/s]Generating test split: 64 examples [00:00, 73.19 examples/s]Generating test split: 80 examples [00:01, 80.34 examples/s]Generating test split: 96 examples [00:01, 81.72 examples/s]Generating test split: 112 examples [00:01, 82.03 examples/s]Generating test split: 128 examples [00:01, 88.65 examples/s]Generating test split: 140 examples [00:01, 80.99 examples/s]
+Loaded 134 records.
+Converting Dataset to Pandas:   0%|          | 0/1 [00:00<?, ?it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  5.89it/s]Converting Dataset to Pandas: 100%|██████████| 1/1 [00:00<00:00,  5.89it/s]
+Optimized converting 134 nested arrays with plan text...
+Successfully converted: 134/134 arrays
+Building id_to_data:   0%|          | 0/134 [00:00<?, ?it/s]Building id_to_data: 100%|██████████| 134/134 [00:00<00:00, 65027.97it/s]
+Optimized conversion completed in 0.13 seconds
+Sample tensor shape: torch.Size([524, 2560])
+Sample tensor dtype: torch.float32
+Sample plan: To solve the task **"look at bowl under the desklamp"**, you need to identify where the **desklamp**...
+[set_model] source_type=hf_export, device=cuda, dtype=torch.bfloat16
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00, 95.75it/s]
+不存在 hidden_mha_state_small.pt，回退到 hidden_mha_state.pt
+[hf_export] Found adaptive_proj in hidden_mha_state, loading directly.
+[hf_export] model has no attribute 'input_projector', skip loading it.
+MHA层参数量: 26,224,640 (50.0MB)
+AdaptiveProjection参数量: 13,117,442 (25.0MB)
+LayerNorm层参数量: 10,240 (0.0MB)
+InputProjector层参数量: 9,177,600 (17.5MB)
+Tracing agent input/output to results_alfworld/_smoke/repair/p2/alfworld-4b-nogoal-latent-s1-500/blindrb_unseen/latent/part0-6/trace.txt
+  0%|          | 0/3 [00:00<?, ?it/s]Processed hidden_state shape: torch.Size([711, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to examine the mouse with the desklamp. First, I need to locate the desklamp. I will start by checking the nearest shelves, beginning with shelf 1.
+Action: go to shelf 1
+Attempting action: 'go to shelf 1'
+Observation: Observation: You arrive at shelf 1. On the shelf 1, you see a alarmclock 1.
+ 33%|███▎      | 1/3 [00:03<00:07,  3.66s/it]Processed hidden_state shape: torch.Size([569, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to place a mouse on a desk. I need to locate a mouse first. The room has various items and furniture, so I should systematically check surfaces where a mouse is likely to be found, starting with the closest one, which is the bed.
+Action: go to bed 1
+Attempting action: 'go to bed 1'
+Observation: Observation: You arrive at bed 1. On the bed 1, you see a book 3, a book 2, a book 1, a cellphone 1, a laptop 2, a laptop 1, and a pillow 1.
+ 67%|██████▋   | 2/3 [00:07<00:03,  3.81s/it]Processed hidden_state shape: torch.Size([635, 2560])
+Setting `pad_token_id` to `eos_token_id`:151645 for open-end generation.
+llm_output: Thought: The task requires me to place a watch on the safe. I need to locate a watch first. The sofa is a common place where people might leave personal items like watches, so I should check there first.
+Action: go to sofa 1
+Attempting action: 'go to sofa 1'
+Observation: Observation: You arrive at sofa 1. On the sofa 1, you see a box 2, and a remotecontrol 2.
+100%|██████████| 3/3 [00:11<00:00,  3.74s/it]100%|██████████| 3/3 [00:11<00:00,  3.75s/it]
+Iteration 1 completed.
+Output saved to results_alfworld/_smoke/repair/p2/alfworld-4b-nogoal-latent-s1-500/blindrb_unseen/latent/part0-6
+Average reward: 0.0000
+Success rate: 0.0000
+latent                                     0/  3 won =   0.0%  ended {'max_steps': 3}  steps when won None  3.2 s/game

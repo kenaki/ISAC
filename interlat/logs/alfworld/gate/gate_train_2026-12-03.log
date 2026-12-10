@@ -1,0 +1,62 @@
+unseen: 134 games, 78 messages, 78 games where one channel won more plays
+always latent 64.2%   always text 60.1%   type lookup 65.9% (+1.7)   lookup ceiling +3.5   hindsight 74.8%
+
+=== one head   (the main gate is the row marked *)
+    clues                                       success   gain       95% range     shuffled     p to latent   blind check on seen
+    1 task type                                   65.0%   +0.9 [ -3.5,  +4.2]  -1.7 ± 2.1  0.10       64%   101/140 (latent 97, text 97); right on 26/44 winner games
+    2a sender scalars                             63.3%   -0.8 [ -4.7,  +1.9]  -1.6 ± 1.7  0.31       74%   97/140 (latent 97, text 97); right on 22/44 winner games
+    2b plan content                               63.1%   -1.1 [ -5.2,  +2.2]  -2.0 ± 2.1  0.31       71%   95/140 (latent 97, text 97); right on 20/44 winner games
+  * main: type + 4 scalars                        64.3%   +0.1 [ -4.2,  +3.4]  -1.7 ± 2.3  0.21       59%   99/140 (latent 97, text 97); right on 24/44 winner games
+    2 full: type + scalars + content              63.3%   -0.9 [ -5.2,  +2.6]  -1.8 ± 2.2  0.38       61%   97/140 (latent 97, text 97); right on 22/44 winner games
+    3 plan state PCA 8 (exploratory)              65.0%   +0.9 [ -3.5,  +4.2]  -1.5 ± 2.2  0.14       63%   97/140 (latent 97, text 97); right on 22/44 winner games
+    3 prompt state PCA 8 (exploratory)            64.4%   +0.3 [ -3.9,  +3.2]  -1.6 ± 1.8  0.15       66%   98/140 (latent 97, text 97); right on 23/44 winner games
+    3 type + plan state PCA 8 (exploratory)       64.1%   -0.1 [ -4.5,  +3.3]  -1.8 ± 2.2  0.23       58%   95/140 (latent 97, text 97); right on 20/44 winner games
+
+=== one head + seen
+    clues                                       success   gain       95% range     shuffled     p to latent
+    1 task type                                   65.4%   +1.2 [ -3.1,  +4.6]  -1.8 ± 2.1  0.07       66%
+    2a sender scalars                             63.5%   -0.7 [ -4.6,  +2.1]  -1.7 ± 1.8  0.30       73%
+    2b plan content                               62.7%   -1.5 [ -5.4,  +1.4]  -2.0 ± 2.1  0.41       72%
+    main: type + 4 scalars                        64.5%   +0.3 [ -4.2,  +3.7]  -1.9 ± 2.2  0.16       60%
+    2 full: type + scalars + content              63.7%   -0.4 [ -4.5,  +2.8]  -1.9 ± 2.2  0.27       57%
+    3 plan state PCA 8 (exploratory)              65.4%   +1.2 [ -3.8,  +5.0]  -1.7 ± 2.2  0.09       59%
+    3 prompt state PCA 8 (exploratory)            64.7%   +0.5 [ -3.9,  +3.6]  -1.7 ± 2.1  0.15       67%
+    3 type + plan state PCA 8 (exploratory)       64.5%   +0.3 [ -4.6,  +3.9]  -1.9 ± 2.2  0.17       56%
+
+=== two heads
+    clues                                       success   gain       95% range     shuffled     p to latent   blind check on seen
+    1 task type                                   65.0%   +0.8 [ -3.6,  +4.1]  -1.6 ± 2.1  0.12       63%   101/140 (latent 97, text 97); right on 26/44 winner games
+    2a sender scalars                             63.2%   -0.9 [ -4.8,  +1.8]  -1.7 ± 1.9  0.35       71%   99/140 (latent 97, text 97); right on 24/44 winner games
+    2b plan content                               62.3%   -1.9 [ -6.0,  +1.2]  -2.1 ± 2.2  0.45       66%   95/140 (latent 97, text 97); right on 20/44 winner games
+    main: type + 4 scalars                        64.9%   +0.7 [ -3.8,  +4.1]  -1.8 ± 2.3  0.12       56%   99/140 (latent 97, text 97); right on 24/44 winner games
+    2 full: type + scalars + content              63.0%   -1.2 [ -5.5,  +2.2]  -2.0 ± 2.2  0.36       58%   99/140 (latent 97, text 97); right on 24/44 winner games
+    3 plan state PCA 8 (exploratory)              65.4%   +1.3 [ -3.2,  +4.6]  -1.8 ± 2.3  0.09       66%   98/140 (latent 97, text 97); right on 23/44 winner games
+    3 prompt state PCA 8 (exploratory)            65.2%   +1.0 [ -3.3,  +4.1]  -1.8 ± 1.9  0.08       65%   99/140 (latent 97, text 97); right on 24/44 winner games
+    3 type + plan state PCA 8 (exploratory)       63.9%   -0.3 [ -4.7,  +3.0]  -1.9 ± 2.3  0.22       59%   97/140 (latent 97, text 97); right on 22/44 winner games
+
+=== two heads + seen
+    clues                                       success   gain       95% range     shuffled     p to latent
+    1 task type                                   65.4%   +1.2 [ -3.2,  +4.6]  -1.8 ± 2.1  0.07       66%
+    2a sender scalars                             63.4%   -0.8 [ -4.9,  +2.3]  -1.8 ± 1.9  0.34       69%
+    2b plan content                               62.1%   -2.1 [ -6.1,  +0.7]  -2.0 ± 2.1  0.49       69%
+    main: type + 4 scalars                        64.7%   +0.5 [ -3.9,  +3.9]  -1.8 ± 2.3  0.17       58%
+    2 full: type + scalars + content              63.1%   -1.0 [ -5.3,  +2.4]  -2.1 ± 2.3  0.35       55%
+    3 plan state PCA 8 (exploratory)              65.1%   +0.9 [ -4.0,  +4.4]  -1.7 ± 2.1  0.12       63%
+    3 prompt state PCA 8 (exploratory)            65.2%   +1.0 [ -3.5,  +4.4]  -1.8 ± 2.0  0.10       66%
+    3 type + plan state PCA 8 (exploratory)       63.8%   -0.4 [ -5.1,  +3.1]  -1.9 ± 2.2  0.28       56%
+
+main gate fitted on all unseen games, standardised weights (+ pushes to latent):
+    type=look_at_obj_in_light -0.24, type=pick_and_place_simple -0.40, type=pick_clean_then_place_in_recep +0.14, type=pick_cool_then_place_in_recep +0.61, type=pick_heat_then_place_in_recep -0.16, type=pick_two_obj_and_place +0.05, log_note_tokens -0.20, ent_mean -0.23, h1_entropy -0.10, other_appliances +0.49
+
+=== positive control: is the game won at least half the time? (74% of unseen games are)
+    clues                                        AUROC  shuffled   (0.5 = guessing)
+    1 task type                                  0.582     0.421
+    2a sender scalars                            0.468     0.463
+    2b plan content                              0.571     0.468
+    main: type + 4 scalars                       0.657     0.451
+    2 full: type + scalars + content             0.618     0.471
+    3 plan state PCA 8 (exploratory)             0.609     0.434
+    3 prompt state PCA 8 (exploratory)           0.558     0.448
+    3 type + plan state PCA 8 (exploratory)      0.692     0.423
+
+saved /work/ISAC/results/alfworld-4b-gate/gate_train.json
